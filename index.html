@@ -324,6 +324,19 @@ button.pl:hover{color:var(--ink)}
 .row4 .seg button{padding:0 10px}
 .secs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:18px 28px;align-items:start}
 .sec{display:grid;gap:8px}
+.hist{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}
+.hist summary{cursor:pointer;font-weight:600;font-size:14px;list-style:none;display:flex;align-items:center;gap:8px;color:var(--ink)}
+.hist summary::-webkit-details-marker{display:none}
+.hist summary::before{content:"";width:7px;height:7px;border-right:2px solid var(--mut);border-bottom:2px solid var(--mut);transform:rotate(-45deg);transition:transform .15s;margin:0 2px}
+.hist[open] summary::before{transform:rotate(45deg)}
+.hist summary small{font-weight:400;color:var(--mut);font-size:12.5px}
+.hist ol{list-style:none;max-width:720px;margin:10px 0 0;padding:0 0 0 4px;max-height:300px;overflow:auto;display:grid;gap:0}
+.hist .hday{font-size:11.5px;font-weight:600;color:var(--mut);text-transform:uppercase;letter-spacing:.05em;padding:10px 0 4px}
+.hist .hday:first-child{padding-top:0}
+.hist .hi{display:grid;grid-template-columns:44px 1fr;gap:10px;font-size:13.5px;padding:4px 0 4px 14px;position:relative;border-left:2px solid var(--line);margin-left:4px}
+.hist .hi::before{content:"";position:absolute;left:-5px;top:10px;width:8px;height:8px;border-radius:50%;background:var(--card);border:2px solid light-dark(#b9c2ca,#4a5a52)}
+.hist .hi.ok::before{border-color:var(--g);background:var(--g)}.hist .hi.p::before{border-color:var(--g)}.hist .hi.w::before{border-color:var(--mid)}.hist .hi.l::before{border-color:#e5383b}.hist .hi.n::before{border-color:var(--ink)}
+.hist time{color:var(--mut);font-variant-numeric:tabular-nums;font-size:12.5px;padding-top:1px}
 .sec.s-subs{grid-column:1/-1}
 .sec textarea,.sec>input{width:100%;border:1px solid var(--line);border-radius:9px;background:var(--bg);padding:9px 11px;font-size:16px;color:var(--ink)}
 .sec textarea:focus,.sec>input:focus{border-color:var(--g);outline:none}
@@ -856,9 +869,44 @@ function bodyHTML(t){
  <div class="endl"><button class="chip${t.endless?' on':''}" data-act="endless" aria-pressed="${t.endless}" title="Für Aufgaben ohne echtes Ende, z. B. „Makros programmieren“. Unteraufgaben mit Ende kommen und gehen, die Aufgabe bleibt.">∞ Daueraufgabe${t.endless?': an':''}</button><small>${t.endless?'Läuft dauerhaft. Erledigte Unteraufgaben bleiben als Verlauf, die Aufgabe selbst wird nie „fertig“.':'Für Aufgaben ohne Ende, die immer wieder anfallen.'}</small></div>
  ${secs?`<div class="secs">${secs}</div>`:''}
  ${chips?`<div class="chips">${chips}</div>`:''}
+ ${histHTML(t)}
  <div class="foot"><small>Angelegt ${fmtD(ymd(new Date(t.created)))}<span class="ekeys"> · Feld anklicken zum Bearbeiten, <kbd>Enter</kbd> speichert, <kbd>Umschalt</kbd>+<kbd>Enter</kbd> neue Zeile, <kbd>Esc</kbd> verwirft</span></small>${mergeSel(t)}<button class="btn" data-act="dup">Duplizieren</button><button class="btn danger" data-act="del">Löschen</button></div>
  </div>`;
 }
+/* ---------- Arbeitsprotokoll (Zeitleiste) ---------- */
+const histOpen=new Set();
+const COLN={todo:'Anstehend',doing:'In Arbeit',wait:'Wartet auf',done:'Abgeschlossen'};
+function histItems(t){const out=[];
+ for(const e of t.log){const x={d:e.d,c:''};
+  switch(e.k){
+   case 'new':x.s='Aufgabe angelegt';x.c='n';break;
+   case 'prog':x.s=`Fortschritt ${e.a} % → <b>${e.b} %</b>`;x.c='p';break;
+   case 'sub':x.s=`Unteraufgabe erledigt: <b>${esc(e.s)}</b>`;x.c='ok';break;
+   case 'subadd':x.s=`Unteraufgabe neu: ${esc(e.s)}`;break;
+   case 'subdel':x.s=`Unteraufgabe entfernt: ${esc(e.s)}`;break;
+   case 'ist':x.s=`IST: ${esc(e.s)}`;break;
+   case 'wait':x.s=`Wartet auf: <b>${esc(e.s)}</b>`;x.c='w';break;
+   case 'unwait':x.s=`Nicht mehr blockiert${e.s?` (${esc(e.s)})`:''}`;x.c='ok';break;
+   case 'done':x.s='<b>Erledigt</b>';x.c='ok';break;
+   case 'reopen':x.s='Wieder geöffnet';break;
+   case 'prio':x.s=`Priorität ${PR[e.a][0]} → <b>${PR[e.b][0]}</b>`;break;
+   case 'col':x.s=`Status: ${COLN[e.a]} → <b>${COLN[e.b]}</b>`;break;
+   case 'inf':x.s='Zur Daueraufgabe gemacht';break;
+   case 'uninf':x.s='Keine Daueraufgabe mehr';break;
+   case 'live':x.s='LIVE gestartet';x.c='l';break;
+   case 'work':x.d=e.d+e.dur;x.s=`LIVE beendet · ${fmtDur(e.dur)}`;x.c='l';break;
+   default:continue}
+  out.push(x)}
+ if(t.activeSince&&!t.log.some(e=>e.k==='live'&&e.d===t.activeSince))out.push({d:t.activeSince,s:'LIVE gestartet',c:'l'});
+ if(!t.log.some(e=>e.k==='new'))out.push({d:t.created,s:'Aufgabe angelegt',c:'n'});
+ return out.sort((a,b)=>b.d-a.d)}
+function histHTML(t){const it=histItems(t);if(!it.length)return '';
+ const td=ymd(new Date()),yd=ymd(new Date(Date.now()-864e5));let lastDay='',html='';
+ for(const x of it.slice(0,120)){const dt=new Date(x.d),dy=ymd(dt);
+  if(dy!==lastDay){lastDay=dy;html+=`<li class="hday">${dy===td?'Heute':dy===yd?'Gestern':dt.toLocaleDateString('de-DE',{weekday:'short',day:'2-digit',month:'2-digit',year:'2-digit'})}</li>`}
+  html+=`<li class="hi ${x.c}"><time>${pad(dt.getHours())}:${pad(dt.getMinutes())}</time><span>${x.s}</span></li>`}
+ return `<details class="hist" data-hist="${t.id}"${histOpen.has(t.id)?' open':''}><summary>Verlauf <small>${it.length} ${it.length===1?'Eintrag':'Einträge'} · automatisch mitgeschrieben</small></summary><ol>${html}</ol></details>`}
+document.addEventListener('toggle',e=>{const d=e.target;if(d.matches?.('details.hist')){d.open?histOpen.add(d.dataset.hist):histOpen.delete(d.dataset.hist)}},true);
 function mk(t){const el=document.createElement('article');el.dataset.id=t.id;
  el.innerHTML=`<div class="dclose"><span>Details</span><button type="button" data-act="dclose" aria-label="Seitenleiste schließen">${IC.x} Schließen</button></div><div class="head" data-act="toggle"></div><div class="bw"><div></div></div>`;cards.set(t.id,el);paint(t,true);return el}
 function paint(t,body){const el=cards.get(t.id);if(!el)return;
@@ -1314,16 +1362,23 @@ async function bubPip(){
 
 /* ---------- Verlauf & Wochenbericht ---------- */
 const shadow=new Map();
-const snapOf=t=>({p:total(t),done:isDone(t),subs:new Set(t.subs.filter(s=>s.progress>=100).map(s=>s.id)),ist:t.ist.trim(),wait:t.wait.trim()});
+const snapOf=t=>({p:total(t),done:isDone(t),subs:new Set(t.subs.filter(s=>s.progress>=100).map(s=>s.id)),ist:t.ist.trim(),wait:t.wait.trim(),prio:t.prio,col:colOf(t),all:new Map(t.subs.map(s=>[s.id,s.title])),live:!!t.activeSince,endless:!!t.endless});
 function logChange(t){
- const sh=shadow.get(t.id),cur=snapOf(t);shadow.set(t.id,cur);if(!sh)return;
- const now=Date.now(),day=ymd(new Date()),L=t.log;
+ const sh=shadow.get(t.id),cur=snapOf(t);shadow.set(t.id,cur);const now=Date.now(),day=ymd(new Date()),L=t.log;
+ if(!sh){if(!L.length&&now-t.created<12e4)L.push({d:t.created,k:'new'});return}
+ const fresh=(k,ms)=>{const e=L[L.length-1];return e&&e.k===k&&now-e.d<ms?e:null};
  const last=k=>{for(let i=L.length-1;i>=0;i--){if(L[i].k===k)return ymd(new Date(L[i].d))===day?L[i]:null}return null};
  if(!t.endless&&cur.p!==sh.p){const e=last('prog');if(e){e.b=cur.p;e.d=now;if(e.a===e.b)L.splice(L.indexOf(e),1)}else L.push({d:now,k:'prog',a:sh.p,b:cur.p})}
  for(const s of t.subs)if(s.progress>=100&&!sh.subs.has(s.id)&&!L.some(e=>e.k==='sub'&&e.id===s.id&&ymd(new Date(e.d))===day))L.push({d:now,k:'sub',id:s.id,s:s.title});
  if(cur.ist&&cur.ist!==sh.ist){const e=last('ist');if(e){e.s=cur.ist;e.d=now}else L.push({d:now,k:'ist',s:cur.ist})}
  if(cur.wait!==sh.wait){if(cur.wait)L.push({d:now,k:'wait',s:cur.wait});else L.push({d:now,k:'unwait',s:sh.wait})}
  if(cur.done&&!sh.done)L.push({d:now,k:'done'});if(!cur.done&&sh.done)L.push({d:now,k:'reopen'});
+ if(cur.prio!==sh.prio){const e=fresh('prio',3e5);if(e){e.b=cur.prio;e.d=now;if(e.a===e.b)L.pop()}else L.push({d:now,k:'prio',a:sh.prio,b:cur.prio})}
+ if(cur.col!==sh.col&&cur.done===sh.done&&cur.wait===sh.wait&&!['wait','done'].includes(cur.col)&&!['wait','done'].includes(sh.col)){const e=fresh('col',3e5);if(e){e.b=cur.col;e.d=now;if(e.a===e.b)L.pop()}else L.push({d:now,k:'col',a:sh.col,b:cur.col})}
+ if(cur.endless!==sh.endless)L.push({d:now,k:cur.endless?'inf':'uninf'});
+ for(const [id,ti] of cur.all)if(!sh.all.has(id))L.push({d:now,k:'subadd',id,s:ti});
+ for(const [id,ti] of sh.all)if(!cur.all.has(id))L.push({d:now,k:'subdel',id,s:ti});
+ if(cur.live&&!sh.live)L.push({d:t.activeSince,k:'live'});
  if(L.length>300)L.splice(0,L.length-300);
 }
 const monday=d=>{const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()-((x.getDay()+6)%7));return x};
@@ -1334,7 +1389,7 @@ function weekData(off){
  const done=all.filter(t=>t.doneAt&&inW(t.doneAt)).sort((x,y)=>x.doneAt-y.doneAt);
  const work=[];
  const timeOf=t=>t.log.filter(x=>x.k==='work'&&inW(x.d)).reduce((s,x)=>s+x.dur,0)+(t.activeSince&&inW(t.activeSince)?Date.now()-t.activeSince:0);
- for(const t of all){if(done.includes(t))continue;const ev=t.log.filter(x=>inW(x.d)&&x.k!=='work');const tm=timeOf(t);
+ for(const t of all){if(done.includes(t))continue;const ev=t.log.filter(x=>inW(x.d)&&!['work','new','live'].includes(x.k));const tm=timeOf(t);
   const pr=ev.filter(x=>x.k==='prog'),subs=ev.filter(x=>x.k==='sub').map(x=>x.s),ist=ev.filter(x=>x.k==='ist').pop()?.s||'';
   const from=pr.length?pr[0].a:null,to=pr.length?pr[pr.length-1].b:null;
   const touched=ev.length||tm>=6e4||(!t.log.length&&inW(t.updated)&&!inW(t.created));
@@ -1383,7 +1438,7 @@ function openReport(off=0){
  ${sec('Fällig in den nächsten Tagen',w.next.map(t=>`<li><span class="${days(today(),t.due)<0?'rl':''}">${fmtD(t.due)}</span> ${esc(t.title)}</li>`))}
  ${!w.done.length&&!w.work.length&&!w.nu.length?'<p>In dieser Woche wurden keine Änderungen erfasst.</p>':''}
  </div>
- <p class="rnote">P³ merkt sich Fortschritt, erledigte Unteraufgaben, IST-Stand, „Wartet auf“ und die „Aktiv“-Zeit automatisch. Für Wochen vor dem ${fmtD('2026-12-08')} gibt es nur Erledigt und Neu.</p>
+ <p class="rnote">P³ merkt sich jede Änderung (Fortschritt, Status, Priorität, Unteraufgaben, IST-Stand, „Wartet auf“, LIVE-Zeit) automatisch. Den vollständigen Verlauf siehst du in den Details jeder Aufgabe. Für Wochen vor dem ${fmtD('2026-12-08')} gibt es nur Erledigt und Neu.</p>
  <div class="acts"><button class="btn" data-close>Schließen</button><button class="btn" id="rsave">Speichern (.txt)</button><button class="btn" id="rgpt" title="Mit Anweisung kopieren, in ChatGPT einfügen">Für ChatGPT kopieren</button><button class="btn pri" id="rcopy">Text kopieren</button></div></div>`);
  $('#dlg').classList.add('wide');
  $('#rprev').onclick=()=>openReport(off-1);$('#rnext').onclick=()=>openReport(Math.min(0,off+1));
