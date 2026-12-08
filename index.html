@@ -909,9 +909,45 @@ async function ocr(blob,onp){
   if(!window.Tesseract)await loadScript(base+'tesseract.min.js');
   ocrW=await Tesseract.createWorker(['deu','eng'],1,{workerPath:base+'worker.min.js',corePath:base,langPath:base.replace(/\/$/,''),logger:m=>{if(m.status==='recognizing text')onp(m.progress)}});
  }
- const bmp=await createImageBitmap(blob);const k=bmp.width<1600?Math.min(3,1600/bmp.width):1;
- const c=document.createElement('canvas');c.width=Math.round(bmp.width*k);c.height=Math.round(bmp.height*k);const x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(bmp,0,0,c.width,c.height);
- const r=await ocrW.recognize(c);return r.data.text||'';
+ const bmp=await createImageBitmap(blob);const k=bmp.width<1600?Math.min(4,1600/bmp.width):1;
+ const c=document.createElement('canvas');c.width=Math.round(bmp.width*k);c.height=Math.round(bmp.height*k);const x=c.getContext('2d',{willReadFrequently:true});x.imageSmoothingQuality='high';x.drawImage(bmp,0,0,c.width,c.height);
+ try{/* Graustufen, dunkle Bilder umkehren, Kontrast strecken: hilft bei farbigen Karten und Dark Mode */
+  const im=x.getImageData(0,0,c.width,c.height),d=im.data,n=d.length/4,h=new Uint32Array(256);let sum=0;
+  for(let i=0;i<d.length;i+=4){const l=(d[i]*299+d[i+1]*587+d[i+2]*114)/1000|0;d[i]=l;h[l]++;sum+=l}
+  const inv=sum/n<110;let lo=0,hi=255,a=0;while(lo<255&&(a+=h[lo])<n*.01)lo++;a=0;while(hi>0&&(a+=h[hi])<n*.01)hi--;if(hi-lo<20){lo=0;hi=255}
+  const LUT=new Uint8ClampedArray(256);for(let v=0;v<256;v++){let y=(v-lo)*255/(hi-lo);LUT[v]=inv?255-y:y}
+  for(let i=0;i<d.length;i+=4){const y=LUT[d[i]];d[i]=d[i+1]=d[i+2]=y}x.putImageData(im,0,0)}catch(e){}
+ const r=await ocrW.recognize(c,{},{text:true,blocks:true});
+ return ocrLayout(r.data)||r.data.text||'';
+}
+const STOPW=new Set('und oder mit für in im an am auf aus bei bis der die das den dem des ein eine einen zu zum zur von vom nach über unter vor als wie noch auch bitte ist sind wird werden hat haben the and for with to of'.split(' '));
+function ocrLayout(data){
+ const L=[];
+ for(const b of data.blocks||[])for(const pa of b.paragraphs||[])for(const ln of pa.lines||[]){
+  const ws=(ln.words||[]).filter(w=>w.text.trim());if(!ws.length)continue;
+  const hs=ws.map(w=>w.bbox.y1-w.bbox.y0).sort((a,b)=>a-b);
+  L.push({ws,text:ws.map(w=>w.text).join(' ').trim(),conf:ws.reduce((a,w)=>a+w.confidence,0)/ws.length,h:hs[hs.length>>1],x0:ln.bbox.x0,x1:ln.bbox.x1,y0:ln.bbox.y0,para:pa})}
+ if(!L.length)return '';
+ const good=L.filter(l=>l.conf>=60&&/[A-Za-zÄÖÜäöüß]{3}/.test(l.text));const hs=(good.length?good:L).map(l=>l.h).sort((a,b)=>a-b),mh=hs[hs.length>>1];
+ const junk=l=>{const t=l.text,letters=(t.match(/[A-Za-zÄÖÜäöüß0-9]/g)||[]).length;
+  const real=l.ws.filter(w=>w.confidence>=55&&/[A-Za-zÄÖÜäöüß]{2}|\d/.test(w.text)).length;
+  return l.h<mh*.62||l.conf<50||letters<Math.max(3,t.length*.5)||real<Math.ceil(l.ws.length/2)};
+ const keep=L.filter(l=>!junk(l));if(!keep.length)return '';
+ const right=Math.max(...keep.map(l=>l.x1)),left=Math.min(...keep.map(l=>l.x0)),wid=right-left||1;
+ const out=[];let prev=null;
+ for(const l of keep){
+  let t=l.text;
+  if(prev&&prev.para===l.para&&!BUL.test(t)){
+   const pt=out[out.length-1],lw=(pt.match(/(\S+)$/)||[])[1]||'',fw=(t.match(/^(\S+)/)||[])[1]||'';
+   if(/[A-Za-zäöüß]-$/.test(pt)&&/^[a-zäöüß]/.test(fw)){out[out.length-1]=pt.slice(0,-1)+t;prev=l;continue}
+   const full=prev.x1>=right-wid*.06;
+   if(full&&/^[a-zäöüß]{2,}$/.test(fw)&&/^[A-Za-zÄÖÜäöüß]{5,}$/.test(lw)&&!STOPW.has(lw.toLowerCase())&&!STOPW.has(fw.toLowerCase())){out[out.length-1]=pt+t;prev=l;continue}
+   if(/^[a-zäöüß]/.test(fw)&&!/[.:!?;]$/.test(pt)){out[out.length-1]=pt+' '+t;prev=l;continue}
+  }
+  if(prev&&prev.para!==l.para)out.push('');
+  out.push(t);prev=l;
+ }
+ return out.join('\n').replace(/\n{3,}/g,'\n\n').trim();
 }
 
 function openImport(src){
