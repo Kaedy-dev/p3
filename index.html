@@ -2016,6 +2016,11 @@ function dayStart(force){
   setTimeout(()=>{if(st.view.layout!=='plan'&&!cards.get(t.id)){st.view.f='alle';saveView();render()}if(st.view.layout==='plan')planOpen(t.id);else toggle(t.id,true);cards.get(t.id)?.scrollIntoView({block:'center',behavior:'smooth'})},280)});
  el.addEventListener('keydown',e=>{if(e.key==='Escape'){e.stopPropagation();close()}});
 }
+/* Handy: Startanimation bei jedem echten App-Start (nicht beim App-Wechsel) */
+function playIntro(){if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+ const l=document.createElement('div');l.className='dsxl';l.innerHTML=INTRO_SVG;document.body.append(l);
+ const end=()=>l.remove();l.addEventListener('click',()=>{l.style.animation='xout .3s forwards';setTimeout(end,320)});setTimeout(end,3500)}
+if(PHONE.matches&&!/[?&](neu|share|text|title)\b/.test(location.search))playIntro();
 setTimeout(()=>dayStart(),0);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(()=>dayStart(),400)});
 /* Handy: schnell erfassen */
