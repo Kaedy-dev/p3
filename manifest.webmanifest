@@ -1,0 +1,16 @@
+{
+  "name": "P³ Planner – Philips Projekt Planner",
+  "short_name": "P³ Planner",
+  "description": "Persönlicher Aufgabenplaner mit Fortschritt, Unteraufgaben, Gruppen und Notizen.",
+  "lang": "de",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#07130d",
+  "theme_color": "#0b0b10",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "icon-512-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
