@@ -56,6 +56,7 @@ header{border-bottom:1px solid var(--line)}
 .pleg{display:grid;gap:6px;position:sticky;top:8px}
 .pleg>b{font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.06em}
 .pleg button{display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:color-mix(in srgb,var(--nc) 16%,var(--card));border-radius:10px;padding:8px 10px;font-size:14px;font-weight:500;text-align:left;min-height:40px}
+.pleg button{min-width:0}.pleg button span{min-width:0;overflow-wrap:anywhere;hyphens:auto;line-height:1.25}
 .pleg button i{width:10px;height:10px;border-radius:3px;background:var(--nc);flex:none}
 .pleg button[aria-pressed=true]{border-color:var(--nc);box-shadow:inset 0 0 0 1px var(--nc)}
 .pleg .pall{background:none;color:var(--mut)}
@@ -81,7 +82,7 @@ header{border-bottom:1px solid var(--line)}
 .nt .sb{display:inline-flex;align-items:flex-end;gap:1.5px;height:10px}.nt .sb i{width:3px;border-radius:1px;background:var(--tk)}.nt .sb i:nth-child(1){height:4px}.nt .sb i:nth-child(2){height:7px}.nt .sb i:nth-child(3){height:10px}
 .nt .sb.p1 i{background:var(--hi)}.nt .sb.p2 i:nth-child(-n+2){background:var(--mid)}.nt .sb.p3 i:nth-child(1){background:var(--lo)}
 .ng{font-size:11px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.nh{font-weight:600;font-size:13.5px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.nh{font-weight:600;font-size:13.5px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;hyphens:auto}
 .nw{font-size:12px;color:light-dark(#8a5a00,#f2c76b);line-height:1.3}
 .ni{font-size:12px;line-height:1.35;color:var(--ink);opacity:.85;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}.ni b{font-size:10px;letter-spacing:.04em;color:var(--mut);margin-right:2px}
 .nm{font-size:11.5px;color:var(--mut)}.nm .late{color:var(--hi);font-weight:600}.nm .soon{color:var(--mid);font-weight:600}
@@ -899,7 +900,7 @@ function renderPlan(){
  const rows=new Map(ROWS.map(r=>[r[0],[]]));for(const t of by.doing.sort(ord))rows.get(rowOf(t)).push(t);
  const DL=24,dn=by.done.slice(0,st.planAll?999:DL);
  const gs=groups();
- box.innerHTML=`<div class="pleg"><b>Gruppen</b>${gs.map(g=>`<button data-pg="${esc(g)}" style="--nc:${gcol(g)}" aria-pressed="${st.view.group===g}"><i></i>${esc(g)}</button>`).join('')}<button data-pg="__none" style="--nc:var(--lo)" aria-pressed="${st.view.group==='__none'}"><i></i>Ohne Gruppe</button>${st.view.group?`<button data-pg="" class="pall">Alle zeigen</button>`:''}
+ box.innerHTML=`<div class="pleg"><b>Gruppen</b>${gs.map(g=>`<button data-pg="${esc(g)}" style="--nc:${gcol(g)}" aria-pressed="${st.view.group===g}" title="${esc(g)}"><i></i><span>${esc(g)}</span></button>`).join('')}<button data-pg="__none" style="--nc:var(--lo)" aria-pressed="${st.view.group==='__none'}"><i></i>Ohne Gruppe</button>${st.view.group?`<button data-pg="" class="pall">Alle zeigen</button>`:''}
   <p class="phint">Aufgaben ordnen sich selbst ein. Zum Ändern einfach in eine andere Spalte oder Zeile ziehen, zum Bearbeiten anklicken.</p></div>
  <div class="pcol" data-col="todo"><h3>Anstehend <small>${by.todo.length}</small></h3><div class="pdrop" data-col="todo">${by.todo.map(noteHTML).join('')}</div></div>
  <div class="pcol doing"><h3>In Arbeit <small>${by.doing.length}</small></h3>
