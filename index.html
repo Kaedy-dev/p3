@@ -128,6 +128,29 @@ body.planview .pleg{align-self:start;align-content:start}
 @media(prefers-reduced-motion:reduce){.card.isact,.act.on,.note.active{animation:none}.act.on i,.actbar i,.na i{animation:none}}
 .actbar{display:inline-flex;align-items:center;gap:8px;border:1px solid rgb(229 56 59/.5);background:color-mix(in srgb,#e5383b 12%,var(--card));color:#e5383b;border-radius:99px;padding:0 5px 0 12px;min-height:36px;font-size:13.5px;max-width:min(440px,40vw)}
 .actbar[hidden]{display:none}
+.bub{position:fixed;right:20px;bottom:20px;z-index:12;width:300px;display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 10px 34px rgb(0 0 0/.22);font-size:14px;overflow:hidden}
+.bub[hidden]{display:none}.bub.up{flex-direction:column-reverse}.bub.drag{opacity:.9;box-shadow:0 18px 50px rgb(0 0 0/.3)}
+.bub.live{border-color:rgb(229 56 59/.55);animation:livering 2.4s ease-in-out infinite}
+.bh{display:flex;align-items:center;gap:8px;padding:9px 8px 9px 12px;cursor:grab;user-select:none;touch-action:none}.bub.drag .bh{cursor:grabbing}
+.bd{width:8px;height:8px;border-radius:50%;background:var(--lo);flex:none;display:inline-block}.bub.live .bh .bd,.blist li.on .bd{background:#e5383b;animation:blink 1s steps(1) infinite}
+.bl{font-weight:800;letter-spacing:.08em;font-size:11px;color:var(--mut)}.bub.live .bl{color:#e5383b}
+.bt{flex:1;min-width:0;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bub:not(.live) .bt{color:var(--mut);font-weight:500}
+.bh time{font-variant-numeric:tabular-nums;font-weight:600;color:#e5383b;font-size:13px}body.notimer .bh time{display:none}
+.bb{flex:none;width:28px;height:28px;display:grid;place-items:center;border:1px solid var(--line);background:var(--soft);border-radius:8px;color:var(--ink);padding:0;font-size:16px;line-height:1}
+.bb:hover{border-color:var(--g)}.bub.live .bpl{background:#e5383b;border-color:#e5383b;color:#fff}.bb[data-b=close]{border:0;background:none;color:var(--mut);width:22px}
+.btab{display:flex;align-items:center;justify-content:center;gap:6px;border:0;border-top:1px solid var(--line);background:var(--soft);color:var(--mut);font-size:12.5px;font-weight:600;padding:6px}
+.bub.up .btab{border-top:0;border-bottom:1px solid var(--line)}.btab:hover{color:var(--ink)}.bub.open .btab svg{transform:rotate(180deg)}.bub.up .btab svg{transform:rotate(180deg)}.bub.up.open .btab svg{transform:none}
+.blist{border-top:1px solid var(--line);padding:8px;display:grid;gap:6px}.bub.up .blist{border-top:0;border-bottom:1px solid var(--line)}
+.blist input{width:100%;border:1px solid var(--line);background:var(--soft);border-radius:8px;padding:6px 10px;font-size:13.5px}
+.blist ul{list-style:none;margin:0;padding:0;max-height:260px;overflow:auto;display:grid;gap:2px}
+.blist li{display:flex;align-items:center;gap:8px;padding:7px 8px;border-radius:8px;cursor:pointer}.blist li:hover{background:var(--soft)}.blist li.on{background:color-mix(in srgb,#e5383b 10%,var(--card));cursor:default}
+.bli{width:14px;display:grid;place-items:center;color:var(--g);flex:none}.blt{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.blt small{display:block;color:var(--mut);font-size:11.5px}
+.blist em{font-style:normal;color:var(--mut);font-size:12px;font-variant-numeric:tabular-nums}.bnone{color:var(--mut);cursor:default}
+.bub.inpip{position:static;width:auto;height:100vh;border:0;border-radius:0;box-shadow:none;animation:none;flex-direction:column}.bub.inpip .bh{cursor:default}.bub.inpip .btab{display:none}.bub.inpip .blist{flex:1;min-height:0;grid-template-rows:auto 1fr}.bub.inpip .blist ul{max-height:none}
+body.pipbody{margin:0;background:var(--card);overflow:hidden}
+@media(prefers-reduced-motion:reduce){.bub.live{animation:none}}
+@media print{.bub{display:none}}
+
 body.notimer .act time,body.notimer .actbar time,body.notimer .na time{display:none}body.nobar .actbar{display:none!important}
 .setl{display:grid;gap:4px;margin:10px 0 4px}.setr{display:flex;align-items:center;gap:14px;padding:12px 4px;border-bottom:1px solid var(--line);cursor:pointer}.setr:last-child{border:0}
 .setr>div:first-child{flex:1;min-width:0}.setr .seg{flex:none}.setr b{display:block;font-weight:600}.setr small{color:var(--mut);font-size:13px}
@@ -449,8 +472,9 @@ const days=(a,b)=>Math.round((parseD(b)-parseD(a))/864e5);
 const fmtD=s=>{const d=parseD(s);return d?`${pad(d.getDate())}.${pad(d.getMonth()+1)}.${String(d.getFullYear()).slice(2)}`:''};
 const clamp=v=>Math.max(0,Math.min(100,Math.round(+v||0)));
 const PR={1:['Hoch','p1'],2:['Mittel','p2'],3:['Niedrig','p3']};
-const LSP='p3.prefs.v1',PREF_DEF={timer:false,bar:true,theme:'auto'};let prefs={...PREF_DEF};try{prefs={...PREF_DEF,...JSON.parse(localStorage.getItem(LSP)||'{}')}}catch(e){}
-function applyPrefs(){const th=prefs.theme==='auto'?'':prefs.theme;if(th)document.documentElement.dataset.theme=th;else delete document.documentElement.dataset.theme;
+const LSP='p3.prefs.v1',PREF_DEF={timer:false,bar:true,theme:'auto',bubble:true,bubPos:null};let prefs={...PREF_DEF};try{prefs={...PREF_DEF,...JSON.parse(localStorage.getItem(LSP)||'{}')}}catch(e){}
+function savePrefs(){try{localStorage.setItem(LSP,JSON.stringify(prefs))}catch(e){}}
+function applyPrefs(){try{bubUI()}catch(e){}const th=prefs.theme==='auto'?'':prefs.theme;if(th)document.documentElement.dataset.theme=th;else delete document.documentElement.dataset.theme;
  const dk=th?th==='dark':matchMedia('(prefers-color-scheme: dark)').matches;document.querySelector('meta[name=theme-color]')?.setAttribute('content',dk?'#07130d':'#ffffff');document.body.classList.toggle('notimer',!prefs.timer);document.body.classList.toggle('nobar',!prefs.bar)}
 const LS='p3.tasks.v1',LSV='p3.view.v1',LSS='p3.lastsync.v1';
 const isUrl=u=>/^https?:\/\//i.test(u);
@@ -931,6 +955,7 @@ $('#setBtn').onclick=()=>{const row=(k,h,d)=>`<label class="setr"><div><b>${h}</
  openDlg(`<h2 id="dlgT">Einstellungen</h2><div class="setl">
  <div class="setr"><div><b>Darstellung</b><small>Hell, dunkel oder wie im System eingestellt.</small></div><div class="seg">${tb('light','Hell')}${tb('dark','Dunkel')}${tb('auto','System')}</div></div>
  ${row('bar','LIVE-Leiste in der Kopfzeile','Zeigt oben, welche Aufgabe gerade aktiv ist, mit Pause-Knopf.')}
+ ${row('bubble','Schwebende Aufgaben-Blase','Kleines Fenster mit der aktiven Aufgabe, frei verschiebbar, mit Reiter zum schnellen Wechseln. Lässt sich auch als eigenes Fenster immer im Vordergrund halten.')}
  ${row('timer','Laufzeit anzeigen','Zeigt neben „LIVE“ an, wie lange die Aufgabe schon läuft. Mitgeschrieben wird die Zeit immer.')}
  </div><div class="acts"><button class="btn pri" data-close>Fertig</button></div>`);
  for(const b of $('#dlg').querySelectorAll('[data-th]'))b.onclick=()=>{prefs.theme=b.dataset.th;try{localStorage.setItem(LSP,JSON.stringify(prefs))}catch(e){}applyPrefs();for(const x of $('#dlg').querySelectorAll('[data-th]'))x.setAttribute('aria-pressed',x===b)};
@@ -942,7 +967,7 @@ $('#helpBtn').onclick=()=>openDlg(`<h2 id="dlgT">So funktioniert P³</h2>
  <li><b>Mails über ChatGPT:</b> unter „Aus Bild/Text“ die Anweisung kopieren, in ChatGPT (mit Outlook-Zugriff) einfügen, die Antwort kopieren und in P³ mit <kbd>Strg</kbd>+<kbd>V</kbd> einfügen. Mehrere Aufgaben werden auf einmal erkannt, bestehende ergänzt.</li>
  <li><b>Archiv:</b> erledigte Aufgaben verblassen nach einer Woche langsam und wandern nach 4 Wochen automatisch ins Archiv (Filter „Archiv“). Dort kannst du sie wieder öffnen.</li>
  <li><b>Wochenbericht:</b> oben „Wochenbericht“. P³ fasst zusammen, was du erledigt, vorangebracht und neu aufgenommen hast, was wartet und was bald fällig ist. Kopieren, speichern oder mit „Für ChatGPT kopieren“ als Fließtext formulieren lassen.</li>
- <li><b>Gerade aktiv:</b> auf „▶ Aktiv“ an einer Karte klicken (erscheint beim Darüberfahren). Es ist immer nur eine Aufgabe aktiv; die Zeit wird im Hintergrund mitgeschrieben (Anzeige der Laufzeit unter ⚙ Einstellungen) und landet im Wochenbericht, auch wenn sich die Prozente nicht ändern. Fertigmelden oder eine andere Aufgabe starten beendet sie automatisch.</li>
+ <li><b>Gerade aktiv:</b> auf „▶ Aktiv“ an einer Karte klicken (erscheint beim Darüberfahren). Es ist immer nur eine Aufgabe aktiv; die Zeit wird im Hintergrund mitgeschrieben (Anzeige der Laufzeit unter ⚙ Einstellungen). Die schwebende Blase zeigt die aktive Aufgabe überall an: frei verschiebbar, mit Reiter „Aufgabe wechseln“ und in Chrome/Edge per ⧉ als eigenes Fenster immer im Vordergrund und landet im Wochenbericht, auch wenn sich die Prozente nicht ändern. Fertigmelden oder eine andere Aufgabe starten beendet sie automatisch.</li>
  <li><b>Fortschritt:</b> direkt auf den Balken klicken oder ziehen. Mit Unteraufgaben ergibt er sich aus deren Durchschnitt.</li>
  <li><b>IST-Stand &amp; Wartet auf:</b> in den Details eintragen; beides steht dann direkt auf der Karte. Der Filter „Wartet“ zeigt alles, was gerade blockiert ist.</li>
  <li><b>Daueraufgaben (∞):</b> für Aufgaben ohne Ende wie „Makros programmieren“. In den Details „∞ Daueraufgabe“ anklicken oder beim Erfassen <code>!dauer</code> schreiben. Statt Prozent steht ∞, der Balken zeigt nur die offenen Unteraufgaben.</li>
@@ -974,12 +999,73 @@ function actUI(){
  el.hidden=false;el.querySelector('b').textContent=t.title;el.querySelector('time').textContent=fmtClock(Date.now()-t.activeSince);
  for(const c of document.querySelectorAll('.card .act.on time,.note.active .na time'))c.textContent=fmtClock(Date.now()-t.activeSince);
 }
+const _actUI=actUI;actUI=function(){_actUI();try{bubUI()}catch(e){}};
 const DAY_H=8,WEEK_H=40;/* Philip: 40-h-Woche, nie mehr als 8 h am Tag */
 setInterval(()=>{try{sweepActive()}catch(e){}actUI()},20000);
 function sweepActive(){/* läuft eine Markierung seit gestern oder länger als 8 h (ein Arbeitstag), wird sie am Ende jenes Tages bzw. nach 8 h beendet */
  const t=activeTask();if(!t)return;const s=new Date(t.activeSince),eod=new Date(s.getFullYear(),s.getMonth(),s.getDate(),23,59).getTime();
  const cap=Math.min(eod,t.activeSince+DAY_H*36e5);if(Date.now()>cap){stopActive(t,cap);persist(t,{quiet:true});
   toast(ymd(s)===today()?`„${t.title}“ lief 8 Stunden am Stück und wurde automatisch pausiert.`:`Die Aktiv-Markierung von „${t.title}“ lief noch vom ${fmtD(ymd(s))} und wurde beendet.`);actUI();renderPlan()}
+}
+
+/* ---------- Schwebende Blase (aktive Aufgabe + schnell wechseln) ---------- */
+const bub={el:null,open:false,q:'',pip:null};
+const lastWork=t=>{let m=t.activeSince||0;for(const x of t.log)if(x.k==='work'&&x.d+x.dur>m)m=x.d+x.dur;return m};
+function bubBuild(){
+ const el=document.createElement('div');el.className='bub';el.id='bub';el.hidden=true;
+ el.innerHTML=`<div class="bh" title="Zum Verschieben ziehen"><i class="bd"></i><span class="bl"></span><b class="bt"></b><time></time>
+  <button class="bb bpl" data-b="play"></button>
+  <button class="bb bpi" data-b="pip" title="Als eigenes Fenster immer im Vordergrund halten"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="14" rx="2"/><rect x="12" y="11" width="7" height="5" rx="1" fill="currentColor"/></svg></button>
+  <button class="bb" data-b="close" title="Blase ausblenden (wieder einblenden unter Einstellungen)">×</button></div>
+  <div class="blist" hidden><input type="search" placeholder="Aufgabe suchen…" aria-label="Aufgabe suchen"><ul></ul></div>
+  <button class="btab" data-b="list"><span>Aufgabe wechseln</span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg></button>`;
+ document.body.append(el);bub.el=el;
+ if(!('documentPictureInPicture' in window))el.querySelector('.bpi').remove();
+ el.addEventListener('click',e=>{const b=e.target.closest('[data-b]'),li=e.target.closest('li[data-id]');
+  if(li){const t=st.tasks.get(li.dataset.id);if(t&&!t.activeSince)toggleActive(t);bub.open=false;bubUI();return}
+  if(!b)return;const k=b.dataset.b;
+  if(k==='list'){bub.open=!bub.open;bub.q='';bubUI();if(bub.open)setTimeout(()=>el.querySelector('.blist input').focus(),20)}
+  else if(k==='play'){const t=activeTask()||bubCand()[0];if(t)toggleActive(t)}
+  else if(k==='close'){if(bub.pip){bub.pip.close()}prefs.bubble=false;savePrefs();bubUI();toast('Blase ausgeblendet. Unter ⚙ Einstellungen kannst du sie wieder einschalten.')}
+  else if(k==='pip')bubPip()});
+ el.querySelector('.blist input').addEventListener('input',e=>{bub.q=e.target.value;bubList()});
+ el.addEventListener('keydown',e=>{if(e.key==='Escape'&&bub.open){bub.open=false;bubUI();e.stopPropagation()}
+  if(e.key==='Enter'&&e.target.matches('.blist input')){const f=el.querySelector('.blist li[data-id]');f&&f.click()}});
+ /* Ziehen */
+ const h=el.querySelector('.bh');h.addEventListener('pointerdown',e=>{if(bub.pip||e.button!==0||e.target.closest('button'))return;
+  const r0=el.getBoundingClientRect(),dx=e.clientX-r0.left,dy=e.clientY-r0.top;h.setPointerCapture(e.pointerId);el.classList.add('drag');
+  const mv=ev=>bubPlace(ev.clientX-dx,ev.clientY-dy),up=()=>{h.removeEventListener('pointermove',mv);h.removeEventListener('pointerup',up);el.classList.remove('drag');
+   const r=el.getBoundingClientRect();prefs.bubPos={x:r.left,y:r.top};savePrefs()};
+  h.addEventListener('pointermove',mv);h.addEventListener('pointerup',up);e.preventDefault()});
+ addEventListener('resize',()=>{if(!bub.pip&&prefs.bubPos)bubPlace(prefs.bubPos.x,prefs.bubPos.y)});
+}
+function bubPlace(x,y){const el=bub.el,w=el.offsetWidth,hh=el.offsetHeight;
+ x=Math.max(8,Math.min(innerWidth-w-8,x));y=Math.max(8,Math.min(innerHeight-hh-8,y));
+ const up=y+hh/2>innerHeight/2;el.style.left=x+'px';el.style.right='auto';
+ if(up){el.style.top='auto';el.style.bottom=Math.max(8,innerHeight-y-hh)+'px'}else{el.style.bottom='auto';el.style.top=y+'px'}el.classList.toggle('up',up)}
+const bubCand=()=>[...st.tasks.values()].filter(t=>!isDone(t)).sort((a,b)=>(!!b.activeSince-!!a.activeSince)||(lastWork(b)-lastWork(a))||(b.prio-a.prio)||(b.updated||0)-(a.updated||0));
+function bubList(){const ul=bub.el.querySelector('.blist ul'),q=bub.q.trim().toLowerCase();
+ const ls=bubCand().filter(t=>!q||(t.title+' '+t.groups.join(' ')).toLowerCase().includes(q)).slice(0,40);
+ ul.innerHTML=ls.length?ls.map(t=>`<li data-id="${t.id}" class="${t.activeSince?'on':''}"><span class="bli">${t.activeSince?'<i class="bd"></i>':'<svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12.5-7.5a1 1 0 0 0 0-1.72L8.5 3.64A1 1 0 0 0 7 4.5z"/></svg>'}</span><span class="blt">${esc(t.title)}${t.groups.length?`<small>${esc(t.groups.join(', '))}</small>`:''}</span><em>${t.endless?'∞':total(t)+' %'}</em></li>`).join(''):'<li class="bnone">Keine passende Aufgabe</li>'}
+function bubUI(){
+ if(!document.body)return;if(!bub.el)bubBuild();const el=bub.el,t=activeTask();
+ el.hidden=!prefs.bubble;if(!prefs.bubble)return;
+ el.classList.toggle('live',!!t);el.querySelector('.bl').textContent=t?'LIVE':'Pause';
+ el.querySelector('.bt').textContent=t?t.title:'Keine Aufgabe aktiv';
+ el.querySelector('time').textContent=t?fmtClock(Date.now()-t.activeSince):'';
+ const pl=el.querySelector('.bpl');pl.hidden=!t&&!bubCand().length;pl.title=t?'Pausieren':'Letzte Aufgabe wieder starten';
+ pl.innerHTML=t?'<svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>':'<svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12.5-7.5a1 1 0 0 0 0-1.72L8.5 3.64A1 1 0 0 0 7 4.5z"/></svg>';
+ el.querySelector('.blist').hidden=!bub.open;el.classList.toggle('open',bub.open);if(bub.open)bubList();
+ if(bub.pip){bub.pip.document.body.className=document.body.className+' pipbody';const th=document.documentElement.dataset.theme;if(th)bub.pip.document.documentElement.dataset.theme=th;else delete bub.pip.document.documentElement.dataset.theme}
+ else if(prefs.bubPos)requestAnimationFrame(()=>bubPlace(prefs.bubPos.x,prefs.bubPos.y));else el.classList.add('up');
+}
+async function bubPip(){
+ if(bub.pip){bub.pip.close();return}
+ try{const w=await documentPictureInPicture.requestWindow({width:340,height:300});bub.pip=w;
+  for(const n of document.querySelectorAll('style,link[rel=stylesheet]'))w.document.head.append(n.cloneNode(true));
+  w.document.title='P³ – gerade aktiv';bub.el.classList.add('inpip');bub.open=true;w.document.body.append(bub.el);bubUI();
+  w.addEventListener('pagehide',()=>{bub.pip=null;bub.el.classList.remove('inpip');bub.open=false;document.body.append(bub.el);bubUI()});
+ }catch(e){toast('Das eigene Fenster geht nur in Chrome oder Edge am PC.')}
 }
 
 /* ---------- Verlauf & Wochenbericht ---------- */
