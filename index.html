@@ -159,6 +159,7 @@ body.pipbody{margin:0;background:var(--card);overflow:auto}
 body.notimer .act time,body.notimer .actbar time,body.notimer .na time{display:none}body.nobar .actbar{display:none!important}
 .ghs{border-top:1px solid var(--line);margin-top:6px;padding-top:12px}.ghs h3{font-size:16px;margin-bottom:4px}.ghi{color:var(--mut);font-size:13.5px;margin:0 0 10px}
 .ghf{display:grid;gap:8px}.ghf label{display:grid;gap:3px;font-size:13px;color:var(--mut)}.ghf input{border:1px solid var(--line);background:var(--soft);border-radius:9px;padding:8px 11px;font-size:14.5px;color:var(--ink)}
+.ghqr{background:#fff;border-radius:12px;padding:10px;width:min(300px,100%);margin:4px auto 0}.ghqr svg{display:block;width:100%;height:auto}
 .ghb{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.gherr{color:var(--hi);font-size:13.5px;margin:8px 0 0}.ghok{margin:4px 0 0;font-size:14px}.ghok i{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--g);margin-right:7px}
 .setl{display:grid;gap:4px;margin:10px 0 4px}.setr{display:flex;align-items:center;gap:14px;padding:12px 4px;border-bottom:1px solid var(--line);cursor:pointer}.setr:last-child{border:0}
 .setr>div:first-child{flex:1;min-width:0}.setr .seg{flex:none}.setr b{display:block;font-weight:600}.setr small{color:var(--mut);font-size:13px}
@@ -1026,9 +1027,27 @@ $('#file').addEventListener('change',async e=>{
   for(const t of items){st.tasks.set(t.id,t);queue(t.id)}saveLocal();closeDlg();st.view.f='alle';saveView();render();toast(`${items.length} Aufgaben geladen.`)};
  $('#imm').onclick=()=>go(false);$('#imr').onclick=()=>go(true);
 });
+function loadQr(){return window.qrcode?Promise.resolve():new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='qrcode.js';sc.onload=ok;sc.onerror=no;document.head.append(sc)})}
+async function ghQr(){const el=$('#ghs');
+ try{await loadQr()}catch(e){toast('Der QR-Code geht nur in der installierten bzw. GitHub-Version von P³.');return}
+ const pay=btoa(unescape(encodeURIComponent(JSON.stringify({r:gh.cfg.repo,t:gh.cfg.token,p:gh.cfg.pass})))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+ const url=location.origin+location.pathname+'#connect='+pay,q=qrcode(0,'L');q.addData(url);q.make();
+ el.innerHTML=`<h3>Handy verbinden</h3><p class="ghi">Mit der Handykamera scannen und den Link öffnen. P³ verbindet sich dann von selbst. Der Code enthält deinen Schlüssel und dein Passwort, also nur selbst scannen und nicht abfotografieren lassen.</p>
+  <div class="ghqr">${q.createSvgTag({cellSize:5,margin:3,scalable:true})}</div><div class="ghb"><button class="btn" id="ghLink" title="Für einen anderen PC: Link dort im Browser öffnen">Link kopieren</button><button class="btn" id="ghBack">Fertig</button></div>`;
+ $('#ghBack').onclick=ghPanel;$('#ghLink').onclick=()=>navigator.clipboard?.writeText(url).then(()=>toast('Link kopiert. Auf dem anderen Gerät im Browser öffnen und danach überall löschen, wo du ihn eingefügt hast.'))}
+addEventListener('hashchange',()=>ghFromLink());
+async function ghFromLink(){/* Link aus dem QR-Code: #connect=… */
+ const m=location.hash.match(/^#connect=([\w-]+)/);if(!m)return false;
+ history.replaceState(null,'',location.pathname+location.search);
+ try{const c=JSON.parse(decodeURIComponent(escape(atob(m[1].replace(/-/g,'+').replace(/_/g,'/')))));
+  sync('busy');await ghConnect({repo:c.r,token:c.t,pass:c.p});try{localStorage.setItem('p3.ghrepo',c.r)}catch(e){}
+  toast(gh.err?gh.err:'Verbunden! Deine Aufgaben werden jetzt abgeglichen.')}
+ catch(e){toast('Verbinden über den QR-Code hat nicht geklappt: '+(e.message||'unbekannter Fehler'))}
+ return true}
 function ghPanel(){const el=$('#ghs');if(!el)return;
  if(gh.cfg){el.innerHTML=`<h3>Geräte-Abgleich</h3><p class="ghok"><i></i>Verbunden mit <b>${esc(gh.cfg.repo)}</b>${gh.last?` · zuletzt ${new Date(gh.last).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})}`:''}${gh.err?`<br><span class="gherr">${esc(gh.err)}</span>`:''}</p>
-  <div class="ghb"><button class="btn" id="ghNow">Jetzt abgleichen</button><button class="btn" id="ghOff">Auf diesem Gerät trennen</button></div>`;
+  <div class="ghb"><button class="btn grn" id="ghQr">Handy verbinden</button><button class="btn" id="ghNow">Jetzt abgleichen</button><button class="btn" id="ghOff">Auf diesem Gerät trennen</button></div>`;
+  $('#ghQr').onclick=ghQr;
   $('#ghNow').onclick=async()=>{$('#ghNow').disabled=true;await ghSync(true);ghPanel()};
   $('#ghOff').onclick=()=>{ghOff();ghPanel();toast('Abgleich auf diesem Gerät getrennt. Deine Aufgaben bleiben hier erhalten.')};return}
  el.innerHTML=`<h3>Geräte-Abgleich</h3><p class="ghi">Gleicht deine Aufgaben über ein privates GitHub-Repo zwischen PC und Handy ab. Die Daten werden vorher mit deinem Passwort verschlüsselt, auch GitHub kann sie nicht lesen.</p>
@@ -1647,7 +1666,7 @@ async function sharedIn(){
 }
 
 /* ---------- Start ---------- */
-applyPrefs();loadLocal();setTimeout(()=>{try{ghStart()}catch(e){}},300);for(const t of st.tasks.values())shadow.set(t.id,snapOf(t));try{sweepActive()}catch(e){}render();
+applyPrefs();loadLocal();setTimeout(async()=>{try{if(!await ghFromLink())ghStart()}catch(e){}},300);for(const t of st.tasks.values())shadow.set(t.id,snapOf(t));try{sweepActive()}catch(e){}render();
 $('#actbar').onclick=()=>{const t=activeTask();if(t)toggleActive(t)};sharedIn();
 if(/github\.io$|^localhost$|^127\.0\.0\.1$/.test(location.hostname)){
  for(const [rel,href] of [['manifest','manifest.webmanifest'],['apple-touch-icon','icon-192.png']]){const l=document.createElement('link');l.rel=rel;l.href=href;document.head.append(l)}
