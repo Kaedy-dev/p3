@@ -36,6 +36,7 @@ button{cursor:pointer}
 /* Kopf */
 header{border-bottom:1px solid var(--line)}
 .top{display:flex;align-items:center;gap:14px;min-height:64px}
+header .wrap.top{min-height:72px;margin:0 auto;padding-block:10px;gap:10px;font-size:inherit;color:inherit}
 .logo{display:flex;align-items:center;gap:10px;margin-right:auto}
 .mark{width:36px;height:36px;border-radius:9px;background:light-dark(#0b0b10,#e6f1ea);color:light-dark(#fff,#07130d);display:flex;align-items:center;justify-content:center;font:700 20px/1 "Space Grotesk",sans-serif;letter-spacing:-.5px}
 .mark sup{color:var(--g);font-size:12px;margin-left:1px;line-height:1;position:relative;top:-7px}
@@ -473,7 +474,8 @@ const days=(a,b)=>Math.round((parseD(b)-parseD(a))/864e5);
 const fmtD=s=>{const d=parseD(s);return d?`${pad(d.getDate())}.${pad(d.getMonth()+1)}.${String(d.getFullYear()).slice(2)}`:''};
 const clamp=v=>Math.max(0,Math.min(100,Math.round(+v||0)));
 const PR={1:['Hoch','p1'],2:['Mittel','p2'],3:['Niedrig','p3']};
-const LSP='p3.prefs.v1',PREF_DEF={timer:false,bar:true,theme:'auto',bubble:true,bubPos:null};let prefs={...PREF_DEF};try{prefs={...PREF_DEF,...JSON.parse(localStorage.getItem(LSP)||'{}')}}catch(e){}
+const LSP='p3.prefs.v1',PREF_DEF={timer:false,bar:false,theme:'auto',bubble:true,bubPos:null};let prefs={...PREF_DEF};try{prefs={...PREF_DEF,...JSON.parse(localStorage.getItem(LSP)||'{}')}}catch(e){}
+if(!prefs.v2){prefs.bar=false;prefs.v2=1;try{localStorage.setItem(LSP,JSON.stringify(prefs))}catch(e){}}/* LIVE-Leiste ab jetzt standardmäßig aus */
 function savePrefs(){try{localStorage.setItem(LSP,JSON.stringify(prefs))}catch(e){}}
 function applyPrefs(){try{bubUI()}catch(e){}const th=prefs.theme==='auto'?'':prefs.theme;if(th)document.documentElement.dataset.theme=th;else delete document.documentElement.dataset.theme;
  const dk=th?th==='dark':matchMedia('(prefers-color-scheme: dark)').matches;document.querySelector('meta[name=theme-color]')?.setAttribute('content',dk?'#07130d':'#ffffff');document.body.classList.toggle('notimer',!prefs.timer);document.body.classList.toggle('nobar',!prefs.bar)}
