@@ -860,9 +860,10 @@ function mergeSel(t){const o=[...st.tasks.values()].filter(x=>x.id!==t.id&&!isDo
 function merge(src,dst){
  const bs=JSON.parse(JSON.stringify(src)),bd=JSON.parse(JSON.stringify(dst));
  if(!dst.subs.length&&dst.progress>0)dst.subs.push({id:uid(),title:'Bisheriger Stand',progress:dst.progress});
- if(src.subs.length)src.subs.forEach(x=>dst.subs.push({id:uid(),title:`${src.title}: ${x.title}`,progress:x.progress}));
- else dst.subs.push({id:uid(),title:src.title,progress:src.progress});
- const extra=[src.desc&&'Beschreibung: '+src.desc,src.ist&&'IST: '+src.ist,src.wait&&'Wartete auf: '+src.wait,src.notes].filter(Boolean).join('\n');
+ if(src.subs.length)src.subs.forEach(x=>dst.subs.push({id:uid(),title:`${src.title}: ${x.title}`,progress:x.progress,ist:x.ist||'',wait:x.wait||'',note:x.note||''}));
+ else dst.subs.push({id:uid(),title:src.title,progress:src.progress,ist:src.ist||'',wait:src.wait||'',note:''});/* IST und Wartet auf wandern mit in die Unteraufgabe */
+ const own=!src.subs.length;
+ const extra=[src.desc&&'Beschreibung: '+src.desc,!own&&src.ist&&'IST: '+src.ist,!own&&src.wait&&'Wartete auf: '+src.wait,src.notes].filter(Boolean).join('\n');
  if(extra)dst.notes=(dst.notes?dst.notes+'\n\n':'')+`Aus „${src.title}“:\n`+extra;
  src.links.forEach(l=>dst.links.push({...l,id:uid()}));
  dst.tags=[...new Set([...dst.tags,...src.tags])].slice(0,12);
