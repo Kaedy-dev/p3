@@ -229,6 +229,32 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
 .dlg .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
 .dlg .grid .btn{justify-content:flex-start;min-height:48px}
 .dlg textarea{width:100%;height:180px;font:12px/1.4 ui-monospace,monospace;border:1px solid var(--line);border-radius:9px;padding:10px;background:var(--bg)}
+.dlg.wide{max-width:680px}
+.imp .drop{border:1.5px dashed var(--line);border-radius:12px;padding:18px;display:flex;align-items:center;gap:10px;justify-content:center;flex-wrap:wrap;color:var(--mut);font-size:15px;text-align:center;transition:.15s}
+.imp .drop.on,.imp .drop:focus-visible{border-color:var(--g);background:var(--gt);outline:0}
+.imp .drop.mini{padding:8px 12px;font-size:13.5px}.imp .drop.mini svg{width:18px;height:18px}
+.imp .drop b{color:var(--ink)}
+.lnk{border:0;background:none;padding:0;color:var(--ink);text-decoration:underline;text-underline-offset:3px;font-weight:500}
+.imgbox{margin-top:10px;max-height:160px;overflow:auto;border:1px solid var(--line);border-radius:10px}
+.imgbox img{display:block;max-width:100%}
+.imp .lab{display:block;font-size:13px;color:var(--mut);margin:12px 0 4px;font-weight:500}
+.imp .err{color:var(--hi)}
+.dlg .itxt{height:110px;font:14px/1.45 Inter,system-ui,sans-serif}
+.match{margin:14px 0 4px;padding:12px 14px;border-radius:12px;background:color-mix(in srgb,var(--mid) 14%,var(--card));border:1px solid color-mix(in srgb,var(--mid) 40%,var(--line));display:grid;gap:6px}
+.match>b{font-size:15px}
+.opt{display:flex;gap:9px;align-items:flex-start;font-size:14.5px;cursor:pointer}.opt input{margin-top:4px;accent-color:var(--ink)}
+.opt small{color:var(--mut);margin-left:4px}
+.pv2{margin-top:12px;display:grid;gap:8px}
+.kv{display:grid;grid-template-columns:120px 1fr;gap:10px;align-items:center;font-size:14.5px}
+.kv>span{color:var(--mut);font-size:13px}
+.kv input:not([type=checkbox]):not([type=radio]):not([type=date]){width:100%;border:1px solid var(--line);border-radius:8px;padding:7px 10px;background:var(--bg);font-size:15px}
+.kv input[type=date]{border:1px solid var(--line);border-radius:8px;padding:6px 10px;background:var(--bg);font-size:15px}
+.kv>div{display:flex;flex-wrap:wrap;gap:6px 4px;align-items:center}.kv>div.isubs{display:grid}.kv .seg{justify-self:start}
+.kv input:disabled{opacity:.6}
+.chk{display:inline-flex;gap:7px;align-items:center;font-size:14.5px;margin-left:8px;cursor:pointer}.chk input{accent-color:var(--ink)}
+.isubs{display:grid;gap:4px}.isubs .chk{margin:0}.isubs small{color:var(--mut)}
+.qa .ib span{font-size:14px}
+@media(max-width:640px){.kv{grid-template-columns:1fr;gap:2px}.qa .ib span{display:none}}
 .dlg .acts{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-top:12px}
 .dlg ul{padding-left:18px;color:var(--mut);font-size:14.5px;margin:6px 0 0}
 .dlg li{margin:4px 0}
@@ -267,9 +293,10 @@ kbd{font:12px ui-monospace,monospace;border:1px solid var(--line);border-bottom-
   <div class="qa" id="qa">
     <label class="sr" for="qin">Neue Aufgabe</label>
     <input id="qin" placeholder="Was steht an? z. B. Angebot prüfen !hoch #Kunde @15.12." maxlength="300">
+    <button class="btn ib" type="button" id="impBtn" title="Aufgabe aus Screenshot oder Text übernehmen (oder einfach Strg+V)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2M8 10h8M8 14h5"/></svg><span>Aus Bild/Text</span></button>
     <button class="btn pri" type="button"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Hinzufügen</span></button>
   </div>
-  <p class="hint"><code>!hoch</code> <code>!mittel</code> <code>!niedrig</code> setzt die Priorität, <code>#tag</code> ordnet zu, <code>@15.12.</code> setzt ein Fälligkeitsdatum, <code>!dauer</code> macht eine Daueraufgabe. <kbd>Umschalt</kbd>+<kbd>Enter</kbd> öffnet die Aufgabe direkt.</p>
+  <p class="hint"><code>!hoch</code> <code>!mittel</code> <code>!niedrig</code> setzt die Priorität, <code>#tag</code> ordnet zu, <code>@15.12.</code> setzt ein Fälligkeitsdatum, <code>!dauer</code> macht eine Daueraufgabe. <kbd>Umschalt</kbd>+<kbd>Enter</kbd> öffnet die Aufgabe direkt. Screenshot oder Mailtext? Einfach <kbd>Strg</kbd>+<kbd>V</kbd>.</p>
   <div class="stats" id="stats"></div>
 </div></section>
 
@@ -691,7 +718,7 @@ const endDrag=()=>{if(drag){persist(drag.t);paint(drag.t,false);drag=null}};
 list.addEventListener('pointerup',endDrag);list.addEventListener('pointercancel',endDrag);
 
 $('#qin').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();addTask(e.target.value,e.shiftKey);e.target.value=''}});
-$('#qa .btn').addEventListener('click',()=>{const i=$('#qin');addTask(i.value,false);i.value='';i.focus()});
+$('#qa .btn.pri').addEventListener('click',()=>{const i=$('#qin');addTask(i.value,false);i.value='';i.focus()});
 $('#q').addEventListener('input',e=>{st.view.q=e.target.value;saveView();render()});
 $('#pf').addEventListener('change',e=>{st.view.prio=+e.target.value;saveView();render()});
 $('#sort').addEventListener('change',e=>{st.view.sort=e.target.value;saveView();render()});
@@ -703,7 +730,7 @@ $('#tagf').addEventListener('click',()=>{st.view.tag='';saveView();render()});
 document.addEventListener('keydown',e=>{
  if(e.key==='Escape'&&document.querySelector('.gpop')){document.querySelector('.gpop').remove();return}
  if(e.key==='Escape'){if($('#ov').classList.contains('on'))return closeDlg();const o=[...cards.values()].find(c=>c.classList.contains('open')&&c.contains(document.activeElement))||[...cards.values()].find(c=>c.classList.contains('open'));if(o){toggle(o.dataset.id,false);o.querySelector('.head').focus?.()}return}
- if(e.target.closest('input,textarea,select'))return;
+ if(e.target.closest('input,textarea,select')||$('#ov').classList.contains('on'))return;
  if(e.key==='n'||e.key==='N'){e.preventDefault();$('#qin').focus()}
  if(e.key==='/'){e.preventDefault();$('#q').focus()}
 });
@@ -723,7 +750,7 @@ function demo(){
 }
 
 /* ---------- Dialoge: Daten, Hilfe ---------- */
-function openDlg(html){$('#dlg').innerHTML=html;$('#ov').classList.add('on');setTimeout(()=>$('#dlg').querySelector('button,textarea')?.focus(),30)}
+function openDlg(html){$('#dlg').className='dlg';$('#dlg').innerHTML=html;$('#ov').classList.add('on');setTimeout(()=>$('#dlg').querySelector('button,textarea')?.focus(),30)}
 function closeDlg(){$('#ov').classList.remove('on');$('#dataBtn').focus()}
 $('#ov').addEventListener('click',e=>{if(e.target.id==='ov'||e.target.closest('[data-close]'))closeDlg()});
 const stamp=()=>{const d=new Date();return `${ymd(d)}_${pad(d.getHours())}${pad(d.getMinutes())}`};
@@ -767,6 +794,7 @@ $('#file').addEventListener('change',async e=>{
 });
 $('#helpBtn').onclick=()=>openDlg(`<h2 id="dlgT">So funktioniert P³</h2>
  <ul><li><b>Schnell erfassen:</b> oben eintippen, Enter. <code>!hoch</code>, <code>#tag</code> und <code>@15.12.</code> werden erkannt.</li>
+ <li><b>Aus Screenshot oder Text:</b> einfach <kbd>Strg</kbd>+<kbd>V</kbd> drücken (z. B. nach <kbd>Win</kbd>+<kbd>Umschalt</kbd>+<kbd>S</kbd>), ein Bild hineinziehen oder „Aus Bild/Text“ anklicken. Auf dem Handy über „Teilen“ → P³. Der Text wird direkt auf dem Gerät erkannt. Gibt es schon eine ähnliche Aufgabe, fragt P³ nach und ergänzt sie.</li>
  <li><b>Fortschritt:</b> direkt auf den Balken klicken oder ziehen. Mit Unteraufgaben ergibt er sich aus deren Durchschnitt.</li>
  <li><b>IST-Stand &amp; Wartet auf:</b> in den Details eintragen; beides steht dann direkt auf der Karte. Der Filter „Wartet“ zeigt alles, was gerade blockiert ist.</li>
  <li><b>Daueraufgaben (∞):</b> für Aufgaben ohne Ende wie „Makros programmieren“. In den Details „∞ Daueraufgabe“ anklicken oder beim Erfassen <code>!dauer</code> schreiben. Statt Prozent steht ∞, der Balken zeigt nur die offenen Unteraufgaben.</li>
@@ -780,8 +808,211 @@ $('#helpBtn').onclick=()=>openDlg(`<h2 id="dlgT">So funktioniert P³</h2>
  <li><b>Sicherung:</b> unter „Daten“ als .json speichern; die Datei lädt sich in jedem P³ wieder, auch bei einem neuen Arbeitgeber.</li></ul>
  <div class="acts"><button class="btn pri" data-close>Alles klar</button></div>`);
 
+/* ---------- Übernehmen aus Screenshot / Text ---------- */
+const IMP={img:null,text:'',p:null,sel:null,busy:false,job:0};
+const UML=s=>s.toLowerCase().replace(/ä/g,'ae').replace(/ö/g,'oe').replace(/ü/g,'ue').replace(/ß/g,'ss');
+const STOP=new Set('der die das den dem des und oder fuer mit von vom zu zum zur im in an am auf aus ist sind ein eine einen einer bitte noch mal auch nicht the a an of to for and on with please re aw wg fw fwd'.split(' '));
+const toks=s=>[...new Set(UML(s).split(/[^a-z0-9]+/).filter(w=>w.length>1&&!STOP.has(w)).map(w=>w.length>5?w.replace(/(ungen|ung|en|er|es|e|n|s)$/,''):w))];
+const bigr=s=>{s=UML(s).replace(/[^a-z0-9]+/g,' ').trim();const m=new Map();for(let i=0;i<s.length-1;i++){const b=s.slice(i,i+2);m.set(b,(m.get(b)||0)+1)}return [m,Math.max(0,s.length-1)]};
+function simil(a,b){
+ if(!a||!b)return 0;if(UML(a).replace(/[^a-z0-9]/g,'')===UML(b).replace(/[^a-z0-9]/g,''))return 1;
+ const A=toks(a),B=toks(b);let tok=0;if(A.length&&B.length){const i=A.filter(x=>B.includes(x)).length;tok=0.5*i/(A.length+B.length-i)+0.5*i/Math.min(A.length,B.length)}
+ const [ma,na]=bigr(a),[mb,nb]=bigr(b);let c=0;for(const [k,v] of ma)c+=Math.min(v,mb.get(k)||0);const dice=na+nb?2*c/(na+nb):0;
+ return Math.max(tok,dice);
+}
+const MON={jan:1,januar:1,feb:2,februar:2,mär:3,maerz:3,märz:3,mrz:3,apr:4,april:4,mai:5,jun:6,juni:6,jul:7,juli:7,aug:8,august:8,sep:9,sept:9,september:9,okt:10,oktober:10,oct:10,nov:11,november:11,dez:12,dezember:12,dec:12,march:3,may:5,june:6,july:7,october:10,december:12,january:1,february:2};
+const WD={so:0,sonntag:0,mo:1,montag:1,di:2,dienstag:2,mi:3,mittwoch:3,do:4,donnerstag:4,fr:5,freitag:5,sa:6,samstag:6};
+function findDate(s){
+ const now=new Date(),t0=new Date(now.getFullYear(),now.getMonth(),now.getDate());const fut=(d,y)=>{if(!y&&d<t0)d.setFullYear(d.getFullYear()+1);return d};
+ let m=/\b(\d{4})-(\d{2})-(\d{2})\b/.exec(s);if(m)return ymd(new Date(+m[1],m[2]-1,+m[3]));
+ m=/\b(\d{1,2})\.\s?(\d{1,2})\.(?:\s?(\d{2,4}))?/.exec(s);if(m&&+m[2]>=1&&+m[2]<=12&&+m[1]>=1&&+m[1]<=31){const y=m[3]?(+m[3]<100?2000+ +m[3]:+m[3]):now.getFullYear();return ymd(fut(new Date(y,m[2]-1,+m[1]),m[3]))}
+ m=/\b(\d{1,2})\.?\s+([a-zäöü]{3,9})\.?(?:\s+(\d{4}))?/i.exec(s);if(m&&MON[m[2].toLowerCase()]){const y=m[3]?+m[3]:now.getFullYear();return ymd(fut(new Date(y,MON[m[2].toLowerCase()]-1,+m[1]),m[3]))}
+ const l=s.toLowerCase();
+ if(/\bübermorgen\b/.test(l))return ymd(new Date(t0.getTime()+2*864e5));
+ if(/\bmorgen\b|\btomorrow\b/.test(l)&&!/guten morgen|morgen früh/.test(l))return ymd(new Date(t0.getTime()+864e5));
+ if(/\bheute\b|\btoday\b|\beod\b/.test(l))return ymd(t0);
+ m=/\b(?:kw|woche)\s?(\d{1,2})\b/i.exec(s);if(m){const w=+m[1],j4=new Date(now.getFullYear(),0,4),mon=new Date(j4.getTime()-((j4.getDay()+6)%7)*864e5);return ymd(fut(new Date(mon.getTime()+((w-1)*7+4)*864e5)))}
+ if(/ende (der|dieser) woche|end of (the )?week/.test(l)){const d=new Date(t0);d.setDate(d.getDate()+((5-d.getDay()+7)%7));return ymd(d)}
+ m=/\b(montag|dienstag|mittwoch|donnerstag|freitag|samstag|sonntag)\b/i.exec(s);if(m){const d=new Date(t0);d.setDate(d.getDate()+(((WD[m[1].toLowerCase()]-d.getDay()+7)%7)||7));return ymd(d)}
+ return '';
+}
+const BUL=/^\s*(?:[-–—•●▪◦·*‣○□■☐☑☒✓✔➢➤>]|\[[ xX✓]?\]|\(?\d{1,2}[.)]|[a-z][)])\s+/;
+const DONE=/^\s*(?:☑|☒|✓|✔|\[[xX✓]\])/;
+const KEY=[
+ ['title',/^(betreff|subject|aufgabe|task|titel|title|todo|to-do|thema)\s*[:\-–]\s*(.+)$/i],
+ ['ist',/^(status|stand|ist[- ]?stand|ist|aktueller stand|update)\s*[:\-–]\s*(.+)$/i],
+ ['wait',/^(wartet auf|warte auf|warten auf|waiting for|blockiert durch|offen bei)\s*[:\-–]?\s*(.+)$/i],
+ ['prio',/^(priorität|prioritaet|prio|priority|dringlichkeit)\s*[:\-–]\s*(.+)$/i],
+ ['due',/^(fällig|faellig|fällig am|deadline|termin|frist|abgabe|due|zieltermin|bis)\s*[:\-–]?\s*(.+)$/i],
+ ['group',/^(gruppe|abteilung|bereich|projekt|project|team|kunde)\s*[:\-–]\s*(.+)$/i],
+ ['note',/^(beschreibung|description|notiz|notizen|note|notes|info|infos|bemerkung|hinweis|kommentar)\s*[:\-–]\s*(.+)$/i],
+ ['from',/^(von|from|absender|ersteller|erstellt von|angefordert von|ansprechpartner)\s*:\s*(.+)$/i]];
+const SKIP=/^(an|to|cc|bcc|gesendet|sent|datum|date|empfänger|wichtigkeit|importance)\s*:/i;
+const HELLO=/^(hallo|hi|hey|moin|servus|guten (morgen|tag|abend)|liebe[rs]?|sehr geehrte[rs]?|dear|hello)\b[^.!?]{0,40}[,!]?$/i;
+const BYE=/^(viele grüße|vielen dank|beste grüße|freundliche grüße|mit freundlichen grüßen|liebe grüße|lg|vg|mfg|gruß|grüße|danke(schön)?( dir| euch)?[!. ]*$|best( regards)?|kind regards|regards|cheers|thanks)\b/i;
+const P1=/\b(dringend|asap|(?<!ab )sofort|eilt|eilig|urgent|kritisch|critical|hohe priorität|prio(rität)?\s*(1|hoch|high|a)|wichtig|important|zeitkritisch)\b/i;
+const P3=/\b(niedrig|low|wenn (du )?zeit|bei gelegenheit|irgendwann|nice to have|kein stress|keine eile|prio(rität)?\s*(3|niedrig|c))\b/i;
+const ENDL=/\b(laufend|fortlaufend|dauerhaft|daueraufgabe|regelmäßig|wöchentlich|täglich|monatlich|kontinuierlich|ongoing|recurring)\b/i;
+function parseImport(raw){
+ const p={title:'',prio:2,prioSet:false,due:'',endless:false,ist:'',wait:'',group:'',from:'',tags:[],links:[],subs:[],body:[]};
+ let txt=String(raw||'').replace(/\r/g,'').replace(/[ \t]+/g,' ');
+ txt=txt.replace(/(^|\s)!(hoch|h|1|mittel|m|2|niedrig|n|3)(?=\s|$)/gim,(m,a,x)=>{x=x.toLowerCase();p.prio=/^(hoch|h|1)$/.test(x)?1:/^(niedrig|n|3)$/.test(x)?3:2;p.prioSet=true;return a});
+ txt=txt.replace(/(^|\s)!(dauer|∞)(?=\s|$)/gim,(m,a)=>{p.endless=true;return a});
+ txt=txt.replace(/(^|\s)#([A-Za-zÄÖÜäöüß][\wÄÖÜäöüß\-]{1,30})/g,(m,a,g)=>{if(!p.tags.includes(g))p.tags.push(g);return a});
+ txt=txt.replace(/(^|\s)@(\d{1,2}\.\d{1,2}\.?\d{0,4})(?=\s|$)/,(m,a,d)=>{p.due=findDate(d);return a});
+ txt=txt.replace(/\bhttps?:\/\/[^\s<>"')\]]+|\\\\[^\s<>"|]+(?:\\[^\s<>"|]+)*|\b[A-Z]:\\[^\s<>"|]+/g,u=>{u=u.replace(/[.,;:]+$/,'');if(!p.links.some(l=>l.url===u)){let lab=u;try{lab=isUrl(u)?new URL(u).hostname.replace(/^www\./,''):u.split('\\').filter(Boolean).pop()}catch(e){}p.links.push({label:lab,url:u})}return ''});
+ const lines=txt.split('\n').map(l=>l.replace(/^[|¦]\s*/,'').replace(/\s+/g,' ').trim());
+ const rest=[];let stop=false;
+ for(let l of lines){
+  if(stop)break;if(!l||l.length<2||!/[A-Za-zÄÖÜäöüß]{2}/.test(l))continue;
+  if(/^\d{1,2}:\d{2}( ?(uhr|am|pm))?$/i.test(l)||SKIP.test(l))continue;
+  if(HELLO.test(l))continue;
+  if(BYE.test(l)){stop=true;continue}
+  let hit=false;
+  for(const [k,re] of KEY){const m=re.exec(l);if(!m)continue;const v=m[2].trim();
+   if(k==='due'){const d=findDate(v);if(!d)continue;p.due=d}
+   else if(k==='prio'){p.prio=P1.test(v)||/\b(1|hoch|high|a)\b/i.test(v)?1:P3.test(v)||/\b(3|niedrig|low|c)\b/i.test(v)?3:2;p.prioSet=true}
+   else if(k==='note')p.body.push(v);
+   else if(k==='title'){if(p.title)rest.push(p.title);p.title=v}
+   else p[k]=v.slice(0,k==='group'?40:200);
+   hit=true;break}
+  if(hit)continue;
+  if(BUL.test(l)){const d=DONE.test(l),t=l.replace(BUL,'').trim();if(t.length>1)p.subs.push({title:t.slice(0,200),progress:d?100:0,on:true});continue}
+  rest.push(l);
+ }
+ const all=lines.join(' ');
+ if(!p.prioSet){const ex=/\bprio(?:rität)?\s*:?\s*(1|2|3|hoch|mittel|niedrig|high|medium|low)\b/i.exec(all);
+  if(ex){const v=ex[1].toLowerCase();p.prio=/^(1|hoch|high)$/.test(v)?1:/^(3|niedrig|low)$/.test(v)?3:2;p.prioSet=true}
+  else if(P1.test(all)){p.prio=1;p.prioSet=true}else if(P3.test(all)){p.prio=3;p.prioSet=true}}
+ if(!p.due){const m=/\b(bis|bis zum|bis spätestens|spätestens( am| bis)?|fällig( am)?|deadline|termin|frist|abgabe|until|due|by)\b\s*:?\s*(.{0,30})/i.exec(all);if(m)p.due=findDate(m[m.length-1])}
+ if(!p.endless&&ENDL.test(all))p.endless=true;
+ if(!p.wait){const m=/\b(?:warte(?:n)? (?:noch )?auf|wartet (?:noch )?auf|waiting (?:for|on))\s+([^.!?\n]{2,80})/i.exec(all);if(m)p.wait=m[1].trim()}
+ if(!p.title){
+  if(rest.length){let f=rest.shift();if(f.length>110){const m=/^(.{12,100}?[.!?:])\s/.exec(f);if(m){rest.unshift(f.slice(m[1].length).trim());f=m[1]}else{rest.unshift(f);f=f.slice(0,90).replace(/\s\S*$/,'')+' …'}}p.title=f}
+  else if(p.subs.length){p.title=p.subs.shift().title}
+ }
+ p.title=p.title.replace(/\s*\b(bis( zum| spätestens)?|fällig( am)?|deadline|until|due)\s*:?\s*\d{1,2}\.\s?\d{1,2}\.(\d{2,4})?/i,'').replace(/[,.;]?\s*\bprio(?:rität)?\s*:?\s*(1|2|3|hoch|mittel|niedrig|high|medium|low)\b[.!]?/ig,'').replace(/^((re|aw|wg|fw|fwd|antw)\s*:\s*)+/i,'').replace(/[:\s]+$/,'').trim().slice(0,300);
+ p.body=[...p.body,...rest];
+ return p;
+}
+function matches(p){
+ if(!p.title)return [];
+ return [...st.tasks.values()].map(t=>({t,s:simil(p.title,t.title)})).filter(x=>x.s>=.45).sort((a,b)=>(isDone(a.t)-isDone(b.t))||b.s-a.s).slice(0,3);
+}
+
+/* Texterkennung (läuft komplett im Browser) */
+let ocrW=null;
+const loadScript=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>no(new Error('load'));document.head.append(s)});
+async function ocr(blob,onp){
+ const base=new URL('ocr/',location.href).href;
+ if(!ocrW){
+  if(!window.Tesseract)await loadScript(base+'tesseract.min.js');
+  ocrW=await Tesseract.createWorker(['deu','eng'],1,{workerPath:base+'worker.min.js',corePath:base,langPath:base.replace(/\/$/,''),logger:m=>{if(m.status==='recognizing text')onp(m.progress)}});
+ }
+ const bmp=await createImageBitmap(blob);const k=bmp.width<1600?Math.min(3,1600/bmp.width):1;
+ const c=document.createElement('canvas');c.width=Math.round(bmp.width*k);c.height=Math.round(bmp.height*k);const x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(bmp,0,0,c.width,c.height);
+ const r=await ocrW.recognize(c);return r.data.text||'';
+}
+
+function openImport(src){
+ IMP.img=null;IMP.text='';IMP.sel=null;IMP.p=null;IMP.job++;
+ openDlg(`<div class="imp"><h2 id="dlgT">Aufgabe übernehmen</h2>
+ <p>Füge einen Screenshot oder Text ein, z. B. aus einer Mail, Teams oder einem Ticket. P³ liest Titel, Termin, Priorität und Stichpunkte heraus. Alles bleibt auf diesem Gerät.</p>
+ <div class="drop" id="drop" tabindex="0"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="m21 16-5-5-8 8"/></svg>
+  <b>Strg+V</b> zum Einfügen, Bild hierher ziehen oder <button type="button" class="lnk" id="pick">Datei wählen</button><input type="file" id="ifile" accept="image/*,.txt,.eml,text/plain" hidden></div>
+ <div id="imgbox" class="imgbox" hidden></div>
+ <label class="lab" for="itxt">Text <span id="ocrst"></span></label>
+ <textarea id="itxt" class="itxt" placeholder="…oder Text hier einfügen oder tippen"></textarea>
+ <div id="prev"></div>
+ <div class="acts"><button class="btn" data-close>Abbrechen</button><button class="btn pri" id="igo" disabled>Übernehmen</button></div></div>`);
+ $('#dlg').classList.add('wide');
+ const ta=$('#itxt');
+ ta.addEventListener('input',()=>{IMP.text=ta.value;IMP.sel=null;preview()});
+ $('#pick').onclick=()=>{$('#ifile').value='';$('#ifile').click()};
+ $('#ifile').onchange=e=>{const f=e.target.files[0];if(f)takeFile(f)};
+ const d=$('#drop');
+ d.addEventListener('dragover',e=>{e.preventDefault();d.classList.add('on')});d.addEventListener('dragleave',()=>d.classList.remove('on'));
+ d.addEventListener('drop',e=>{e.preventDefault();d.classList.remove('on');const f=e.dataTransfer.files[0];if(f)takeFile(f);else{const t=e.dataTransfer.getData('text');if(t)setText(t)}});
+ $('#igo').onclick=applyImport;
+ if(src instanceof Blob)takeFile(src);else if(src)setText(src);
+ setTimeout(()=>(src?$('#igo'):d).focus(),40);
+}
+function setText(t){const ta=$('#itxt');if(!ta)return;ta.value=t;IMP.text=t;IMP.sel=null;preview()}
+async function takeFile(f){
+ if(!/^image\//.test(f.type)){return setText(await f.text())}
+ IMP.img=f;const box=$('#imgbox');const u=URL.createObjectURL(f);box.innerHTML=`<img src="${u}" alt="Eingefügter Screenshot">`;box.hidden=false;
+ const job=++IMP.job,stt=$('#ocrst');stt.textContent='· wird gelesen …';$('#drop').classList.add('mini');$('#igo').disabled=true;
+ try{const t=await ocr(f,p=>{if(job===IMP.job&&stt.isConnected)stt.textContent=`· wird gelesen … ${Math.round(p*100)} %`});
+  if(job!==IMP.job||!stt.isConnected)return;stt.textContent='· aus dem Bild erkannt, du kannst ihn korrigieren';setText(t.trim())}
+ catch(e){if(stt.isConnected)stt.innerHTML='· <span class="err">Bild konnte hier nicht gelesen werden. Öffne P³ über kaedy-dev.github.io/p3 oder füge den Text direkt ein.</span>'}
+}
+function preview(){
+ const box=$('#prev');if(!box)return;const p=IMP.p=parseImport(IMP.text);const go=$('#igo');
+ if(!IMP.text.trim()||!p.title){box.innerHTML='';go.disabled=true;return}
+ const ms=matches(p);if(IMP.sel===null)IMP.sel=ms[0]?.s>=.8?ms[0].t.id:'';
+ const row=(k,v)=>v?`<div class="kv"><span>${k}</span><div>${v}</div></div>`:'';
+ box.innerHTML=`${ms.length?`<div class="match"><b>${ms[0].s>=.8?'Diese Aufgabe gibt es schon. Ist sie gemeint?':'Meinst du eine dieser Aufgaben?'}</b>
+  ${ms.map(m=>`<label class="opt"><input type="radio" name="tgt" value="${m.t.id}"${IMP.sel===m.t.id?' checked':''}><span>Ergänzen: <b>${esc(m.t.title)}</b> <small>${Math.round(m.s*100)} % ähnlich${isDone(m.t)?' · erledigt':''}</small></span></label>`).join('')}
+  <label class="opt"><input type="radio" name="tgt" value=""${IMP.sel===''?' checked':''}><span>Nein, als <b>neue Aufgabe</b> anlegen</span></label></div>`:''}
+ <div class="pv2">
+  <div class="kv"><span>Titel</span><div><input id="ititle" value="${esc(p.title)}" maxlength="300"${IMP.sel?' disabled title="Der Titel der bestehenden Aufgabe bleibt"':''}></div></div>
+  <div class="kv"><span>Priorität</span><div class="seg" id="iprio">${[1,2,3].map(n=>`<button type="button" data-p="${n}" aria-pressed="${p.prio===n}">${PR[n][0]}</button>`).join('')}</div></div>
+  <div class="kv"><span>Fällig</span><div><input type="date" id="idue" value="${p.due}"> <label class="chk"><input type="checkbox" id="iend"${p.endless?' checked':''}> ∞ Daueraufgabe</label></div></div>
+  ${p.subs.length?`<div class="kv"><span>Unteraufgaben</span><div class="isubs">${p.subs.map((s,i)=>`<label class="chk"><input type="checkbox" data-i="${i}"${s.on?' checked':''}> ${esc(s.title)}${s.progress?' <small>(erledigt)</small>':''}</label>`).join('')}</div></div>`:''}
+  ${row('IST-Stand',esc(p.ist))}${row('Wartet auf',esc(p.wait))}${row('Gruppe',esc(p.group))}${row('Von',esc(p.from))}
+  ${row('Links',p.links.map(l=>esc(l.label)).join(', '))}${row('Tags',p.tags.map(t=>'#'+esc(t)).join(' '))}
+  ${row(IMP.sel?'Notiz':'Beschreibung',esc(p.body.join(' ').slice(0,240))+(p.body.join(' ').length>240?' …':''))}
+ </div>`;
+ go.disabled=false;go.textContent=IMP.sel?'Ergänzen':'Als neue Aufgabe anlegen';
+ box.querySelectorAll('[name=tgt]').forEach(r=>r.onchange=()=>{IMP.sel=r.value;const v=$('#ititle').value;preview();$('#ititle').value=v});
+ box.querySelectorAll('#iprio button').forEach(b=>b.onclick=()=>{p.prio=+b.dataset.p;p.prioSet=true;box.querySelectorAll('#iprio button').forEach(x=>x.setAttribute('aria-pressed',x===b))});
+ box.querySelectorAll('.isubs input').forEach(c=>c.onchange=()=>{p.subs[+c.dataset.i].on=c.checked});
+}
+function applyImport(){
+ const p=IMP.p;if(!p)return;
+ const title=($('#ititle')?.value||p.title).trim()||'Neue Aufgabe',due=$('#idue')?.value||'',endless=!!$('#iend')?.checked;
+ const subs=p.subs.filter(s=>s.on);const body=p.body.join('\n').trim();const tgt=IMP.sel&&st.tasks.get(IMP.sel);
+ if(tgt){
+  const snap=JSON.parse(JSON.stringify(tgt));let n=0;
+  for(const s of subs){const ex=tgt.subs.find(x=>simil(x.title,s.title)>=.8);if(ex){if(s.progress>ex.progress)ex.progress=s.progress}else{tgt.subs.push({id:uid(),title:s.title,progress:s.progress});n++}}
+  const extra=[body,p.from&&'Von: '+p.from,UML(title)!==UML(tgt.title)&&simil(title,tgt.title)<1?'Betreff: '+title:''].filter(Boolean).join('\n');
+  if(extra)tgt.notes=(tgt.notes?tgt.notes.trimEnd()+'\n\n':'')+`— Ergänzt am ${fmtD(today())} —\n`+extra;
+  if(p.ist)tgt.ist=p.ist;if(p.wait){tgt.wait=p.wait;if(!tgt.waitSince)tgt.waitSince=today()}
+  if(due)tgt.due=due;if(p.prioSet)tgt.prio=p.prio;if(endless)tgt.endless=true;if(p.group&&!tgt.group)tgt.group=p.group;
+  for(const l of p.links)if(!tgt.links.some(x=>x.url===l.url))tgt.links.push({id:uid(),...l});
+  for(const g of p.tags)if(!tgt.tags.includes(g))tgt.tags.push(g);
+  persist(tgt);closeDlg();if(st.view.f==='erledigt'&&!isDone(tgt))st.view.f='aktiv';render();flashCard(tgt.id);
+  toast(`„${tgt.title}“ ergänzt${n?`, ${n} neue Unteraufgabe${n>1?'n':''}`:''}.`,()=>{const r=norm(snap);st.tasks.set(r.id,r);persist(r,{quiet:true});render()});
+ }else{
+  const t=norm({title,prio:p.prio,due,endless,tags:p.tags,group:p.group,ist:p.ist,wait:p.wait,waitSince:p.wait?today():'',desc:body,notes:p.from?'Von: '+p.from:'',
+   subs:subs.map(s=>({title:s.title,progress:s.progress})),links:p.links});
+  st.tasks.set(t.id,t);persist(t);closeDlg();if(st.view.f==='erledigt')st.view.f='aktiv';render();flashCard(t.id);
+  toast(`„${t.title}“ angelegt.`,()=>{st.tasks.delete(t.id);queue(t.id);saveLocal();render()});
+ }
+}
+function flashCard(id){const el=cards.get(id);if(!el)return;el.classList.add('new');setTimeout(()=>el.classList.remove('new'),1300);el.scrollIntoView({block:'nearest',behavior:'smooth'})}
+$('#impBtn').onclick=()=>openImport();
+document.addEventListener('paste',e=>{
+ const cd=e.clipboardData;if(!cd)return;const img=[...cd.items].find(i=>i.kind==='file'&&/^image\//.test(i.type))?.getAsFile();
+ const txt=cd.getData('text/plain')||'';const tgt=e.target;const inDlg=$('#ov').classList.contains('on');
+ if(inDlg){if($('#drop')&&img){e.preventDefault();takeFile(img)}else if($('#drop')&&tgt.id!=='itxt'&&txt){e.preventDefault();setText(txt)}return}
+ const field=tgt.closest?.('input,textarea,[contenteditable]');
+ if(img&&(!field||tgt.id==='qin')){e.preventDefault();return openImport(img)}
+ if(txt&&(tgt.id==='qin'?/\n\s*\S/.test(txt.trim()):!field)&&txt.trim()){e.preventDefault();openImport(txt)}
+});
+document.addEventListener('dragover',e=>{if([...(e.dataTransfer?.types||[])].includes('Files')&&!$('#ov').classList.contains('on'))e.preventDefault()});
+document.addEventListener('drop',e=>{const f=e.dataTransfer?.files?.[0];if(!f||$('#ov').classList.contains('on'))return;e.preventDefault();if(/^image\/|^text\//.test(f.type)||/\.(txt|eml)$/i.test(f.name))openImport(f)});
+async function sharedIn(){
+ const q=new URLSearchParams(location.search);if(!q.has('share')&&!q.has('text')&&!q.has('title'))return;
+ let txt=[q.get('title'),q.get('text'),q.get('url')].filter(Boolean).join('\n'),img=null;
+ try{const c=await caches.open('p3-share');const r=await c.match('share-data');if(r){const d=await r.json();txt=[d.title,d.text,d.url].filter(Boolean).join('\n')||txt}
+  const ri=await c.match('share-image');if(ri)img=await ri.blob();await caches.delete('p3-share')}catch(e){}
+ history.replaceState(null,'',location.pathname);
+ if(img)openImport(img);else if(txt)openImport(txt);
+}
+
 /* ---------- Start ---------- */
-loadLocal();render();
+loadLocal();render();sharedIn();
 if(/github\.io$|^localhost$|^127\.0\.0\.1$/.test(location.hostname)){
  for(const [rel,href] of [['manifest','manifest.webmanifest'],['apple-touch-icon','icon-192.png']]){const l=document.createElement('link');l.rel=rel;l.href=href;document.head.append(l)}
  if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
