@@ -291,6 +291,15 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
 .mt{width:100%;border:1px solid transparent;border-radius:8px;padding:5px 8px;margin-left:-8px;background:none;font-size:15px;font-weight:600}.mt:hover,.mt:focus{border-color:var(--line);background:var(--bg)}.mt:disabled{opacity:1;color:var(--ink)}
 .mm{font-size:12.5px;color:var(--mut);line-height:1.45}.mm .w{color:light-dark(#8a5a00,#f2c76b)}.mm .i{color:var(--ink);opacity:.8}
 .mb select{min-height:34px;font-size:13.5px;justify-self:start;max-width:100%}.mb select.ex{border-color:var(--mid);background:color-mix(in srgb,var(--mid) 12%,var(--card))}
+.rep .rhead{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:8px}
+.rnav{display:flex;align-items:center;gap:8px}.rnav b{display:grid;text-align:center;font:600 16px/1.2 "Space Grotesk",sans-serif;min-width:120px}.rnav small{font:400 12px/1.3 Inter,sans-serif;color:var(--mut)}.rnav .btn{min-height:36px;padding:0 12px;font-size:18px}
+.rbody{max-height:56vh;overflow:auto;border:1px solid var(--line);border-radius:12px;padding:6px 16px 12px;background:var(--soft)}
+.rbody h4{font:600 14px/1 Inter,sans-serif;margin:14px 0 6px;display:flex;gap:6px;align-items:center}.rbody h4 small{color:var(--mut);font-weight:500}
+.rbody ul{list-style:none;padding:0;margin:0;display:grid;gap:6px;color:var(--ink)}
+.rbody li{font-size:14.5px;line-height:1.4;padding-left:14px;position:relative}.rbody li::before{content:"";position:absolute;left:0;top:.55em;width:6px;height:6px;border-radius:50%;background:var(--line)}
+.rg{font-size:12px;color:var(--mut)}.rp{color:var(--g2);font-size:13.5px;margin-left:4px}.rs{font-size:13px;color:var(--mut)}.rw{color:light-dark(#8a5a00,#f2c76b)}.rl{color:var(--hi);font-weight:600}
+.rnote{font-size:12.5px!important;margin:10px 2px 0!important}
+#repBtn span{font-size:15px}@media(max-width:760px){#repBtn span{display:none}}
 .dlg.wide{max-width:680px}
 .imp .drop{border:1.5px dashed var(--line);border-radius:12px;padding:18px;display:flex;align-items:center;gap:10px;justify-content:center;flex-wrap:wrap;color:var(--mut);font-size:15px;text-align:center;transition:.15s}
 .imp .drop.on,.imp .drop:focus-visible{border-color:var(--g);background:var(--gt);outline:0}
@@ -348,6 +357,7 @@ kbd{font:12px ui-monospace,monospace;border:1px solid var(--line);border-bottom-
   <button class="btn grn" id="inst" hidden>Als App installieren</button>
   <button class="btn" id="dataBtn" aria-haspopup="dialog">
     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v6c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 11v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/></svg>Daten</button>
+  <button class="btn" id="repBtn" title="Wochenbericht: woran habe ich diese Woche gearbeitet?"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="5" width="16" height="16" rx="2"/><path d="M4 10h16M9 3v4M15 3v4M8 14h5M8 17h8"/></svg><span>Wochenbericht</span></button>
   <button class="btn" id="helpBtn" aria-label="Hilfe und Tastenkürzel">?</button>
 </div></header>
 
@@ -416,7 +426,7 @@ function norm(t){
   prio:[1,2,3].includes(+t.prio)?+t.prio:2,progress:clamp(t.progress),start:parseD(t.start)?t.start:today(),due:parseD(t.due)?t.due:'',
   tags:arr(t.tags).map(s=>String(s).trim()).filter(Boolean).slice(0,12),
   subs:arr(t.subs).map(s=>({id:String(s.id||uid()),title:String(s.title||''),progress:clamp(s.progress)})),
-  notes:String(t.notes||''),endless:!!t.endless,doing:!!t.doing,...(()=>{const g=[...new Set((Array.isArray(t.groups)?t.groups:[t.group]).map(x=>String(x||'').trim().slice(0,40)).filter(Boolean))].slice(0,8);return {groups:g,group:g[0]||''}})(),...(t.before&&typeof t.before==='object'?{before:{progress:clamp(t.before.progress),subs:Object.fromEntries(Object.entries(t.before.subs||{}).map(([k,v])=>[k,clamp(v)]))}}:{}),ist:String(t.ist||''),wait:String(t.wait||'').slice(0,200),waitSince:parseD(t.waitSince)?t.waitSince:'',links:arr(t.links).map(l=>({id:String(l.id||uid()),label:String(l.label||''),url:String(l.url||'')})),
+  notes:String(t.notes||''),endless:!!t.endless,doing:!!t.doing,log:(Array.isArray(t.log)?t.log:[]).filter(e=>e&&+e.d&&typeof e.k==='string').slice(-300),...(()=>{const g=[...new Set((Array.isArray(t.groups)?t.groups:[t.group]).map(x=>String(x||'').trim().slice(0,40)).filter(Boolean))].slice(0,8);return {groups:g,group:g[0]||''}})(),...(t.before&&typeof t.before==='object'?{before:{progress:clamp(t.before.progress),subs:Object.fromEntries(Object.entries(t.before.subs||{}).map(([k,v])=>[k,clamp(v)]))}}:{}),ist:String(t.ist||''),wait:String(t.wait||'').slice(0,200),waitSince:parseD(t.waitSince)?t.waitSince:'',links:arr(t.links).map(l=>({id:String(l.id||uid()),label:String(l.label||''),url:String(l.url||'')})),
   created:+t.created||Date.now(),updated:+t.updated||Date.now(),doneAt:+t.doneAt||0};
 }
 const total=t=>t.endless?(()=>{const o=t.subs.filter(s=>s.progress<100);return o.length?Math.round(o.reduce((a,s)=>a+s.progress,0)/o.length):0})():t.subs.length?Math.round(t.subs.reduce((a,s)=>a+s.progress,0)/t.subs.length):t.progress;
@@ -436,6 +446,7 @@ function persist(t,{quiet}={}){
  const was=!!t.doneAt;t.updated=Date.now();
  const d=isDone(t);if(d&&!t.doneAt)t.doneAt=Date.now();if(!d)t.doneAt=0;
  if(d&&!was&&!quiet){setTimeout(()=>cards.get(t.id)?.querySelector('.pv')?.classList.add('pop'),0);toast(`„${t.title}“ erledigt. Stark!`)}
+ try{logChange(t)}catch(e){}
  saveLocal();queue(t.id);stats();if(st.view.layout==='plan'){clearTimeout(st.pt);st.pt=setTimeout(renderPlan,120)}
 }
 function queue(id){st.dirty.add(id);if(!st.col)return;clearTimeout(timers.get(id));timers.set(id,setTimeout(()=>flush(id),450));sync('busy')}
@@ -657,6 +668,7 @@ function gpop(card,t,keep){document.querySelector('.gpop')?.remove();const gs=gr
  if(!keep)setTimeout(()=>i.focus(),30)}
 function rebody(t,sel){const el=cards.get(t.id);if(!el)return;paint(t,false);if(el.classList.contains('open')){el.querySelector('.bw>div').innerHTML=bodyHTML(t);if(sel)el.querySelector(sel)?.focus()}}
 function render(){
+ for(const t of st.tasks.values())if(!shadow.has(t.id))shadow.set(t.id,snapOf(t));
  const list=$('#list'),vis=st.view.layout==='plan'?planVisible():visible(),want=new Set(vis.map(t=>t.id));
  for(const [id,el] of cards)if(!want.has(id)&&!el.contains(document.activeElement)){el.remove();cards.delete(id)}
  let prev=null;
@@ -870,6 +882,7 @@ $('#helpBtn').onclick=()=>openDlg(`<h2 id="dlgT">So funktioniert P³</h2>
  <li><b>Planung:</b> dritte Ansicht neben Liste und Kacheln. Aufgaben ordnen sich selbst ein: Anstehend, In Arbeit (nach Fortschritt), Wartet auf, Abgeschlossen. Ziehen ändert den Stand, anklicken öffnet die Details rechts. Alles ist sofort in den anderen Ansichten gleich.</li>
  <li><b>Mails über ChatGPT:</b> unter „Aus Bild/Text“ die Anweisung kopieren, in ChatGPT (mit Outlook-Zugriff) einfügen, die Antwort kopieren und in P³ mit <kbd>Strg</kbd>+<kbd>V</kbd> einfügen. Mehrere Aufgaben werden auf einmal erkannt, bestehende ergänzt.</li>
  <li><b>Archiv:</b> erledigte Aufgaben verblassen nach einer Woche langsam und wandern nach 4 Wochen automatisch ins Archiv (Filter „Archiv“). Dort kannst du sie wieder öffnen.</li>
+ <li><b>Wochenbericht:</b> oben „Wochenbericht“. P³ fasst zusammen, was du erledigt, vorangebracht und neu aufgenommen hast, was wartet und was bald fällig ist. Kopieren, speichern oder mit „Für ChatGPT kopieren“ als Fließtext formulieren lassen.</li>
  <li><b>Fortschritt:</b> direkt auf den Balken klicken oder ziehen. Mit Unteraufgaben ergibt er sich aus deren Durchschnitt.</li>
  <li><b>IST-Stand &amp; Wartet auf:</b> in den Details eintragen; beides steht dann direkt auf der Karte. Der Filter „Wartet“ zeigt alles, was gerade blockiert ist.</li>
  <li><b>Daueraufgaben (∞):</b> für Aufgaben ohne Ende wie „Makros programmieren“. In den Details „∞ Daueraufgabe“ anklicken oder beim Erfassen <code>!dauer</code> schreiben. Statt Prozent steht ∞, der Balken zeigt nur die offenen Unteraufgaben.</li>
@@ -882,6 +895,84 @@ $('#helpBtn').onclick=()=>openDlg(`<h2 id="dlgT">So funktioniert P³</h2>
  <li><b>Als App:</b> ${st.dk?.install?'über „Als App installieren“ oben oder im Menü des Artifacts in der Claude-Desktop-App.':'über den Knopf „Als App installieren“ oben oder das Installieren-Symbol rechts in der Chrome-Adressleiste. Updates kommen automatisch beim nächsten Start.'}</li>
  <li><b>Sicherung:</b> unter „Daten“ als .json speichern; die Datei lädt sich in jedem P³ wieder, auch bei einem neuen Arbeitgeber.</li></ul>
  <div class="acts"><button class="btn pri" data-close>Alles klar</button></div>`);
+
+/* ---------- Verlauf & Wochenbericht ---------- */
+const shadow=new Map();
+const snapOf=t=>({p:total(t),done:isDone(t),subs:new Set(t.subs.filter(s=>s.progress>=100).map(s=>s.id)),ist:t.ist.trim(),wait:t.wait.trim()});
+function logChange(t){
+ const sh=shadow.get(t.id),cur=snapOf(t);shadow.set(t.id,cur);if(!sh)return;
+ const now=Date.now(),day=ymd(new Date()),L=t.log;
+ const last=k=>{for(let i=L.length-1;i>=0;i--){if(L[i].k===k)return ymd(new Date(L[i].d))===day?L[i]:null}return null};
+ if(!t.endless&&cur.p!==sh.p){const e=last('prog');if(e){e.b=cur.p;e.d=now;if(e.a===e.b)L.splice(L.indexOf(e),1)}else L.push({d:now,k:'prog',a:sh.p,b:cur.p})}
+ for(const s of t.subs)if(s.progress>=100&&!sh.subs.has(s.id)&&!L.some(e=>e.k==='sub'&&e.id===s.id&&ymd(new Date(e.d))===day))L.push({d:now,k:'sub',id:s.id,s:s.title});
+ if(cur.ist&&cur.ist!==sh.ist){const e=last('ist');if(e){e.s=cur.ist;e.d=now}else L.push({d:now,k:'ist',s:cur.ist})}
+ if(cur.wait!==sh.wait){if(cur.wait)L.push({d:now,k:'wait',s:cur.wait});else L.push({d:now,k:'unwait',s:sh.wait})}
+ if(cur.done&&!sh.done)L.push({d:now,k:'done'});if(!cur.done&&sh.done)L.push({d:now,k:'reopen'});
+ if(L.length>300)L.splice(0,L.length-300);
+}
+const monday=d=>{const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()-((x.getDay()+6)%7));return x};
+const kw=d=>{const x=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()));const n=x.getUTCDay()||7;x.setUTCDate(x.getUTCDate()+4-n);const y=new Date(Date.UTC(x.getUTCFullYear(),0,1));return Math.ceil(((x-y)/864e5+1)/7)};
+function weekData(off){
+ const m=monday(new Date());m.setDate(m.getDate()+7*off);const a=m.getTime(),e=new Date(m);e.setDate(e.getDate()+7);const b=e.getTime();
+ const inW=x=>x>=a&&x<b,all=[...st.tasks.values()];
+ const done=all.filter(t=>t.doneAt&&inW(t.doneAt)).sort((x,y)=>x.doneAt-y.doneAt);
+ const work=[];
+ for(const t of all){if(done.includes(t))continue;const ev=t.log.filter(x=>inW(x.d));
+  const pr=ev.filter(x=>x.k==='prog'),subs=ev.filter(x=>x.k==='sub').map(x=>x.s),ist=ev.filter(x=>x.k==='ist').pop()?.s||'';
+  const from=pr.length?pr[0].a:null,to=pr.length?pr[pr.length-1].b:null;
+  const touched=ev.length||(!t.log.length&&inW(t.updated)&&!inW(t.created));
+  if(!touched)continue;
+  work.push({t,from,to,subs,ist,waitSet:ev.filter(x=>x.k==='wait').pop()?.s||'',unwait:ev.filter(x=>x.k==='unwait').map(x=>x.s)})}
+ const nu=all.filter(t=>inW(t.created)&&!done.includes(t)&&!work.some(x=>x.t===t));
+ work.sort((x,y)=>((y.to??0)-(y.from??0))-((x.to??0)-(x.from??0))||x.t.prio-y.t.prio);
+ const waiting=off<0?[]:all.filter(t=>!isDone(t)&&t.wait.trim()).sort((x,y)=>(x.waitSince||'').localeCompare(y.waitSince||''));
+ const n2=new Date(e);n2.setDate(n2.getDate()+7);const next=off<0?[]:all.filter(t=>!isDone(t)&&t.due&&parseD(t.due)<n2).sort((x,y)=>x.due.localeCompare(y.due));
+ const last=new Date(b-864e5);
+ return {m,last,kw:kw(m),done,nu,work,waiting,next,off};
+}
+function reportText(w){
+ const g=t=>t.groups.length?` [${t.groups.join(', ')}]`:'';const L=[];
+ L.push(`Wochenbericht KW ${w.kw} (${fmtD(ymd(w.m))} – ${fmtD(ymd(w.last))})`,'');
+ if(w.done.length){L.push(`Abgeschlossen (${w.done.length})`);for(const t of w.done)L.push(`• ${t.title}${g(t)}`);L.push('')}
+ if(w.work.length){L.push(`In Arbeit (${w.work.length})`);for(const x of w.work){const t=x.t;
+   const pr=t.endless?'laufend':x.from!=null&&x.from!==x.to?`${x.from} % → ${x.to} %`:`${total(t)} %`;
+   L.push(`• ${t.title}${g(t)}: ${pr}`);
+   if(x.subs.length)L.push(`   erledigt: ${x.subs.join(', ')}`);
+   if(x.ist||t.ist.trim())L.push(`   Stand: ${x.ist||t.ist.trim()}`);
+   if(x.unwait.length)L.push(`   nicht mehr blockiert (${x.unwait.join(', ')})`)}
+  L.push('')}
+ if(w.nu.length){L.push(`Neu aufgenommen (${w.nu.length})`);for(const t of w.nu)L.push(`• ${t.title}${g(t)}`);L.push('')}
+ if(w.waiting.length){L.push(`Wartet auf (${w.waiting.length})`);for(const t of w.waiting)L.push(`• ${t.title}: ${t.wait.trim()}${t.waitSince?` (seit ${fmtD(t.waitSince)})`:''}`);L.push('')}
+ if(w.next.length){L.push('Fällig in den nächsten Tagen');for(const t of w.next)L.push(`• ${fmtD(t.due)}: ${t.title}${days(today(),t.due)<0?' (überfällig)':''}`);L.push('')}
+ if(!w.done.length&&!w.work.length&&!w.nu.length)L.push('In dieser Woche wurden keine Änderungen erfasst.','');
+ return L.join('\n').trim();
+}
+const GPT_WEEK=`Formuliere aus den folgenden Stichpunkten meinen Wochenbericht in ganzen Sätzen auf Deutsch: sachlich, knapp, gut lesbar für meinen Vorgesetzten. Gliedere in "Erledigt", "In Arbeit", "Offene Punkte / Blocker" und "Nächste Woche". Erfinde nichts dazu, lass Prozentangaben weg, wenn sie nicht wichtig sind.\n\n`;
+function openReport(off=0){
+ const w=weekData(off),txt=reportText(w);
+ const sec=(h,items)=>items.length?`<h4>${h} <small>${items.length}</small></h4><ul>${items.join('')}</ul>`:'';
+ const gl=t=>t.groups.length?` <span class="rg">${esc(t.groups.join(', '))}</span>`:'';
+ openDlg(`<div class="rep"><div class="rhead"><h2 id="dlgT">Wochenbericht</h2>
+  <div class="rnav"><button class="btn" id="rprev" aria-label="Vorige Woche">‹</button><b>KW ${w.kw}<small>${fmtD(ymd(w.m))} – ${fmtD(ymd(w.last))}</small></b><button class="btn" id="rnext" aria-label="Nächste Woche"${off>=0?' disabled':''}>›</button></div></div>
+ <div class="rbody">
+ ${sec('Abgeschlossen',w.done.map(t=>`<li><b>${esc(t.title)}</b>${gl(t)}</li>`))}
+ ${sec('In Arbeit',w.work.map(x=>{const t=x.t;const pr=t.endless?'∞ laufend':x.from!=null&&x.from!==x.to?`${x.from} % → <b>${x.to} %</b>`:`${total(t)} %`;
+   return `<li><b>${esc(t.title)}</b>${gl(t)} <span class="rp">${pr}</span>${x.subs.length?`<div class="rs">✓ ${esc(x.subs.join(' · '))}</div>`:''}${x.ist||t.ist.trim()?`<div class="rs">IST ${esc(x.ist||t.ist.trim())}</div>`:''}</li>`}))}
+ ${sec('Neu aufgenommen',w.nu.map(t=>`<li>${esc(t.title)}${gl(t)}</li>`))}
+ ${sec('Wartet auf',w.waiting.map(t=>`<li>${esc(t.title)}: <span class="rw">${esc(t.wait)}</span>${t.waitSince?` <small>seit ${fmtD(t.waitSince)}</small>`:''}</li>`))}
+ ${sec('Fällig in den nächsten Tagen',w.next.map(t=>`<li><span class="${days(today(),t.due)<0?'rl':''}">${fmtD(t.due)}</span> ${esc(t.title)}</li>`))}
+ ${!w.done.length&&!w.work.length&&!w.nu.length?'<p>In dieser Woche wurden keine Änderungen erfasst.</p>':''}
+ </div>
+ <p class="rnote">P³ merkt sich Fortschritt, erledigte Unteraufgaben, IST-Stand und „Wartet auf“ automatisch. Für Wochen vor dem ${fmtD('2026-12-08')} gibt es nur Erledigt und Neu.</p>
+ <div class="acts"><button class="btn" data-close>Schließen</button><button class="btn" id="rsave">Speichern (.txt)</button><button class="btn" id="rgpt" title="Mit Anweisung kopieren, in ChatGPT einfügen">Für ChatGPT kopieren</button><button class="btn pri" id="rcopy">Text kopieren</button></div></div>`);
+ $('#dlg').classList.add('wide');
+ $('#rprev').onclick=()=>openReport(off-1);$('#rnext').onclick=()=>openReport(Math.min(0,off+1));
+ const cp=(s,msg)=>navigator.clipboard?.writeText(s).then(()=>toast(msg),()=>save(`Wochenbericht_KW${w.kw}.txt`,s,'text/plain'));
+ $('#rcopy').onclick=()=>cp(txt,'Wochenbericht kopiert, z. B. für eine Mail.');
+ $('#rgpt').onclick=()=>cp(GPT_WEEK+txt,'Kopiert. In ChatGPT einfügen, es formuliert daraus Fließtext.');
+ $('#rsave').onclick=()=>save(`Wochenbericht_KW${w.kw}_${ymd(w.m)}.txt`,txt,'text/plain');
+}
+$('#repBtn').onclick=()=>openReport(0);
 
 /* ---------- Planungsansicht (Board) ---------- */
 const ROWS=[['inf','∞','laufend'],[0,'0 %','gestartet'],[25,'25 %',''],[50,'50 %',''],[75,'75 %',''],[90,'90 %','fast fertig']];
@@ -1282,7 +1373,7 @@ async function sharedIn(){
 }
 
 /* ---------- Start ---------- */
-loadLocal();render();sharedIn();
+loadLocal();for(const t of st.tasks.values())shadow.set(t.id,snapOf(t));render();sharedIn();
 if(/github\.io$|^localhost$|^127\.0\.0\.1$/.test(location.hostname)){
  for(const [rel,href] of [['manifest','manifest.webmanifest'],['apple-touch-icon','icon-192.png']]){const l=document.createElement('link');l.rel=rel;l.href=href;document.head.append(l)}
  if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
