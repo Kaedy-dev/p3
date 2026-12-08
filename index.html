@@ -279,6 +279,16 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
 .dlg .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
 .dlg .grid .btn{justify-content:flex-start;min-height:48px}
 .dlg textarea{width:100%;height:180px;font:12px/1.4 ui-monospace,monospace;border:1px solid var(--line);border-radius:9px;padding:10px;background:var(--bg)}
+.gpt{display:flex;gap:12px;align-items:center;justify-content:space-between;background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:-4px 0 12px;font-size:13.5px;color:var(--mut)}.gpt b{color:var(--ink)}.gpt .btn{min-height:34px;font-size:14px;flex:none}
+.mhead{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;margin:14px 0 8px}.mhead small{color:var(--mut);font-size:13px}
+.mlist{display:grid;gap:8px;max-height:46vh;overflow:auto;padding-right:2px}
+.mi{display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:start;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--card)}
+.mi>input{margin-top:9px;width:17px;height:17px;accent-color:var(--ink)}
+.mi.off{opacity:.45}
+.mb{display:grid;gap:5px;min-width:0}
+.mt{width:100%;border:1px solid transparent;border-radius:8px;padding:5px 8px;margin-left:-8px;background:none;font-size:15px;font-weight:600}.mt:hover,.mt:focus{border-color:var(--line);background:var(--bg)}.mt:disabled{opacity:1;color:var(--ink)}
+.mm{font-size:12.5px;color:var(--mut);line-height:1.45}.mm .w{color:light-dark(#8a5a00,#f2c76b)}.mm .i{color:var(--ink);opacity:.8}
+.mb select{min-height:34px;font-size:13.5px;justify-self:start;max-width:100%}.mb select.ex{border-color:var(--mid);background:color-mix(in srgb,var(--mid) 12%,var(--card))}
 .dlg.wide{max-width:680px}
 .imp .drop{border:1.5px dashed var(--line);border-radius:12px;padding:18px;display:flex;align-items:center;gap:10px;justify-content:center;flex-wrap:wrap;color:var(--mut);font-size:15px;text-align:center;transition:.15s}
 .imp .drop.on,.imp .drop:focus-visible{border-color:var(--g);background:var(--gt);outline:0}
@@ -851,6 +861,7 @@ $('#helpBtn').onclick=()=>openDlg(`<h2 id="dlgT">So funktioniert P³</h2>
  <ul><li><b>Schnell erfassen:</b> oben eintippen, Enter. <code>!hoch</code>, <code>#tag</code> und <code>@15.12.</code> werden erkannt.</li>
  <li><b>Aus Screenshot oder Text:</b> einfach <kbd>Strg</kbd>+<kbd>V</kbd> drücken (z. B. nach <kbd>Win</kbd>+<kbd>Umschalt</kbd>+<kbd>S</kbd>), ein Bild hineinziehen oder „Aus Bild/Text“ anklicken. Auf dem Handy über „Teilen“ → P³. Der Text wird direkt auf dem Gerät erkannt. Gibt es schon eine ähnliche Aufgabe, fragt P³ nach und ergänzt sie.</li>
  <li><b>Planung:</b> dritte Ansicht neben Liste und Kacheln. Aufgaben ordnen sich selbst ein: Anstehend, In Arbeit (nach Fortschritt), Wartet auf, Abgeschlossen. Ziehen ändert den Stand, anklicken öffnet die Details rechts. Alles ist sofort in den anderen Ansichten gleich.</li>
+ <li><b>Mails über ChatGPT:</b> unter „Aus Bild/Text“ die Anweisung kopieren, in ChatGPT (mit Outlook-Zugriff) einfügen, die Antwort kopieren und in P³ mit <kbd>Strg</kbd>+<kbd>V</kbd> einfügen. Mehrere Aufgaben werden auf einmal erkannt, bestehende ergänzt.</li>
  <li><b>Fortschritt:</b> direkt auf den Balken klicken oder ziehen. Mit Unteraufgaben ergibt er sich aus deren Durchschnitt.</li>
  <li><b>IST-Stand &amp; Wartet auf:</b> in den Details eintragen; beides steht dann direkt auf der Karte. Der Filter „Wartet“ zeigt alles, was gerade blockiert ist.</li>
  <li><b>Daueraufgaben (∞):</b> für Aufgaben ohne Ende wie „Makros programmieren“. In den Details „∞ Daueraufgabe“ anklicken oder beim Erfassen <code>!dauer</code> schreiben. Statt Prozent steht ∞, der Balken zeigt nur die offenen Unteraufgaben.</li>
@@ -969,14 +980,14 @@ function findDate(s){
 const BUL=/^\s*(?:[-–—•●▪◦·*‣○□■☐☑☒✓✔➢➤>]|\[[ xX✓]?\]|\(?\d{1,2}[.)]|[a-z][)])\s+/;
 const DONE=/^\s*(?:☑|☒|✓|✔|\[[xX✓]\])/;
 const KEY=[
- ['title',/^(betreff|subject|aufgabe|task|titel|title|todo|to-do|thema)\s*[:\-–]\s*(.+)$/i],
+ ['title',/^(betreff|subject|aufgabe|task|titel|title|todo|to-do|thema)(?:\s*\d+)?\s*[:\-–]\s*(.+)$/i],
  ['ist',/^(status|stand|ist[- ]?stand|ist|aktueller stand|update)\s*[:\-–]\s*(.+)$/i],
  ['wait',/^(wartet auf|warte auf|warten auf|waiting for|blockiert durch|offen bei)\s*[:\-–]?\s*(.+)$/i],
  ['prio',/^(priorität|prioritaet|prio|priority|dringlichkeit)\s*[:\-–]\s*(.+)$/i],
  ['due',/^(fällig|faellig|fällig am|deadline|termin|frist|abgabe|due|zieltermin|bis)\s*[:\-–]?\s*(.+)$/i],
  ['group',/^(gruppe|abteilung|bereich|projekt|project|team|kunde)\s*[:\-–]\s*(.+)$/i],
  ['note',/^(beschreibung|description|notiz|notizen|note|notes|info|infos|bemerkung|hinweis|kommentar)\s*[:\-–]\s*(.+)$/i],
- ['from',/^(von|from|absender|ersteller|erstellt von|angefordert von|ansprechpartner)\s*:\s*(.+)$/i]];
+ ['from',/^(von|from|absender|ersteller|erstellt von|angefordert von|ansprechpartner|quelle|source)\s*:\s*(.+)$/i]];
 const SKIP=/^(an|to|cc|bcc|gesendet|sent|datum|date|empfänger|wichtigkeit|importance)\s*:/i;
 const HELLO=/^(hallo|hi|hey|moin|servus|guten (morgen|tag|abend)|liebe[rs]?|sehr geehrte[rs]?|dear|hello)\b[^.!?]{0,40}[,!]?$/i;
 const BYE=/^(viele grüße|vielen dank|beste grüße|freundliche grüße|mit freundlichen grüßen|liebe grüße|lg|vg|mfg|gruß|grüße|danke(schön)?( dir| euch)?[!. ]*$|best( regards)?|kind regards|regards|cheers|thanks)\b/i;
@@ -985,7 +996,7 @@ const P3=/\b(niedrig|low|wenn (du )?zeit|bei gelegenheit|irgendwann|nice to have
 const ENDL=/\b(laufend|fortlaufend|dauerhaft|daueraufgabe|regelmäßig|wöchentlich|täglich|monatlich|kontinuierlich|ongoing|recurring)\b/i;
 function parseImport(raw){
  const p={title:'',prio:2,prioSet:false,due:'',endless:false,ist:'',wait:'',group:'',from:'',tags:[],links:[],subs:[],body:[]};
- let txt=String(raw||'').replace(/\r/g,'').replace(/[ \t]+/g,' ');
+ let txt=String(raw||'').replace(/\r/g,'').replace(/[ \t]+/g,' ').replace(/^ ?#{1,6} +/gm,'').replace(/\*\*|__|`/g,'');
  txt=txt.replace(/(^|\s)!(hoch|h|1|mittel|m|2|niedrig|n|3)(?=\s|$)/gim,(m,a,x)=>{x=x.toLowerCase();p.prio=/^(hoch|h|1)$/.test(x)?1:/^(niedrig|n|3)$/.test(x)?3:2;p.prioSet=true;return a});
  txt=txt.replace(/(^|\s)!(dauer|∞)(?=\s|$)/gim,(m,a)=>{p.endless=true;return a});
  txt=txt.replace(/(^|\s)#([A-Za-zÄÖÜäöüß][\wÄÖÜäöüß\-]{1,30})/g,(m,a,g)=>{if(!p.tags.includes(g))p.tags.push(g);return a});
@@ -999,12 +1010,12 @@ function parseImport(raw){
   if(HELLO.test(l))continue;
   if(BYE.test(l)){stop=true;continue}
   let hit=false;
-  for(const [k,re] of KEY){const m=re.exec(l);if(!m)continue;const v=m[2].trim();
+  for(const [k,re] of KEY){const m=re.exec(l);if(!m)continue;const v=m[2].trim();if(/^(-|–|—|\/|keine?|nichts|n\/a|unbekannt|entfällt|nicht genannt)\.?$/i.test(v)){hit=true;break}
    if(k==='due'){const d=findDate(v);if(!d)continue;p.due=d}
    else if(k==='prio'){p.prio=P1.test(v)||/\b(1|hoch|high|a)\b/i.test(v)?1:P3.test(v)||/\b(3|niedrig|low|c)\b/i.test(v)?3:2;p.prioSet=true}
    else if(k==='note')p.body.push(v);
    else if(k==='title'){if(p.title)rest.push(p.title);p.title=v}
-   else p[k]=v.slice(0,k==='group'?40:200);
+   else p[k]=v.slice(0,k==='group'?120:200);
    hit=true;break}
   if(hit)continue;
   if(BUL.test(l)){const d=DONE.test(l),t=l.replace(BUL,'').trim();if(t.length>1)p.subs.push({title:t.slice(0,200),progress:d?100:0,on:true});continue}
@@ -1095,10 +1106,37 @@ function ocrLayout(data){
  return out.join('\n').replace(/\n{3,}/g,'\n\n').trim();
 }
 
+const GPT_PROMPT=`Lies meine E-Mails von heute (oder den Text, den ich dir gebe) und erstelle daraus meine Aufgaben für meinen Aufgabenplaner P³.
+
+Gib NUR die Aufgaben aus, ohne Einleitung und ohne Tabelle, als reinen Text in EINEM Codeblock, genau in diesem Format:
+
+### Aufgabe: <kurzer, eindeutiger Titel, höchstens 8 Wörter>
+Fällig: <TT.MM.JJJJ>
+Prio: <hoch | mittel | niedrig>
+Gruppe: <Projekt, Kunde oder Abteilung>
+Wartet auf: <Person oder Sache, auf die ich warte>
+IST: <aktueller Stand in einem Satz>
+Quelle: <Absender, Datum der Mail>
+Notiz: <wichtige Details wie Nummern, Mengen, Ansprechpartner>
+- <Unteraufgabe>
+- <Unteraufgabe>
+
+Regeln:
+- Ein Block pro Aufgabe, jeder Block beginnt mit "### Aufgabe:".
+- Zeilen, zu denen es keine Information gibt, komplett weglassen.
+- Nur Dinge, die ich selbst erledigen oder nachverfolgen muss. Keine Newsletter, keine reinen Infos, keine Termineinladungen ohne Aufgabe.
+- Mehrere Mails zum selben Thema zu einer Aufgabe zusammenfassen.
+- "Prio: hoch" nur bei klarer Dringlichkeit oder Frist in den nächsten 3 Tagen.
+- Daten immer als TT.MM.JJJJ.`;
+async function copyPrompt(){
+ try{await navigator.clipboard.writeText(GPT_PROMPT);toast('Anweisung kopiert. In ChatGPT einfügen, Antwort kopieren und hier mit Strg+V einfügen.')}
+ catch(e){openDlg(`<h2 id="dlgT">Anweisung für ChatGPT</h2><p>Markieren, kopieren und in ChatGPT einfügen. Die Antwort fügst du dann in P³ mit Strg+V ein.</p><textarea readonly style="height:300px">${esc(GPT_PROMPT)}</textarea><div class="acts"><button class="btn pri" data-close>Fertig</button></div>`);setTimeout(()=>$('#dlg textarea').select(),50)}
+}
 function openImport(src){
  IMP.img=null;IMP.text='';IMP.sel=null;IMP.p=null;IMP.job++;
  openDlg(`<div class="imp"><h2 id="dlgT">Aufgabe übernehmen</h2>
  <p>Füge einen Screenshot oder Text ein, z. B. aus einer Mail, Teams oder einem Ticket. P³ liest Titel, Termin, Priorität und Stichpunkte heraus. Alles bleibt auf diesem Gerät.</p>
+ <div class="gpt"><span><b>Mails mit ChatGPT auswerten?</b> Anweisung kopieren, in ChatGPT einfügen, Antwort hier einfügen. Mehrere Aufgaben auf einmal gehen.</span><button type="button" class="btn" id="gptcp">Anweisung kopieren</button></div>
  <div class="drop" id="drop" tabindex="0"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="m21 16-5-5-8 8"/></svg>
   <b>Strg+V</b> zum Einfügen, Bild hierher ziehen oder <button type="button" class="lnk" id="pick">Datei wählen</button><input type="file" id="ifile" accept="image/*,.txt,.eml,text/plain" hidden></div>
  <div id="imgbox" class="imgbox" hidden></div>
@@ -1115,6 +1153,7 @@ function openImport(src){
  d.addEventListener('dragover',e=>{e.preventDefault();d.classList.add('on')});d.addEventListener('dragleave',()=>d.classList.remove('on'));
  d.addEventListener('drop',e=>{e.preventDefault();d.classList.remove('on');const f=e.dataTransfer.files[0];if(f)takeFile(f);else{const t=e.dataTransfer.getData('text');if(t)setText(t)}});
  $('#igo').onclick=applyImport;
+ $('#gptcp').onclick=copyPrompt;
  if(src instanceof Blob)takeFile(src);else if(src)setText(src);
  setTimeout(()=>(src?$('#igo'):d).focus(),40);
 }
@@ -1127,8 +1166,20 @@ async function takeFile(f){
   if(job!==IMP.job||!stt.isConnected)return;stt.textContent='· aus dem Bild erkannt, du kannst ihn korrigieren';setText(t.trim())}
  catch(e){if(stt.isConnected)stt.innerHTML='· <span class="err">Bild konnte hier nicht gelesen werden. Öffne P³ über kaedy-dev.github.io/p3 oder füge den Text direkt ein.</span>'}
 }
+function splitTasks(raw){
+ const L=String(raw||'').replace(/\r/g,'').split('\n');
+ const isHead=l=>/^\s*#{1,6}\s+\S/.test(l)||/^\s*(\*\*)?\s*(aufgabe|task)(\s*\d+)?\s*(\*\*)?\s*[:\-–]/i.test(l);
+ if(L.filter(isHead).length<2)return null;
+ const out=[];let cur=null;
+ for(const l of L){if(isHead(l)){cur=[l];out.push(cur)}else if(/^\s*(-{3,}|\*{3,}|_{3,}|```.*)\s*$/.test(l))continue;else if(cur)cur.push(l)}
+ return out.map(b=>b.join('\n')).filter(b=>b.trim());
+}
+const groupsOf=p=>p.group?p.group.split(/\s*[,;\/]\s*/).map(x=>x.trim().slice(0,40)).filter(Boolean):[];
 function preview(){
- const box=$('#prev');if(!box)return;const p=IMP.p=parseImport(IMP.text);const go=$('#igo');
+ const box=$('#prev');if(!box)return;const go=$('#igo');
+ const blocks=splitTasks(IMP.text);
+ if(blocks)return previewMulti(blocks);
+ IMP.multi=null;const p=IMP.p=parseImport(IMP.text);
  if(!IMP.text.trim()||!p.title){box.innerHTML='';go.disabled=true;return}
  const ms=matches(p);if(IMP.sel===null)IMP.sel=ms[0]?.s>=.8?ms[0].t.id:'';
  const row=(k,v)=>v?`<div class="kv"><span>${k}</span><div>${v}</div></div>`:'';
@@ -1140,7 +1191,7 @@ function preview(){
   <div class="kv"><span>Priorität</span><div class="seg" id="iprio">${[1,2,3].map(n=>`<button type="button" data-p="${n}" aria-pressed="${p.prio===n}">${PR[n][0]}</button>`).join('')}</div></div>
   <div class="kv"><span>Fällig</span><div><input type="date" id="idue" value="${p.due}"> <label class="chk"><input type="checkbox" id="iend"${p.endless?' checked':''}> ∞ Daueraufgabe</label></div></div>
   ${p.subs.length?`<div class="kv"><span>Unteraufgaben</span><div class="isubs">${p.subs.map((s,i)=>`<label class="chk"><input type="checkbox" data-i="${i}"${s.on?' checked':''}> ${esc(s.title)}${s.progress?' <small>(erledigt)</small>':''}</label>`).join('')}</div></div>`:''}
-  ${row('IST-Stand',esc(p.ist))}${row('Wartet auf',esc(p.wait))}${row('Gruppe',esc(p.group))}${row('Von',esc(p.from))}
+  ${row('IST-Stand',esc(p.ist))}${row('Wartet auf',esc(p.wait))}${row('Gruppe',esc(groupsOf(p).join(', ')))}${row('Von',esc(p.from))}
   ${row('Links',p.links.map(l=>esc(l.label)).join(', '))}${row('Tags',p.tags.map(t=>'#'+esc(t)).join(' '))}
   ${row(IMP.sel?'Notiz':'Beschreibung',esc(p.body.join(' ').slice(0,240))+(p.body.join(' ').length>240?' …':''))}
  </div>`;
@@ -1149,27 +1200,56 @@ function preview(){
  box.querySelectorAll('#iprio button').forEach(b=>b.onclick=()=>{p.prio=+b.dataset.p;p.prioSet=true;box.querySelectorAll('#iprio button').forEach(x=>x.setAttribute('aria-pressed',x===b))});
  box.querySelectorAll('.isubs input').forEach(c=>c.onchange=()=>{p.subs[+c.dataset.i].on=c.checked});
 }
-function applyImport(){
- const p=IMP.p;if(!p)return;
- const title=($('#ititle')?.value||p.title).trim()||'Neue Aufgabe',due=$('#idue')?.value||'',endless=!!$('#iend')?.checked;
- const subs=p.subs.filter(s=>s.on);const body=p.body.join('\n').trim();const tgt=IMP.sel&&st.tasks.get(IMP.sel);
+function previewMulti(blocks){
+ const box=$('#prev'),go=$('#igo'),old=IMP.multi||[];
+ IMP.multi=blocks.map((b,i)=>{const p=parseImport(b);const ms=matches(p);const o=old[i]&&old[i].p.title===p.title?old[i]:null;
+  return {p,ms,on:o?o.on:!!p.title,sel:o?o.sel:(ms[0]?.s>=.8?ms[0].t.id:''),title:o?o.title:p.title}}).filter(x=>x.p.title);
+ const it=IMP.multi;const dup=it.filter(x=>x.sel).length;
+ box.innerHTML=`<div class="mhead"><b>${it.length} Aufgaben erkannt</b><small>${dup?`${dup} davon gibt es schon und ${dup>1?'werden':'wird'} ergänzt. `:''}Haken entfernen, um eine auszulassen.</small></div>
+ <div class="mlist">${it.map((x,i)=>{const p=x.p,g=groupsOf(p);const meta=[PR[p.prio][0],p.due&&'fällig '+fmtD(p.due),g.length&&g.join(', '),p.subs.length&&p.subs.length+' Unteraufgabe'+(p.subs.length>1?'n':''),p.endless&&'∞'].filter(Boolean).join(' · ');
+  return `<div class="mi${x.on?'':' off'}"><input type="checkbox" data-mi="${i}"${x.on?' checked':''} aria-label="Übernehmen">
+  <div class="mb"><input class="mt" data-mt="${i}" value="${esc(x.title)}" maxlength="300"${x.sel?' disabled':''}>
+   <div class="mm">${esc(meta)}${p.wait?` · <span class="w">⏳ ${esc(p.wait)}</span>`:''}${p.ist?`<br><span class="i">IST ${esc(p.ist)}</span>`:''}</div>
+   ${x.ms.length?`<select data-ms="${i}" class="${x.sel?'ex':''}"><option value="">Als neue Aufgabe anlegen</option>${x.ms.map(m=>`<option value="${m.t.id}"${x.sel===m.t.id?' selected':''}>Ergänzen: ${esc(m.t.title)} (${Math.round(m.s*100)} %)</option>`).join('')}</select>`:''}
+  </div></div>`}).join('')}</div>`;
+ const n=it.filter(x=>x.on).length;go.disabled=!n;go.textContent=n===1?'1 Aufgabe übernehmen':`${n} Aufgaben übernehmen`;
+ box.querySelectorAll('[data-mi]').forEach(c=>c.onchange=()=>{it[+c.dataset.mi].on=c.checked;previewMulti(blocks)});
+ box.querySelectorAll('[data-mt]').forEach(c=>c.oninput=()=>{it[+c.dataset.mt].title=c.value});
+ box.querySelectorAll('[data-ms]').forEach(c=>c.onchange=()=>{it[+c.dataset.ms].sel=c.value;previewMulti(blocks)});
+}
+function applyOne(p,{title,due,endless,subs,tgtId}){
+ const body=p.body.join('\n').trim();const tgt=tgtId&&st.tasks.get(tgtId);const gs=groupsOf(p);
  if(tgt){
   const snap=JSON.parse(JSON.stringify(tgt));let n=0;
   for(const s of subs){const ex=tgt.subs.find(x=>simil(x.title,s.title)>=.8);if(ex){if(s.progress>ex.progress)ex.progress=s.progress}else{tgt.subs.push({id:uid(),title:s.title,progress:s.progress});n++}}
   const extra=[body,p.from&&'Von: '+p.from,UML(title)!==UML(tgt.title)&&simil(title,tgt.title)<1?'Betreff: '+title:''].filter(Boolean).join('\n');
   if(extra)tgt.notes=(tgt.notes?tgt.notes.trimEnd()+'\n\n':'')+`— Ergänzt am ${fmtD(today())} —\n`+extra;
   if(p.ist)tgt.ist=p.ist;if(p.wait){tgt.wait=p.wait;if(!tgt.waitSince)tgt.waitSince=today()}
-  if(due)tgt.due=due;if(p.prioSet)tgt.prio=p.prio;if(endless)tgt.endless=true;if(p.group&&!tgt.groups.includes(p.group)){tgt.groups.push(p.group);tgt.group=tgt.groups[0]}
+  if(due)tgt.due=due;if(p.prioSet)tgt.prio=p.prio;if(endless)tgt.endless=true;
+  for(const g of gs)if(!tgt.groups.includes(g))tgt.groups.push(g);tgt.group=tgt.groups[0]||'';
   for(const l of p.links)if(!tgt.links.some(x=>x.url===l.url))tgt.links.push({id:uid(),...l});
   for(const g of p.tags)if(!tgt.tags.includes(g))tgt.tags.push(g);
-  persist(tgt);closeDlg();if(st.view.f==='erledigt'&&!isDone(tgt))st.view.f='aktiv';render();flashCard(tgt.id);
-  toast(`„${tgt.title}“ ergänzt${n?`, ${n} neue Unteraufgabe${n>1?'n':''}`:''}.`,()=>{const r=norm(snap);st.tasks.set(r.id,r);persist(r,{quiet:true});render()});
- }else{
-  const t=norm({title,prio:p.prio,due,endless,tags:p.tags,group:p.group,ist:p.ist,wait:p.wait,waitSince:p.wait?today():'',desc:body,notes:p.from?'Von: '+p.from:'',
-   subs:subs.map(s=>({title:s.title,progress:s.progress})),links:p.links});
-  st.tasks.set(t.id,t);persist(t);closeDlg();if(st.view.f==='erledigt')st.view.f='aktiv';render();flashCard(t.id);
-  toast(`„${t.title}“ angelegt.`,()=>{st.tasks.delete(t.id);queue(t.id);saveLocal();render()});
+  persist(tgt,{quiet:true});return {upd:true,id:tgt.id,snap,n,title:tgt.title};
  }
+ const t=norm({title,prio:p.prio,due,endless,tags:p.tags,groups:gs,ist:p.ist,wait:p.wait,waitSince:p.wait?today():'',desc:body,notes:p.from?'Von: '+p.from:'',
+  subs:subs.map(s=>({title:s.title,progress:s.progress})),links:p.links});
+ st.tasks.set(t.id,t);persist(t,{quiet:true});return {upd:false,id:t.id,title:t.title};
+}
+function undoAll(res){for(const r of res){if(r.upd){const x=norm(r.snap);st.tasks.set(x.id,x);persist(x,{quiet:true})}else{st.tasks.delete(r.id);queue(r.id)}}saveLocal();render()}
+function applyImport(){
+ const res=[];
+ if(IMP.multi){
+  for(const x of IMP.multi.filter(x=>x.on))res.push(applyOne(x.p,{title:(x.title||x.p.title).trim()||'Neue Aufgabe',due:x.p.due,endless:x.p.endless,subs:x.p.subs.filter(s=>s.on),tgtId:x.sel}));
+ }else{
+  const p=IMP.p;if(!p)return;
+  res.push(applyOne(p,{title:($('#ititle')?.value||p.title).trim()||'Neue Aufgabe',due:$('#idue')?.value||'',endless:!!$('#iend')?.checked,subs:p.subs.filter(s=>s.on),tgtId:IMP.sel}));
+ }
+ if(!res.length)return;
+ closeDlg();if(st.view.f==='erledigt')st.view.f='aktiv';render();res.forEach(r=>flashCard(r.id));
+ const nu=res.filter(r=>!r.upd).length,up=res.filter(r=>r.upd).length;
+ const msg=res.length===1?(res[0].upd?`„${res[0].title}“ ergänzt${res[0].n?`, ${res[0].n} neue Unteraufgabe${res[0].n>1?'n':''}`:''}.`:`„${res[0].title}“ angelegt.`)
+  :[nu&&`${nu} angelegt`,up&&`${up} ergänzt`].filter(Boolean).join(', ')+'.';
+ toast(msg,()=>undoAll(res));
 }
 function flashCard(id){const el=cards.get(id);if(!el)return;el.classList.add('new');setTimeout(()=>el.classList.remove('new'),1300);el.scrollIntoView({block:'nearest',behavior:'smooth'})}
 $('#impBtn').onclick=()=>openImport();
