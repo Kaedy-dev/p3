@@ -113,7 +113,37 @@ body.planview .pcol:not(.doing) .pdrop{flex:1}
 .prow:has(.pdrop:empty){padding:3px 0}.prow:has(.pdrop:empty) .plab{padding-top:7px}
 .note{max-width:300px;flex-basis:180px}
 body.planview .pleg{align-self:start;align-content:start}
-@media(min-width:1500px){#list:not(.tiles):not(.planmode){grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}#list:not(.tiles):not(.planmode)>.card.open,#list:not(.tiles)>.ghead,#list:not(.tiles)>.empty{grid-column:1/-1}}
+/* ---------- Listenansicht am PC: Zeilen mit Details ---------- */
+.ldet{display:none}
+@media(min-width:901px){
+ #list:not(.tiles):not(.planmode){gap:8px}
+ #list:not(.tiles):not(.planmode) .card{border-radius:14px}
+ #list:not(.tiles):not(.planmode) .head{grid-template-columns:12px 84px minmax(220px,1.25fr) minmax(220px,1fr) minmax(170px,210px) 88px 34px 30px;grid-template-rows:auto auto 1fr;
+  grid-template-areas:"ring sig tt det pw act fin chev" "ring sig fl det pw act fin chev" "ring sig pills det pw act fin chev";column-gap:16px;row-gap:6px;align-items:start;padding:12px 14px}
+ #list:not(.tiles):not(.planmode) .head>.top{display:contents}
+ #list:not(.tiles):not(.planmode) .top>.ring{grid-area:ring;align-self:center}
+ #list:not(.tiles):not(.planmode) .top>.sig{grid-area:sig;align-self:start;margin-top:3px}
+ #list:not(.tiles):not(.planmode) .top>.sp{display:none}
+ #list:not(.tiles):not(.planmode) .top>.flags,#list:not(.tiles):not(.planmode) .top>.flag.none{grid-area:fl;justify-self:start}
+ #list:not(.tiles):not(.planmode) .top>.act{grid-area:act;align-self:center;justify-self:end}
+ #list:not(.tiles):not(.planmode) .card:not(:hover):not(.open) .flag.none{opacity:0}
+ #list:not(.tiles):not(.planmode) .bar .none{display:none}
+ #list:not(.tiles):not(.planmode) .top>.fin{grid-area:fin;align-self:center}
+ #list:not(.tiles):not(.planmode) .top>.chev{grid-area:chev;align-self:center}
+ #list:not(.tiles):not(.planmode) .tt{grid-area:tt}#list:not(.tiles):not(.planmode) .tt h3{font-size:17px}
+ #list:not(.tiles):not(.planmode) .pills{grid-area:pills}
+ #list:not(.tiles):not(.planmode) .pw{grid-area:pw;align-self:center;grid-template-columns:auto minmax(0,1fr)}
+ #list:not(.tiles):not(.planmode) .pv{font-size:26px}
+ #list:not(.tiles):not(.planmode) .ldet{grid-area:det;display:grid;gap:5px;font-size:13.5px;color:var(--mut);border-left:1px solid var(--line);padding-left:16px;align-self:stretch;min-width:0}
+ #list:not(.tiles):not(.planmode) .card.open .ldet{display:none}
+ #list:not(.tiles):not(.planmode) .card.open .head{grid-template-areas:"ring sig tt tt pw act fin chev" "ring sig fl fl pw act fin chev" "ring sig pills pills pw act fin chev"}
+ .ldet p{margin:0}.ld{color:var(--ink);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+ .lsub{list-style:none;margin:0;padding:0;display:grid;gap:3px}.lsub li{display:flex;align-items:center;gap:8px;min-width:0}
+ .lsub li i{flex:none;width:28px;height:5px;border-radius:3px;background:linear-gradient(90deg,var(--g) var(--v),var(--gt) var(--v))}
+ .lsub li span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink)}.lsub li em{font-style:normal;font-variant-numeric:tabular-nums;font-size:12px}.lsub .more{font-size:12px}
+ .ln{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ln b{font-weight:600;color:var(--ink);margin-right:4px}
+ .lw{font-size:12.5px;color:#e5383b}.lnone{font-size:12.5px;opacity:.75}
+}
 @media(max-width:900px){body.planview .plan{grid-template-columns:repeat(4,minmax(240px,1fr))}}
 .act{display:inline-flex;align-items:center;gap:5px;border:1.5px dashed light-dark(#c3cbd2,#3d5a4b);background:none;border-radius:99px;min-height:26px;padding:0 9px;font-size:12px;font-weight:600;color:var(--mut);opacity:0;transition:opacity .15s;flex:none;white-space:nowrap}
 .card:hover .act,.act:focus-visible,.card.open .act{opacity:1}
@@ -746,8 +776,17 @@ function headHTML(t){
  <button class="chev" data-act="toggle" aria-label="Details" aria-expanded="${cards.get(t.id)?.classList.contains('open')||false}">${IC.chev}</button></div>
  <div class="tt"><h3>${esc(t.title)}</h3><div class="m2">${since(t)}${dueTxt(t)?' · '+dueTxt(t):''}</div></div>
  <div class="pills">${pills}</div>
+ ${ldetHTML(t)}
  <div class="pw">${E?`<b class="pv inf" title="Daueraufgabe ohne Ende">∞</b>`:`<b class="pv${p?'':' z'}">${p}<small>%</small></b>`}<div class="bar${ro?' ro':''}" data-act="bar" role="${ro?'img':'slider'}" aria-label="Fortschritt ${p} Prozent"${ro?'':` aria-valuenow="${p}" aria-valuemin="0" aria-valuemax="100" tabindex="-1"`} title="${E?'Offene Unteraufgaben':ns?'Fortschritt aus Unteraufgaben':'Klicken oder ziehen, um den Fortschritt zu setzen'}">${segs.length?segs.map(s=>`<i><b style="width:${s.progress}%"></b></i>`).join(''):'<span class="none">Keine offenen Unteraufgaben</span>'}</div></div>`;
 }
+function ldetHTML(t){/* nur in der Listenansicht am PC sichtbar */
+ const open=t.subs.filter(s=>s.progress<100),d=t.desc.trim(),nl=t.notes.trim().split(/\n+/).filter(Boolean).pop()||'';
+ let wk=0;try{const m=new Date();m.setHours(0,0,0,0);m.setDate(m.getDate()-((m.getDay()+6)%7));wk=t.log.filter(x=>x.k==='work'&&x.d>=+m).reduce((a,x)=>a+x.dur,0)+(t.activeSince?Date.now()-Math.max(t.activeSince,+m):0)}catch(e){}
+ const parts=[d?`<p class="ld">${esc(d)}</p>`:'',
+  open.length?`<ul class="lsub">${open.slice(0,3).map(x=>`<li><i style="--v:${x.progress}%"></i><span>${esc(x.title)}</span><em>${x.progress} %</em></li>`).join('')}${open.length>3?`<li class="more">+ ${open.length-3} weitere</li>`:''}</ul>`:'',
+  nl?`<p class="ln"><b>Notiz</b> ${esc(nl)}</p>`:'',
+  wk>=6e4?`<p class="lw">${fmtDur(wk)} aktiv diese Woche</p>`:''].filter(Boolean);
+ return `<div class="ldet">${parts.length?parts.join(''):'<p class="lnone">–</p>'}</div>`}
 function infoHTML(t){
  const w=t.wait.trim(),i=t.ist.trim();if(!w&&!i)return '';
  let ws='';if(w&&t.waitSince){const n=days(t.waitSince,today());ws=n<=0?' · seit heute':n===1?' · seit gestern':` · seit ${n} Tagen`}
