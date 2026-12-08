@@ -1,0 +1,43 @@
+<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>P³ Startanimation – Vorschau</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>html,body{margin:0;height:100%;background:#040b08;font-family:Inter,system-ui,sans-serif;color:#e6f1ea}
+.dsxl{position:fixed;inset:0;z-index:41;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 45%,#0c2418 0%,#07130d 62%,#040b08 100%);animation:xout .5s 2.45s cubic-bezier(.6,0,.4,1) forwards;cursor:pointer}
+.dsx{width:min(760px,96vw);height:auto;overflow:visible;font-family:"Space Grotesk",Inter,system-ui,sans-serif}
+.dsx *{transform-box:view-box}
+.x-grid line{stroke:#e6f1ea;stroke-opacity:.07;stroke-width:1;stroke-dasharray:600;stroke-dashoffset:600;animation:xdraw 1s calc(var(--i)*35ms) cubic-bezier(.5,0,.2,1) forwards}
+.x-grid{animation:xfade .6s 1.5s forwards}
+.x-glow{opacity:0;transform-origin:320px 200px;animation:xglow 2.2s .6s ease-out forwards}
+.x-b{transform-origin:320px 200px;animation:xsuck .5s calc(1.12s + var(--i)*50ms) cubic-bezier(.7,0,.85,.4) forwards}
+.x-b rect{transform-box:fill-box;transform-origin:left center;transform:scaleX(0);animation:xgrow .55s calc(.22s + var(--i)*.13s) cubic-bezier(.65,0,.2,1) forwards}
+.x-d{transform-box:fill-box;transform-origin:center;transform:scale(0) rotate(-90deg);animation:xpop .35s calc(.66s + var(--i)*.13s) cubic-bezier(.3,1.6,.5,1) forwards}
+.x-ring{fill:none;stroke:url(#xg0);stroke-width:3.5;stroke-linecap:round;stroke-dasharray:440;stroke-dashoffset:440;transform-origin:320px 200px;transform:rotate(-90deg);animation:xring .75s 1.18s cubic-bezier(.6,0,.2,1) forwards}
+.x-dial{fill:none;stroke:#e6f1ea;stroke-opacity:.35;stroke-width:6;stroke-dasharray:1.4 13.2;opacity:0;transform-origin:320px 200px;animation:xdial 1.4s 1.3s cubic-bezier(.2,.7,.2,1) forwards}
+.x-mark{transform-origin:320px 200px;transform:scale(.3);opacity:0;animation:xmark .55s 1.5s cubic-bezier(.25,1.45,.45,1) forwards}
+.x-p{font-weight:700;font-size:54px;fill:#07130d;letter-spacing:-1px}
+.x-3{font-weight:700;font-size:24px;fill:#00a862;opacity:0;transform:translateY(-16px);animation:x3 .4s 1.85s cubic-bezier(.3,1.5,.5,1) forwards}
+.x-word{font-size:12.5px;font-weight:500;fill:#e6f1ea;letter-spacing:.9em;opacity:0;animation:xword .8s 1.75s cubic-bezier(.2,.7,.2,1) forwards}
+@keyframes xdraw{to{stroke-dashoffset:0}}
+@keyframes xfade{to{opacity:.35}}
+@keyframes xglow{0%{opacity:0;transform:scale(.6)}60%{opacity:1}100%{opacity:.8;transform:scale(1.15)}}
+@keyframes xgrow{to{transform:scaleX(1)}}
+@keyframes xpop{to{transform:none}}
+@keyframes xsuck{to{transform:scale(0);opacity:0}}
+@keyframes xring{to{stroke-dashoffset:0}}
+@keyframes xdial{0%{opacity:0;transform:rotate(-40deg) scale(.9)}100%{opacity:1;transform:rotate(0) scale(1)}}
+@keyframes xmark{to{transform:none;opacity:1}}
+@keyframes x3{to{opacity:1;transform:none}}
+@keyframes xword{to{opacity:.62;letter-spacing:.42em}}
+@keyframes xout{to{opacity:0;transform:scale(1.06);visibility:hidden}}
+.dsxl{position:absolute;animation-iteration-count:1}
+.after{position:fixed;inset:0;display:grid;place-items:center;opacity:0;transition:opacity .5s}.after.on{opacity:1}
+.after h1{font:600 30px "Space Grotesk",sans-serif;margin:0 0 6px}.after p{margin:0;color:#8fa79a}
+.bar{position:fixed;left:0;right:0;bottom:22px;display:flex;justify-content:center;gap:10px;z-index:50}
+button{font:500 14px Inter,sans-serif;border-radius:10px;padding:10px 16px;border:1px solid #2a3d33;background:#0c2418;color:#e6f1ea;cursor:pointer}button.pri{background:#00a862;border-color:#00a862;color:#04130b}
+</style></head><body>
+<div id="stage"></div><div class="after" id="after"><div style="text-align:center"><h1>Guten Morgen</h1><p>Danach erscheinen deine empfohlenen Aufgaben für heute.</p></div></div>
+<div class="bar"><button class="pri" id="again">↻ Nochmal abspielen</button><button id="slow">Zeitlupe</button></div>
+<script>const SVG=`<svg class="dsx" viewBox="0 0 640 400" aria-hidden="true"><defs><linearGradient id="xg0" x1="0" x2="1"><stop offset="0" stop-color="#00a862"/><stop offset="1" stop-color="#2fd38c"/></linearGradient><linearGradient id="xg1" x1="0" x2="1"><stop offset="0" stop-color="#2fd38c" stop-opacity=".55"/><stop offset="1" stop-color="#e6f1ea"/></linearGradient><radialGradient id="xgl"><stop offset="0" stop-color="#00a862" stop-opacity=".35"/><stop offset="1" stop-color="#00a862" stop-opacity="0"/></radialGradient></defs><g class="x-grid"><line x1="40" y1="20" x2="40" y2="380" style="--i:0"/><line x1="80" y1="20" x2="80" y2="380" style="--i:1"/><line x1="120" y1="20" x2="120" y2="380" style="--i:2"/><line x1="160" y1="20" x2="160" y2="380" style="--i:3"/><line x1="200" y1="20" x2="200" y2="380" style="--i:4"/><line x1="240" y1="20" x2="240" y2="380" style="--i:5"/><line x1="280" y1="20" x2="280" y2="380" style="--i:6"/><line x1="320" y1="20" x2="320" y2="380" style="--i:7"/><line x1="360" y1="20" x2="360" y2="380" style="--i:8"/><line x1="400" y1="20" x2="400" y2="380" style="--i:9"/><line x1="440" y1="20" x2="440" y2="380" style="--i:10"/><line x1="480" y1="20" x2="480" y2="380" style="--i:11"/><line x1="520" y1="20" x2="520" y2="380" style="--i:12"/><line x1="560" y1="20" x2="560" y2="380" style="--i:13"/><line x1="600" y1="20" x2="600" y2="380" style="--i:14"/><line x1="20" y1="40" x2="620" y2="40" style="--i:3"/><line x1="20" y1="80" x2="620" y2="80" style="--i:4"/><line x1="20" y1="120" x2="620" y2="120" style="--i:5"/><line x1="20" y1="160" x2="620" y2="160" style="--i:6"/><line x1="20" y1="200" x2="620" y2="200" style="--i:7"/><line x1="20" y1="240" x2="620" y2="240" style="--i:8"/><line x1="20" y1="280" x2="620" y2="280" style="--i:9"/><line x1="20" y1="320" x2="620" y2="320" style="--i:10"/><line x1="20" y1="360" x2="620" y2="360" style="--i:11"/></g><circle class="x-glow" cx="320" cy="200" r="170" fill="url(#xgl)"/><g class="x-bars"><g class="x-b" style="--i:0"><rect x="170" y="146" width="230" height="16" rx="8" fill="url(#xg0)"/><path class="x-d" d="M414 147 l7 7 -7 7 -7 -7z" fill="#e6f1ea"/></g><g class="x-b" style="--i:1"><rect x="214" y="192" width="250" height="16" rx="8" fill="url(#xg1)"/><path class="x-d" d="M478 193 l7 7 -7 7 -7 -7z" fill="#e6f1ea"/></g><g class="x-b" style="--i:2"><rect x="150" y="238" width="170" height="16" rx="8" fill="url(#xg0)"/><path class="x-d" d="M334 239 l7 7 -7 7 -7 -7z" fill="#e6f1ea"/></g></g><circle class="x-dial" cx="320" cy="200" r="88"/><circle class="x-ring" cx="320" cy="200" r="70"/><g class="x-mark"><rect x="276" y="156" width="88" height="88" rx="22" fill="#e6f1ea"/><text x="313" y="219" text-anchor="middle" class="x-p">P</text><text x="343" y="189" text-anchor="middle" class="x-3">3</text></g><text class="x-word" x="320" y="334" text-anchor="middle">PHILIPS PROJEKT PLANNER</text></svg>`;let slow=false;
+function play(){const a=document.getElementById('after');a.classList.remove('on');const st=document.getElementById('stage');st.innerHTML='<div class="dsxl">'+SVG+'</div>';
+ if(slow)for(const e of st.querySelectorAll('*'))e.getAnimations?.().forEach(x=>x.playbackRate=.35);
+ clearTimeout(play.t);play.t=setTimeout(()=>a.classList.add('on'),(slow?2.95/.35:2.95)*1000)}
+document.getElementById('again').onclick=()=>{slow=false;play()};document.getElementById('slow').onclick=()=>{slow=true;play()};play();</script></body></html>
