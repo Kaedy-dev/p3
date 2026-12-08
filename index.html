@@ -114,6 +114,27 @@ body.planview .pcol:not(.doing) .pdrop{flex:1}
 body.planview .pleg{align-self:start;align-content:start}
 @media(min-width:1500px){#list:not(.tiles):not(.planmode){grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}#list:not(.tiles):not(.planmode)>.card.open,#list:not(.tiles)>.ghead,#list:not(.tiles)>.empty{grid-column:1/-1}}
 @media(max-width:900px){body.planview .plan{grid-template-columns:repeat(4,minmax(240px,1fr))}}
+.act{display:inline-flex;align-items:center;gap:5px;border:1.5px dashed light-dark(#c3cbd2,#3d5a4b);background:none;border-radius:99px;min-height:26px;padding:0 9px;font-size:12px;font-weight:600;color:var(--mut);opacity:0;transition:opacity .15s;flex:none;white-space:nowrap}
+.card:hover .act,.act:focus-visible,.card.open .act{opacity:1}
+@media(hover:none){.act{opacity:.7}}
+.act.on{opacity:1;border:0;background:#e5383b;color:#fff;letter-spacing:.06em;padding:0 10px;box-shadow:0 0 0 0 rgb(229 56 59/.6);animation:livepulse 1.8s infinite}
+.act.on i,.actbar i,.na i{width:8px;height:8px;border-radius:50%;background:currentColor;animation:blink 1s steps(1) infinite;flex:none;display:inline-block}
+.actbar i,.na i{background:#e5383b}
+@keyframes blink{50%{opacity:0}}
+@keyframes livepulse{0%{box-shadow:0 0 0 0 rgb(229 56 59/.55)}70%{box-shadow:0 0 0 9px rgb(229 56 59/0)}100%{box-shadow:0 0 0 0 rgb(229 56 59/0)}}
+@keyframes livering{0%,100%{box-shadow:0 0 0 1.5px #e5383b,0 0 18px -4px rgb(229 56 59/.55)}50%{box-shadow:0 0 0 1.5px rgb(229 56 59/.55),0 0 30px -2px rgb(229 56 59/.35)}}
+.act time,.actbar time,.na time{font-variant-numeric:tabular-nums}
+.card.isact{border-color:#e5383b;animation:livering 2.4s ease-in-out infinite}
+@media(prefers-reduced-motion:reduce){.card.isact,.act.on,.note.active{animation:none}.act.on i,.actbar i,.na i{animation:none}}
+.actbar{display:inline-flex;align-items:center;gap:8px;border:1px solid rgb(229 56 59/.5);background:color-mix(in srgb,#e5383b 12%,var(--card));color:#e5383b;border-radius:99px;padding:0 5px 0 12px;min-height:36px;font-size:13.5px;max-width:min(440px,40vw)}
+.actbar[hidden]{display:none}
+.actbar b{color:var(--ink);font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.actbar span{font-weight:800;letter-spacing:.08em;font-size:12px}.actbar time{font-weight:600}
+.actbar em{font-style:normal;background:var(--card);color:var(--ink);border-radius:99px;padding:4px 10px;font-size:12.5px;font-weight:600}
+.note.active{border-color:#e5383b;animation:livering 2.4s ease-in-out infinite}
+.na{font-size:11px;color:#e5383b;font-weight:800;letter-spacing:.06em;display:flex;align-items:center;gap:5px}
+.rtot{margin:10px 0 2px;font-size:14px;color:var(--mut);display:grid;gap:6px}.rtot .meter{max-width:340px;height:6px;border-radius:3px;background:var(--gt);overflow:hidden}.rtot .meter b{display:block;height:100%;margin:0;background:var(--g);border-radius:3px}.rpriv{font-size:12px;opacity:.8}.rtot b{color:var(--ink);margin-left:4px}.rt{font-size:12.5px;color:var(--mut);background:var(--card);border:1px solid var(--line);border-radius:99px;padding:1px 8px;margin-left:4px}
+@media(max-width:760px){.actbar span,.actbar b{display:none}}
 /* Band */
 .band{background:var(--mist);padding:28px 0 26px}
 .qa{display:flex;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px;box-shadow:var(--sh)}
@@ -369,6 +390,7 @@ kbd{font:12px ui-monospace,monospace;border:1px solid var(--line);border-bottom-
 <body>
 <header><div class="wrap top">
   <div class="logo"><div class="mark" aria-hidden="true">P<sup>3</sup></div><div><b>P³ Planner</b><small>Philips Projekt Planner</small></div></div>
+  <button class="actbar" id="actbar" hidden title="Gerade aktiv – klicken zum Pausieren"><i></i><span>LIVE</span><b></b><time></time><em>Pause</em></button>
   <div class="sync" id="sync" data-s="local" title=""><i></i><span>Lokal gespeichert</span></div>
   <button class="btn grn" id="inst" hidden>Als App installieren</button>
   <button class="btn" id="dataBtn" aria-haspopup="dialog">
@@ -442,7 +464,7 @@ function norm(t){
   prio:[1,2,3].includes(+t.prio)?+t.prio:2,progress:clamp(t.progress),start:parseD(t.start)?t.start:today(),due:parseD(t.due)?t.due:'',
   tags:arr(t.tags).map(s=>String(s).trim()).filter(Boolean).slice(0,12),
   subs:arr(t.subs).map(s=>({id:String(s.id||uid()),title:String(s.title||''),progress:clamp(s.progress)})),
-  notes:String(t.notes||''),endless:!!t.endless,doing:!!t.doing,log:(Array.isArray(t.log)?t.log:[]).filter(e=>e&&+e.d&&typeof e.k==='string').slice(-300),...(()=>{const g=[...new Set((Array.isArray(t.groups)?t.groups:[t.group]).map(x=>String(x||'').trim().slice(0,40)).filter(Boolean))].slice(0,8);return {groups:g,group:g[0]||''}})(),...(t.before&&typeof t.before==='object'?{before:{progress:clamp(t.before.progress),subs:Object.fromEntries(Object.entries(t.before.subs||{}).map(([k,v])=>[k,clamp(v)]))}}:{}),ist:String(t.ist||''),wait:String(t.wait||'').slice(0,200),waitSince:parseD(t.waitSince)?t.waitSince:'',links:arr(t.links).map(l=>({id:String(l.id||uid()),label:String(l.label||''),url:String(l.url||'')})),
+  notes:String(t.notes||''),endless:!!t.endless,doing:!!t.doing,activeSince:+t.activeSince||0,log:(Array.isArray(t.log)?t.log:[]).filter(e=>e&&+e.d&&typeof e.k==='string').slice(-300),...(()=>{const g=[...new Set((Array.isArray(t.groups)?t.groups:[t.group]).map(x=>String(x||'').trim().slice(0,40)).filter(Boolean))].slice(0,8);return {groups:g,group:g[0]||''}})(),...(t.before&&typeof t.before==='object'?{before:{progress:clamp(t.before.progress),subs:Object.fromEntries(Object.entries(t.before.subs||{}).map(([k,v])=>[k,clamp(v)]))}}:{}),ist:String(t.ist||''),wait:String(t.wait||'').slice(0,200),waitSince:parseD(t.waitSince)?t.waitSince:'',links:arr(t.links).map(l=>({id:String(l.id||uid()),label:String(l.label||''),url:String(l.url||'')})),
   created:+t.created||Date.now(),updated:+t.updated||Date.now(),doneAt:+t.doneAt||0};
 }
 const total=t=>t.endless?(()=>{const o=t.subs.filter(s=>s.progress<100);return o.length?Math.round(o.reduce((a,s)=>a+s.progress,0)/o.length):0})():t.subs.length?Math.round(t.subs.reduce((a,s)=>a+s.progress,0)/t.subs.length):t.progress;
@@ -461,6 +483,7 @@ const timers=new Map(),busy=new Set(),again=new Set();
 function persist(t,{quiet}={}){
  const was=!!t.doneAt;t.updated=Date.now();
  const d=isDone(t);if(d&&!t.doneAt)t.doneAt=Date.now();if(!d)t.doneAt=0;
+ if(d&&t.activeSince){stopActive(t);setTimeout(actUI,0)}
  if(d&&!was&&!quiet){setTimeout(()=>cards.get(t.id)?.querySelector('.pv')?.classList.add('pop'),0);toast(`„${t.title}“ erledigt. Stark!`)}
  try{logChange(t)}catch(e){}
  saveLocal();queue(t.id);stats();if(st.view.layout==='plan'){clearTimeout(st.pt);st.pt=setTimeout(renderPlan,120)}
@@ -580,6 +603,7 @@ function headHTML(t){
  <button class="sig" data-act="cycle" title="Priorität ${PR[t.prio][0]} – klicken zum Wechseln"><span class="sb"><i></i><i></i><i></i></span>${PR[t.prio][0]}</button>
  <span class="sp"></span>
  ${t.groups.length?`<span class="flags">${t.groups.slice(0,t.groups.length>2?1:2).map(g=>`<button class="flag" data-act="flag" style="--fc:${gcol(g)}" title="Gruppen ändern"><i></i><span>${esc(g)}</span></button>`).join('')}${t.groups.length>2?`<button class="flag more" data-act="flag" title="${esc(t.groups.slice(1).join(', '))}">+${t.groups.length-1}</button>`:''}</span>`:`<button class="flag none" data-act="flag" title="Gruppe zuordnen"><svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M5 2a1 1 0 0 1 1 1v1h11.4a1 1 0 0 1 .8 1.6L16 9l2.2 3.4a1 1 0 0 1-.8 1.6H6v7a1 1 0 1 1-2 0V3a1 1 0 0 1 1-1z"/></svg><span>Gruppe</span></button>`}
+ ${isDone(t)?'':`<button class="act${t.activeSince?' on':''}" data-act="active" title="${t.activeSince?'Gerade aktiv – klicken zum Pausieren':'Als „gerade aktiv“ markieren (Zeit wird mitgeschrieben)'}">${t.activeSince?`<i></i>LIVE <time>${fmtClock(Date.now()-t.activeSince)}</time>`:'<svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12.5-7.5a1 1 0 0 0 0-1.72L8.5 3.64A1 1 0 0 0 7 4.5z"/></svg><span>Aktiv</span>'}</button>`}
  ${E?'':`<button class="fin" data-act="finish" title="${isDone(t)?'Erledigt – klicken zum Wiederöffnen':'Ganze Aufgabe als fertig markieren'}" aria-label="${isDone(t)?'Wieder öffnen':'Als fertig markieren'}">${IC.ck}</button>`}
  <button class="chev" data-act="toggle" aria-label="Details" aria-expanded="${cards.get(t.id)?.classList.contains('open')||false}">${IC.chev}</button></div>
  <div class="tt"><h3>${esc(t.title)}</h3><div class="m2">${since(t)}${dueTxt(t)?' · '+dueTxt(t):''}</div></div>
@@ -625,7 +649,7 @@ function mk(t){const el=document.createElement('article');el.dataset.id=t.id;
  el.innerHTML=`<div class="dclose"><span>Details</span><button type="button" data-act="dclose" aria-label="Seitenleiste schließen">${IC.x} Schließen</button></div><div class="head" data-act="toggle"></div><div class="bw"><div></div></div>`;cards.set(t.id,el);paint(t,true);return el}
 function paint(t,body){const el=cards.get(t.id);if(!el)return;
  el.style.setProperty('--gc',t.group?gcol(t.group):'transparent');el.style.setProperty('--fade',fadeOf(t));
- el.className=`card p${t.prio}${t.endless?' endless':''}${isDone(t)?' done':''}${el.classList.contains('open')?' open':''}${el.classList.contains('new')?' new':''}${el.classList.contains('focus')?' focus':''}`;
+ el.className=`card p${t.prio}${t.endless?' endless':''}${isDone(t)?' done':''}${el.classList.contains('open')?' open':''}${el.classList.contains('new')?' new':''}${el.classList.contains('focus')?' focus':''}${t.activeSince?' isact':''}`;
  el.querySelector('.head').innerHTML=headHTML(t);
  if(body&&!el.querySelector('.bw').contains(document.activeElement)){el.querySelector('.bw>div').innerHTML=el.classList.contains('open')?bodyHTML(t):''}
 }
@@ -699,7 +723,7 @@ function render(){
   e.innerHTML=any?`<h2>Nichts gefunden</h2><p>Für diese Filter gibt es keine Aufgaben.</p><button class="btn" id="reset">Filter zurücksetzen</button>`
   :`<svg class="ill" width="160" height="90" viewBox="0 0 160 90" aria-hidden="true"><rect x="8" y="8" width="144" height="22" rx="8" fill="var(--soft)"/><rect x="8" y="38" width="144" height="22" rx="8" fill="var(--soft)"/><rect x="8" y="68" width="100" height="16" rx="6" fill="var(--soft)"/><circle cx="22" cy="19" r="7" fill="none" stroke="var(--g)" stroke-width="3"/><circle cx="22" cy="49" r="7" fill="none" stroke="var(--gt)" stroke-width="3"/><rect x="38" y="16" width="70" height="6" rx="3" fill="var(--g)"/><rect x="38" y="46" width="40" height="6" rx="3" fill="var(--gt)"/></svg><h2>Dein Plan ist noch leer</h2><p>Tipp oben ein, was ansteht, und drück Enter. Oder schau dir mit ein paar Beispielen an, wie P³ funktioniert.</p><button class="btn pri" id="demo">Mit Beispielen starten</button>`;
   list.append(e)}
- stats();tagUI();badge();renderPlan();
+ stats();tagUI();badge();renderPlan();actUI();
 }
 function stats(){
  const all=[...st.tasks.values()],act=all.filter(t=>!isDone(t));
@@ -762,6 +786,7 @@ list.addEventListener('click',e=>{
  if(act==='endless'){t.endless=!t.endless;if(t.endless){t.doneAt=0;if(!st.reveal.has(t.id))st.reveal.set(t.id,new Set());st.reveal.get(t.id).add('subs')}persist(t,{quiet:true});rebody(t,'[data-act=endless]');return render()}
  if(act==='reveal'){const k=a.dataset.k;if(!st.reveal.has(t.id))st.reveal.set(t.id,new Set());st.reveal.get(t.id).add(k);return rebody(t,SECS.find(x=>x[0]===k)[2])}
  if(act==='dclose'){e.stopPropagation();return planOpen(null)}
+ if(act==='active'){e.stopPropagation();return toggleActive(t)}
  if(act==='finish'){e.stopPropagation();return finish(t)}
  if(act==='cycle'){e.stopPropagation();t.prio=t.prio%3+1;persist(t);return paint(t,true)}
  if(act==='tag'){st.view.tag=a.dataset.v;saveView();return render()}
@@ -899,6 +924,7 @@ $('#helpBtn').onclick=()=>openDlg(`<h2 id="dlgT">So funktioniert P³</h2>
  <li><b>Mails über ChatGPT:</b> unter „Aus Bild/Text“ die Anweisung kopieren, in ChatGPT (mit Outlook-Zugriff) einfügen, die Antwort kopieren und in P³ mit <kbd>Strg</kbd>+<kbd>V</kbd> einfügen. Mehrere Aufgaben werden auf einmal erkannt, bestehende ergänzt.</li>
  <li><b>Archiv:</b> erledigte Aufgaben verblassen nach einer Woche langsam und wandern nach 4 Wochen automatisch ins Archiv (Filter „Archiv“). Dort kannst du sie wieder öffnen.</li>
  <li><b>Wochenbericht:</b> oben „Wochenbericht“. P³ fasst zusammen, was du erledigt, vorangebracht und neu aufgenommen hast, was wartet und was bald fällig ist. Kopieren, speichern oder mit „Für ChatGPT kopieren“ als Fließtext formulieren lassen.</li>
+ <li><b>Gerade aktiv:</b> auf „▶ Aktiv“ an einer Karte klicken (erscheint beim Darüberfahren). Es ist immer nur eine Aufgabe aktiv; die Zeit läuft oben in der Kopfzeile mit und landet im Wochenbericht, auch wenn sich die Prozente nicht ändern. Fertigmelden oder eine andere Aufgabe starten beendet sie automatisch.</li>
  <li><b>Fortschritt:</b> direkt auf den Balken klicken oder ziehen. Mit Unteraufgaben ergibt er sich aus deren Durchschnitt.</li>
  <li><b>IST-Stand &amp; Wartet auf:</b> in den Details eintragen; beides steht dann direkt auf der Karte. Der Filter „Wartet“ zeigt alles, was gerade blockiert ist.</li>
  <li><b>Daueraufgaben (∞):</b> für Aufgaben ohne Ende wie „Makros programmieren“. In den Details „∞ Daueraufgabe“ anklicken oder beim Erfassen <code>!dauer</code> schreiben. Statt Prozent steht ∞, der Balken zeigt nur die offenen Unteraufgaben.</li>
@@ -911,6 +937,32 @@ $('#helpBtn').onclick=()=>openDlg(`<h2 id="dlgT">So funktioniert P³</h2>
  <li><b>Als App:</b> ${st.dk?.install?'über „Als App installieren“ oben oder im Menü des Artifacts in der Claude-Desktop-App.':'über den Knopf „Als App installieren“ oben oder das Installieren-Symbol rechts in der Chrome-Adressleiste. Updates kommen automatisch beim nächsten Start.'}</li>
  <li><b>Sicherung:</b> unter „Daten“ als .json speichern; die Datei lädt sich in jedem P³ wieder, auch bei einem neuen Arbeitgeber.</li></ul>
  <div class="acts"><button class="btn pri" data-close>Alles klar</button></div>`);
+
+/* ---------- Gerade aktiv (immer nur eine Aufgabe) ---------- */
+const fmtDur=ms=>{const m=Math.max(0,Math.round(ms/6e4)),h=Math.floor(m/60);return h?`${h} h${m%60?` ${m%60} min`:''}`:`${m} min`};
+const fmtClock=ms=>{const m=Math.max(0,Math.floor(ms/6e4));return `${Math.floor(m/60)}:${pad(m%60)}`};
+const activeTask=()=>[...st.tasks.values()].find(t=>t.activeSince);
+function stopActive(t,end){if(!t||!t.activeSince)return;const e=end||Date.now(),dur=e-t.activeSince;
+ if(dur>=6e4)t.log.push({d:t.activeSince,k:'work',dur});t.activeSince=0}
+function toggleActive(t){
+ if(t.activeSince){stopActive(t);persist(t,{quiet:true});toast(`„${t.title}“ pausiert.`)}
+ else{const o=activeTask();if(o&&o!==t){stopActive(o);persist(o,{quiet:true});paint(o,false)}
+  if(isDone(t))return;t.activeSince=Date.now();persist(t,{quiet:true});toast(`Aktiv: „${t.title}“. Die Zeit wird mitgeschrieben.`)}
+ paint(t,false);actUI();renderPlan();
+}
+function actUI(){
+ const t=activeTask(),el=$('#actbar');if(!el)return;
+ if(!t){el.hidden=true;return}
+ el.hidden=false;el.querySelector('b').textContent=t.title;el.querySelector('time').textContent=fmtClock(Date.now()-t.activeSince);
+ for(const c of document.querySelectorAll('.card .act.on time,.note.active .na time'))c.textContent=fmtClock(Date.now()-t.activeSince);
+}
+const DAY_H=8,WEEK_H=40;/* Philip: 40-h-Woche, nie mehr als 8 h am Tag */
+setInterval(()=>{try{sweepActive()}catch(e){}actUI()},20000);
+function sweepActive(){/* läuft eine Markierung seit gestern oder länger als 8 h (ein Arbeitstag), wird sie am Ende jenes Tages bzw. nach 8 h beendet */
+ const t=activeTask();if(!t)return;const s=new Date(t.activeSince),eod=new Date(s.getFullYear(),s.getMonth(),s.getDate(),23,59).getTime();
+ const cap=Math.min(eod,t.activeSince+DAY_H*36e5);if(Date.now()>cap){stopActive(t,cap);persist(t,{quiet:true});
+  toast(ymd(s)===today()?`„${t.title}“ lief 8 Stunden am Stück und wurde automatisch pausiert.`:`Die Aktiv-Markierung von „${t.title}“ lief noch vom ${fmtD(ymd(s))} und wurde beendet.`);actUI();renderPlan()}
+}
 
 /* ---------- Verlauf & Wochenbericht ---------- */
 const shadow=new Map();
@@ -933,22 +985,24 @@ function weekData(off){
  const inW=x=>x>=a&&x<b,all=[...st.tasks.values()];
  const done=all.filter(t=>t.doneAt&&inW(t.doneAt)).sort((x,y)=>x.doneAt-y.doneAt);
  const work=[];
- for(const t of all){if(done.includes(t))continue;const ev=t.log.filter(x=>inW(x.d));
+ const timeOf=t=>t.log.filter(x=>x.k==='work'&&inW(x.d)).reduce((s,x)=>s+x.dur,0)+(t.activeSince&&inW(t.activeSince)?Date.now()-t.activeSince:0);
+ for(const t of all){if(done.includes(t))continue;const ev=t.log.filter(x=>inW(x.d)&&x.k!=='work');const tm=timeOf(t);
   const pr=ev.filter(x=>x.k==='prog'),subs=ev.filter(x=>x.k==='sub').map(x=>x.s),ist=ev.filter(x=>x.k==='ist').pop()?.s||'';
   const from=pr.length?pr[0].a:null,to=pr.length?pr[pr.length-1].b:null;
-  const touched=ev.length||(!t.log.length&&inW(t.updated)&&!inW(t.created));
+  const touched=ev.length||tm>=6e4||(!t.log.length&&inW(t.updated)&&!inW(t.created));
   if(!touched)continue;
-  work.push({t,from,to,subs,ist,waitSet:ev.filter(x=>x.k==='wait').pop()?.s||'',unwait:ev.filter(x=>x.k==='unwait').map(x=>x.s)})}
+  work.push({t,tm,from,to,subs,ist,waitSet:ev.filter(x=>x.k==='wait').pop()?.s||'',unwait:ev.filter(x=>x.k==='unwait').map(x=>x.s)})}
  const nu=all.filter(t=>inW(t.created)&&!done.includes(t)&&!work.some(x=>x.t===t));
- work.sort((x,y)=>((y.to??0)-(y.from??0))-((x.to??0)-(x.from??0))||x.t.prio-y.t.prio);
+ work.sort((x,y)=>y.tm-x.tm||((y.to??0)-(y.from??0))-((x.to??0)-(x.from??0))||x.t.prio-y.t.prio);
+ const doneT=new Map(done.map(t=>[t,timeOf(t)]));const totalT=work.reduce((s,x)=>s+x.tm,0)+[...doneT.values()].reduce((s,v)=>s+v,0);
  const waiting=off<0?[]:all.filter(t=>!isDone(t)&&t.wait.trim()).sort((x,y)=>(x.waitSince||'').localeCompare(y.waitSince||''));
  const n2=new Date(e);n2.setDate(n2.getDate()+7);const next=off<0?[]:all.filter(t=>!isDone(t)&&t.due&&parseD(t.due)<n2).sort((x,y)=>x.due.localeCompare(y.due));
  const last=new Date(b-864e5);
- return {m,last,kw:kw(m),done,nu,work,waiting,next,off};
+ return {m,last,kw:kw(m),done,nu,work,waiting,next,off,doneT,totalT};
 }
 function reportText(w){
  const g=t=>t.groups.length?` [${t.groups.join(', ')}]`:'';const L=[];
- L.push(`Wochenbericht KW ${w.kw} (${fmtD(ymd(w.m))} – ${fmtD(ymd(w.last))})`,'');
+ L.push(`Wochenbericht KW ${w.kw} (${fmtD(ymd(w.m))} – ${fmtD(ymd(w.last))})`);L.push('');
  if(w.done.length){L.push(`Abgeschlossen (${w.done.length})`);for(const t of w.done)L.push(`• ${t.title}${g(t)}`);L.push('')}
  if(w.work.length){L.push(`In Arbeit (${w.work.length})`);for(const x of w.work){const t=x.t;
    const pr=t.endless?'laufend':x.from!=null&&x.from!==x.to?`${x.from} % → ${x.to} %`:`${total(t)} %`;
@@ -971,15 +1025,16 @@ function openReport(off=0){
  openDlg(`<div class="rep"><div class="rhead"><h2 id="dlgT">Wochenbericht</h2>
   <div class="rnav"><button class="btn" id="rprev" aria-label="Vorige Woche">‹</button><b>KW ${w.kw}<small>${fmtD(ymd(w.m))} – ${fmtD(ymd(w.last))}</small></b><button class="btn" id="rnext" aria-label="Nächste Woche"${off>=0?' disabled':''}>›</button></div></div>
  <div class="rbody">
- ${sec('Abgeschlossen',w.done.map(t=>`<li><b>${esc(t.title)}</b>${gl(t)}</li>`))}
+ ${w.totalT>=6e4?`<div class="rtot"><div>Erfasste aktive Zeit <b>${fmtDur(w.totalT)}</b> von ${WEEK_H} h <small>(${Math.round(w.totalT/(WEEK_H*36e3))} %)</small></div><div class="meter"><b style="width:${Math.min(100,w.totalT/(WEEK_H*36e3))}%"></b></div><small class="rpriv">Die Zeiten siehst nur du hier. Im kopierten oder gespeicherten Text tauchen sie nicht auf.</small></div>`:''}
+ ${sec('Abgeschlossen',w.done.map(t=>`<li><b>${esc(t.title)}</b>${gl(t)}${w.doneT.get(t)>=6e4?` <span class="rt">${fmtDur(w.doneT.get(t))}</span>`:''}</li>`))}
  ${sec('In Arbeit',w.work.map(x=>{const t=x.t;const pr=t.endless?'∞ laufend':x.from!=null&&x.from!==x.to?`${x.from} % → <b>${x.to} %</b>`:`${total(t)} %`;
-   return `<li><b>${esc(t.title)}</b>${gl(t)} <span class="rp">${pr}</span>${x.subs.length?`<div class="rs">✓ ${esc(x.subs.join(' · '))}</div>`:''}${x.ist||t.ist.trim()?`<div class="rs">IST ${esc(x.ist||t.ist.trim())}</div>`:''}</li>`}))}
+   return `<li><b>${esc(t.title)}</b>${gl(t)} <span class="rp">${pr}</span>${x.tm>=6e4?` <span class="rt">${fmtDur(x.tm)} aktiv</span>`:''}${x.subs.length?`<div class="rs">✓ ${esc(x.subs.join(' · '))}</div>`:''}${x.ist||t.ist.trim()?`<div class="rs">IST ${esc(x.ist||t.ist.trim())}</div>`:''}</li>`}))}
  ${sec('Neu aufgenommen',w.nu.map(t=>`<li>${esc(t.title)}${gl(t)}</li>`))}
  ${sec('Wartet auf',w.waiting.map(t=>`<li>${esc(t.title)}: <span class="rw">${esc(t.wait)}</span>${t.waitSince?` <small>seit ${fmtD(t.waitSince)}</small>`:''}</li>`))}
  ${sec('Fällig in den nächsten Tagen',w.next.map(t=>`<li><span class="${days(today(),t.due)<0?'rl':''}">${fmtD(t.due)}</span> ${esc(t.title)}</li>`))}
  ${!w.done.length&&!w.work.length&&!w.nu.length?'<p>In dieser Woche wurden keine Änderungen erfasst.</p>':''}
  </div>
- <p class="rnote">P³ merkt sich Fortschritt, erledigte Unteraufgaben, IST-Stand und „Wartet auf“ automatisch. Für Wochen vor dem ${fmtD('2026-12-08')} gibt es nur Erledigt und Neu.</p>
+ <p class="rnote">P³ merkt sich Fortschritt, erledigte Unteraufgaben, IST-Stand, „Wartet auf“ und die „Aktiv“-Zeit automatisch. Für Wochen vor dem ${fmtD('2026-12-08')} gibt es nur Erledigt und Neu.</p>
  <div class="acts"><button class="btn" data-close>Schließen</button><button class="btn" id="rsave">Speichern (.txt)</button><button class="btn" id="rgpt" title="Mit Anweisung kopieren, in ChatGPT einfügen">Für ChatGPT kopieren</button><button class="btn pri" id="rcopy">Text kopieren</button></div></div>`);
  $('#dlg').classList.add('wide');
  $('#rprev').onclick=()=>openReport(off-1);$('#rnext').onclick=()=>openReport(Math.min(0,off+1));
@@ -999,9 +1054,9 @@ function noteHTML(t){
  const p=total(t),c=colOf(t),segs=t.endless?t.subs.filter(s=>s.progress<100):t.subs;
  const bar=t.endless&&!segs.length?'':`<div class="nbar">${(segs.length?segs:[{progress:p}]).map(s=>`<i><b style="width:${s.progress}%"></b></i>`).join('')}</div>`;
  const due=t.due&&!isDone(t)?(()=>{const d=days(today(),t.due);return `<span class="${d<0?'late':d<=2?'soon':''}">${d<0?'überfällig':d===0?'heute fällig':'bis '+fmtD(t.due).slice(0,6)}</span>`})():'';
- return `<div class="note" draggable="true" data-id="${t.id}" style="--nc:${t.group?gcol(t.group):'var(--lo)'};${isDone(t)?`opacity:${fadeOf(t)}`:''}" tabindex="0" role="button" aria-label="${esc(t.title)} öffnen">
+ return `<div class="note${t.activeSince?' active':''}" draggable="true" data-id="${t.id}" style="--nc:${t.group?gcol(t.group):'var(--lo)'};${isDone(t)?`opacity:${fadeOf(t)}`:''}" tabindex="0" role="button" aria-label="${esc(t.title)} öffnen">
   <div class="nt"><span class="sb p${t.prio}" title="Priorität ${PR[t.prio][0]}"><i></i><i></i><i></i></span>${t.groups.length?`<span class="ng">${esc(t.groups.join(' · '))}</span>`:''}</div>
-  <b class="nh">${esc(t.title)}</b>
+  <b class="nh">${esc(t.title)}</b>${t.activeSince?`<div class="na"><i></i>LIVE <time>${fmtClock(Date.now()-t.activeSince)}</time></div>`:''}
   ${c==='wait'?`<div class="nw">⏳ ${esc(t.wait)}</div>`:''}${t.ist.trim()&&c!=='done'?`<div class="ni"><b>IST</b> ${esc(t.ist)}</div>`:''}
   <div class="nm">${c==='done'?`erledigt ${t.doneAt?fmtD(ymd(new Date(t.doneAt))):''}`:`${t.endless?'∞':p+' %'}${t.subs.length?` · ${t.subs.filter(s=>s.progress>=100).length}/${t.subs.length}`:''}${due?' · '+due:''}`}</div>
   ${c==='done'?'':bar}</div>`;
@@ -1389,7 +1444,8 @@ async function sharedIn(){
 }
 
 /* ---------- Start ---------- */
-loadLocal();for(const t of st.tasks.values())shadow.set(t.id,snapOf(t));render();sharedIn();
+loadLocal();for(const t of st.tasks.values())shadow.set(t.id,snapOf(t));try{sweepActive()}catch(e){}render();
+$('#actbar').onclick=()=>{const t=activeTask();if(t)toggleActive(t)};sharedIn();
 if(/github\.io$|^localhost$|^127\.0\.0\.1$/.test(location.hostname)){
  for(const [rel,href] of [['manifest','manifest.webmanifest'],['apple-touch-icon','icon-192.png']]){const l=document.createElement('link');l.rel=rel;l.href=href;document.head.append(l)}
  if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
