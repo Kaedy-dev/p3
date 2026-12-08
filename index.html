@@ -432,7 +432,7 @@ kbd{font:12px ui-monospace,monospace;border:1px solid var(--line);border-bottom-
  body .stat{display:block;padding:7px 8px;text-align:center}body .stat .num,body .stat b.num{font-size:20px;display:block;line-height:1.2}body .stat span{font-size:10.5px;line-height:1.25;display:block;color:var(--mut)}body .stat .meter{display:none}
  .hint{display:none}
  .tools{gap:8px;padding:12px 0 8px}.tools>*{min-width:0}
- #lay{width:100%;display:grid;grid-template-columns:repeat(3,1fr)}#lay button{justify-content:center}
+ #lay{width:100%;display:grid;grid-template-columns:repeat(2,1fr)}#lay [data-l=tiles]{display:none}#lay button{justify-content:center}
  .tools .search{flex:1 1 100%}
  .tools .seg:not(#lay){width:100%;overflow-x:auto;scrollbar-width:none;flex-wrap:nowrap}.tools .seg:not(#lay) button{flex:1 0 auto}
  .tools select{flex:1 1 40%;min-width:0}
@@ -547,6 +547,7 @@ const isArch=t=>doneAge(t)>=ARCH_D;
 const fadeOf=t=>{const a=doneAge(t);return a<=FADE_D?1:Math.max(.4,1-.6*(a-FADE_D)/(ARCH_D-FADE_D))};
 
 /* ---------- Speicher ---------- */
+const PHONE=matchMedia('(max-width:600px)');PHONE.addEventListener?.('change',()=>{try{render()}catch(e){}});
 function loadLocal(){try{for(const t of JSON.parse(localStorage.getItem(LS)||'[]')){const n=norm(t);st.tasks.set(n.id,n)}}catch(e){}
  try{Object.assign(st.view,JSON.parse(localStorage.getItem(LSV)||'{}'))}catch(e){}}
 function saveLocal(){try{localStorage.setItem(LS,JSON.stringify([...st.tasks.values()]))}catch(e){}}
@@ -876,7 +877,8 @@ function stats(){
 function tagUI(){
  const v=st.view;$('#q').value=v.q;$('#pf').value=v.prio;$('#sort').value=v.sort;
  for(const b of $('#fseg').children)b.setAttribute('aria-pressed',b.dataset.f===v.f);
- for(const b of $('#lay').children)b.setAttribute('aria-pressed',b.dataset.l===v.layout);$('#list').classList.toggle('tiles',v.layout==='tiles');$('#list').classList.toggle('planmode',v.layout==='plan');document.body.classList.toggle('planview',v.layout==='plan');document.body.classList.toggle('seasoned',st.tasks.size>=3);$('#fseg').hidden=$('#sort').hidden=v.layout==='plan';if(v.layout!=='plan'){$('#list').classList.remove('drawer');for(const c of cards.values())c.classList.remove('focus');st.planOpen=null}
+ const lay=v.layout==='tiles'&&PHONE.matches?'list':v.layout;/* am Handy sind Kacheln = Liste */
+ for(const b of $('#lay').children)b.setAttribute('aria-pressed',b.dataset.l===lay);$('#list').classList.toggle('tiles',lay==='tiles');$('#list').classList.toggle('planmode',v.layout==='plan');document.body.classList.toggle('planview',v.layout==='plan');document.body.classList.toggle('seasoned',st.tasks.size>=3);$('#fseg').hidden=$('#sort').hidden=v.layout==='plan';if(v.layout!=='plan'){$('#list').classList.remove('drawer');for(const c of cards.values())c.classList.remove('focus');st.planOpen=null}
  const gs=groups();if(v.group&&v.group!=='__none'&&!gs.includes(v.group))v.group='';
  $('#gf').innerHTML=`<option value="">Alle Gruppen</option>${gs.map(g=>`<option value="${esc(g)}">${esc(g)}</option>`).join('')}<option value="__none">Ohne Gruppe</option>`;$('#gf').value=v.group;$('#gf').hidden=!gs.length&&!v.group;
  $('#tagf').innerHTML=v.tag?`<button class="tagf" id="tagx" aria-label="Tag-Filter entfernen">#${esc(v.tag)} ${IC.x}</button>`:'';
