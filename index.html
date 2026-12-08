@@ -157,6 +157,9 @@ body.pipbody{margin:0;background:var(--card);overflow:auto}
 @media print{.bub{display:none}}
 
 body.notimer .act time,body.notimer .actbar time,body.notimer .na time{display:none}body.nobar .actbar{display:none!important}
+.ghs{border-top:1px solid var(--line);margin-top:6px;padding-top:12px}.ghs h3{font-size:16px;margin-bottom:4px}.ghi{color:var(--mut);font-size:13.5px;margin:0 0 10px}
+.ghf{display:grid;gap:8px}.ghf label{display:grid;gap:3px;font-size:13px;color:var(--mut)}.ghf input{border:1px solid var(--line);background:var(--soft);border-radius:9px;padding:8px 11px;font-size:14.5px;color:var(--ink)}
+.ghb{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.gherr{color:var(--hi);font-size:13.5px;margin:8px 0 0}.ghok{margin:4px 0 0;font-size:14px}.ghok i{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--g);margin-right:7px}
 .setl{display:grid;gap:4px;margin:10px 0 4px}.setr{display:flex;align-items:center;gap:14px;padding:12px 4px;border-bottom:1px solid var(--line);cursor:pointer}.setr:last-child{border:0}
 .setr>div:first-child{flex:1;min-width:0}.setr .seg{flex:none}.setr b{display:block;font-weight:600}.setr small{color:var(--mut);font-size:13px}
 .sw{appearance:none;-webkit-appearance:none;flex:none;width:40px;height:22px;border-radius:99px;background:var(--line);position:relative;cursor:pointer;transition:background .2s;margin:0}
@@ -494,6 +497,7 @@ const IC={
  doc:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"/><path d="M14 3v5h5"/></svg>'
 };
 
+globalThis.__p3=()=>({st,persist,saveLocal,queue,render});
 const st={reveal:new Map(),tasks:new Map(),col:null,dirty:new Set(),view:{f:'aktiv',sort:'prio',q:'',tag:'',prio:0,layout:'list',group:''},dl:null,dk:null};
 const cards=new Map();
 
@@ -527,7 +531,7 @@ function persist(t,{quiet}={}){
  try{logChange(t)}catch(e){}
  saveLocal();queue(t.id);stats();if(st.view.layout==='plan'){clearTimeout(st.pt);st.pt=setTimeout(renderPlan,120)}
 }
-function queue(id){st.dirty.add(id);if(!st.col)return;clearTimeout(timers.get(id));timers.set(id,setTimeout(()=>flush(id),450));sync('busy')}
+function queue(id){try{ghQueue(id)}catch(e){}st.dirty.add(id);if(!st.col)return;clearTimeout(timers.get(id));timers.set(id,setTimeout(()=>flush(id),450));sync('busy')}
 async function flush(id,tries=0){
  if(!st.col)return;
  if(busy.has(id)){again.add(id);return}
@@ -545,6 +549,8 @@ async function flush(id,tries=0){
 function sync(s){const el=$('#sync');el.dataset.s=s;
  const txt={local:'Lokal gespeichert',ok:'Synchronisiert',busy:'Speichert…',off:'Offline – lokal gesichert'}[s];
  el.querySelector('span').textContent=txt;
+ if(gh?.cfg){el.querySelector('span').textContent={ok:'Abgeglichen',busy:'Gleicht ab…',off:'Abgleich gestört',local:'Lokal gespeichert'}[s];
+  el.title=s==='off'?`${gh.err||'Keine Verbindung'}. Lokal ist alles gesichert, der Abgleich wird nachgeholt.`:'Verschlüsselt mit deinem GitHub-Repo abgeglichen'+(gh.last?` · zuletzt ${new Date(gh.last).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})}`:'');return}
  el.title=s==='local'?'Die Daten liegen nur in diesem Browser. Mach ab und zu ein Backup über „Daten“.':s==='ok'?'In deinem Claude-Konto gespeichert, auf allen Geräten gleich.':'';
 }
 async function connect(){
@@ -573,6 +579,69 @@ async function connect(){
   saveLocal();render();
  },err=>{clearTimeout(to);st.col=null;sync('off')});
 }
+
+/* ---------- Geräte-Abgleich über privates GitHub-Repo (Ende-zu-Ende verschlüsselt) ---------- */
+const LSG='p3.gh.v1',LST='p3.tomb.v1',GH_FILE='p3-sync.json';
+const gh={cfg:null,key:null,salt:null,sha:null,timer:0,busy:false,again:false,last:0,err:''};
+let tomb={};try{tomb=JSON.parse(localStorage.getItem(LST)||'{}')}catch(e){}
+try{gh.cfg=JSON.parse(localStorage.getItem(LSG)||'null')}catch(e){}
+const saveTomb=()=>{const lim=Date.now()-90*864e5;for(const k in tomb)if(tomb[k]<lim)delete tomb[k];try{localStorage.setItem(LST,JSON.stringify(tomb))}catch(e){}};
+const b64e=u8=>{let s='';for(let i=0;i<u8.length;i+=0x8000)s+=String.fromCharCode.apply(null,u8.subarray(i,i+0x8000));return btoa(s)};
+const b64d=s=>Uint8Array.from(atob(s.replace(/\s/g,'')),c=>c.charCodeAt(0));
+async function ghKey(pass,salt){const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(pass),'PBKDF2',false,['deriveKey']);
+ return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:310000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
+async function ghEnc(obj){const iv=crypto.getRandomValues(new Uint8Array(12));
+ const ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},gh.key,new TextEncoder().encode(JSON.stringify(obj))));
+ return {app:'P3',v:1,salt:b64e(gh.salt),iv:b64e(iv),data:b64e(ct)}}
+async function ghDec(f){const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64d(f.iv)},gh.key,b64d(f.data));return JSON.parse(new TextDecoder().decode(pt))}
+async function ghApi(method,body,cfg=gh.cfg){
+ const r=await fetch(`https://api.github.com/repos/${cfg.repo}/contents/${GH_FILE}`,{method,cache:'no-store',
+  headers:{Authorization:'Bearer '+cfg.token,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'},body:body?JSON.stringify(body):undefined});
+ if(method==='GET'&&r.status===404)return null;
+ if(!r.ok){const e=new Error('GitHub '+r.status);e.status=r.status;throw e}
+ return r.json()}
+async function ghRead(cfg=gh.cfg){const j=await ghApi('GET',null,cfg);if(!j)return null;
+ const f=JSON.parse(new TextDecoder().decode(b64d(j.content)));return {sha:j.sha,f}}
+function ghMerge(rem){/* je Aufgabe gewinnt der neuere Stand, Löschungen über Grabsteine */
+ let changed=false;const rt=rem?.tasks||[],rtomb=rem?.tomb||{};
+ for(const k in rtomb)if(!(tomb[k]>=rtomb[k])){tomb[k]=rtomb[k]}
+ for(const r of rt){const l=st.tasks.get(r.id);if((tomb[r.id]||0)>=(r.updated||0))continue;
+  if(!l||(r.updated||0)>(l.updated||0)){st.tasks.set(r.id,norm(r));changed=true}}
+ for(const id of [...st.tasks.keys()]){const t=st.tasks.get(id);if((tomb[id]||0)>=(t.updated||0)){st.tasks.delete(id);changed=true}}
+ const act=[...st.tasks.values()].filter(t=>t.activeSince).sort((a,b)=>b.activeSince-a.activeSince);
+ for(const t of act.slice(1)){t.activeSince=0;changed=true}
+ if(changed){saveTomb();saveLocal();render()}return changed}
+function ghQueue(id){if(id&&!st.tasks.has(id)){tomb[id]=Date.now();saveTomb()}
+ if(!gh.key)return;clearTimeout(gh.timer);gh.timer=setTimeout(()=>ghSync(true),2500);sync('busy')}
+async function ghSync(push){
+ if(!gh.key||!gh.cfg)return;if(gh.busy){gh.again=gh.again||push;return}
+ gh.busy=true;
+ try{for(let i=0;i<4;i++){
+   const cur=await ghRead();
+   if(cur){if(cur.f.app!=='P3')throw new Error('fremd');ghMerge(await ghDec(cur.f))}
+   const out={tasks:[...st.tasks.values()],tomb};
+   if(cur&&!push){const same=JSON.stringify((await ghDec(cur.f)).tasks.map(t=>[t.id,t.updated]).sort())===JSON.stringify(out.tasks.map(t=>[t.id,t.updated]).sort());if(same)break}
+   try{await ghApi('PUT',{message:'P³ Abgleich',content:b64e(new TextEncoder().encode(JSON.stringify(await ghEnc(out)))),sha:cur?.sha});break}
+   catch(e){if(e.status===409||e.status===422){await new Promise(r=>setTimeout(r,400+Math.random()*800));continue}throw e}}
+  gh.last=Date.now();gh.err='';sync('ok');
+ }catch(e){gh.err=e.status===401||e.status===403?'Token ungültig oder ohne Schreibrecht':e.status===404?'Repo nicht gefunden':e.name==='OperationError'?'Falsches Passwort':'Keine Verbindung';sync('off')}
+ gh.busy=false;if(gh.again){const p=gh.again;gh.again=false;ghSync(p)}}
+async function ghConnect(cfg){/* prüft Zugang und Passwort, legt die Datei bei Bedarf an */
+ const cur=await ghRead(cfg);
+ if(cur){if(cur.f.app!=='P3')throw new Error('Die Datei im Repo stammt nicht von P³.');
+  const salt=b64d(cur.f.salt),key=await ghKey(cfg.pass,salt);
+  try{await crypto.subtle.decrypt({name:'AES-GCM',iv:b64d(cur.f.iv)},key,b64d(cur.f.data))}catch(e){throw new Error('Das Passwort passt nicht zu den Daten im Repo.')}
+  gh.salt=salt;gh.key=key}
+ else{gh.salt=crypto.getRandomValues(new Uint8Array(16));gh.key=await ghKey(cfg.pass,gh.salt)}
+ gh.cfg=cfg;try{localStorage.setItem(LSG,JSON.stringify(cfg))}catch(e){}
+ await ghSync(true)}
+async function ghStart(){if(!gh.cfg)return;sync('busy');
+ try{const cur=await ghRead();if(cur){gh.salt=b64d(cur.f.salt);gh.key=await ghKey(gh.cfg.pass,gh.salt)}else{gh.salt=crypto.getRandomValues(new Uint8Array(16));gh.key=await ghKey(gh.cfg.pass,gh.salt)}await ghSync(true)}
+ catch(e){gh.err=e.status===401||e.status===403?'Token ungültig oder abgelaufen':'Keine Verbindung';sync('off')}}
+function ghOff(){gh.cfg=gh.key=null;try{localStorage.removeItem(LSG)}catch(e){}sync('local')}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')ghSync(false)});
+addEventListener('online',()=>ghSync(true));
+setInterval(()=>{if(document.visibilityState==='visible')ghSync(false)},60000);
 
 /* ---------- Desktop-App ---------- */
 function icon(){const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');
@@ -957,6 +1026,21 @@ $('#file').addEventListener('change',async e=>{
   for(const t of items){st.tasks.set(t.id,t);queue(t.id)}saveLocal();closeDlg();st.view.f='alle';saveView();render();toast(`${items.length} Aufgaben geladen.`)};
  $('#imm').onclick=()=>go(false);$('#imr').onclick=()=>go(true);
 });
+function ghPanel(){const el=$('#ghs');if(!el)return;
+ if(gh.cfg){el.innerHTML=`<h3>Geräte-Abgleich</h3><p class="ghok"><i></i>Verbunden mit <b>${esc(gh.cfg.repo)}</b>${gh.last?` · zuletzt ${new Date(gh.last).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})}`:''}${gh.err?`<br><span class="gherr">${esc(gh.err)}</span>`:''}</p>
+  <div class="ghb"><button class="btn" id="ghNow">Jetzt abgleichen</button><button class="btn" id="ghOff">Auf diesem Gerät trennen</button></div>`;
+  $('#ghNow').onclick=async()=>{$('#ghNow').disabled=true;await ghSync(true);ghPanel()};
+  $('#ghOff').onclick=()=>{ghOff();ghPanel();toast('Abgleich auf diesem Gerät getrennt. Deine Aufgaben bleiben hier erhalten.')};return}
+ el.innerHTML=`<h3>Geräte-Abgleich</h3><p class="ghi">Gleicht deine Aufgaben über ein privates GitHub-Repo zwischen PC und Handy ab. Die Daten werden vorher mit deinem Passwort verschlüsselt, auch GitHub kann sie nicht lesen.</p>
+  <div class="ghf"><label>Repo<input id="ghRepo" placeholder="Kaedy-dev/p3-daten" value="${esc(localStorage.getItem('p3.ghrepo')||'')}" autocomplete="off"></label>
+  <label>Zugangsschlüssel (Token)<input id="ghTok" type="password" placeholder="github_pat_…" autocomplete="off"></label>
+  <label>Passwort für die Verschlüsselung<input id="ghPw" type="password" placeholder="auf allen Geräten gleich" autocomplete="new-password"></label></div>
+  <p class="gherr" id="ghErr" hidden></p><div class="ghb"><button class="btn grn" id="ghGo">Verbinden</button></div>`;
+ $('#ghGo').onclick=async()=>{const repo=$('#ghRepo').value.trim().replace(/^https?:\/\/github\.com\//,'').replace(/\/$/,''),token=$('#ghTok').value.trim(),pass=$('#ghPw').value,er=$('#ghErr');
+  er.hidden=true;if(!/^[\w.-]+\/[\w.-]+$/.test(repo)||!token||pass.length<8){er.textContent='Bitte Repo (Name/Repo), Token und ein Passwort mit mindestens 8 Zeichen eingeben.';er.hidden=false;return}
+  const b=$('#ghGo');b.disabled=true;b.textContent='Verbinde…';
+  try{await ghConnect({repo,token,pass});try{localStorage.setItem('p3.ghrepo',repo)}catch(e){}ghPanel();toast(gh.err?gh.err:'Verbunden. Deine Aufgaben werden jetzt abgeglichen.')}
+  catch(e){er.textContent=e.status===401||e.status===403?'GitHub lehnt den Token ab. Hat er Lese- und Schreibrecht für „Contents“ auf diesem Repo?':e.status===404?'Repo nicht gefunden. Name prüfen, und ob der Token für dieses Repo freigegeben ist.':e.message||'Keine Verbindung zu GitHub.';er.hidden=false;b.disabled=false;b.textContent='Verbinden'}}}
 $('#setBtn').onclick=()=>{const row=(k,h,d)=>`<label class="setr"><div><b>${h}</b><small>${d}</small></div><input type="checkbox" class="sw" data-p="${k}"${prefs[k]?' checked':''}></label>`;
  const tb=(v,l)=>`<button data-th="${v}" aria-pressed="${prefs.theme===v}">${l}</button>`;
  openDlg(`<h2 id="dlgT">Einstellungen</h2><div class="setl">
@@ -964,7 +1048,7 @@ $('#setBtn').onclick=()=>{const row=(k,h,d)=>`<label class="setr"><div><b>${h}</
  ${row('bar','LIVE-Leiste in der Kopfzeile','Zeigt oben, welche Aufgabe gerade aktiv ist, mit Pause-Knopf.')}
  ${row('bubble','Schwebende Aufgaben-Blase','Kleines Fenster mit der aktiven Aufgabe, frei verschiebbar, mit Reiter zum schnellen Wechseln. Lässt sich auch als eigenes Fenster immer im Vordergrund halten.')}
  ${row('timer','Laufzeit anzeigen','Zeigt neben „LIVE“ an, wie lange die Aufgabe schon läuft. Mitgeschrieben wird die Zeit immer.')}
- </div><div class="acts"><button class="btn pri" data-close>Fertig</button></div>`);
+ </div><div class="ghs" id="ghs"></div><div class="acts"><button class="btn pri" data-close>Fertig</button></div>`);ghPanel();
  for(const b of $('#dlg').querySelectorAll('[data-th]'))b.onclick=()=>{prefs.theme=b.dataset.th;try{localStorage.setItem(LSP,JSON.stringify(prefs))}catch(e){}applyPrefs();for(const x of $('#dlg').querySelectorAll('[data-th]'))x.setAttribute('aria-pressed',x===b)};
  for(const c of $('#dlg').querySelectorAll('[data-p]'))c.onchange=()=>{prefs[c.dataset.p]=c.checked;try{localStorage.setItem(LSP,JSON.stringify(prefs))}catch(e){}applyPrefs()}};
 $('#helpBtn').onclick=()=>openDlg(`<h2 id="dlgT">So funktioniert P³</h2>
@@ -985,6 +1069,7 @@ $('#helpBtn').onclick=()=>openDlg(`<h2 id="dlgT">So funktioniert P³</h2>
  <li><b>Details:</b> Karte anklicken für Beschreibung, Unteraufgaben, Notizen und Links. Pfade wie <code>\\\\server\\ordner\\datei.xlsx</code> lassen sich kopieren.</li>
  <li><b>Tastatur:</b> <kbd>N</kbd> neue Aufgabe, <kbd>/</kbd> suchen, <kbd>Esc</kbd> Details schließen.</li>
  <li><b>Als App:</b> ${st.dk?.install?'über „Als App installieren“ oben oder im Menü des Artifacts in der Claude-Desktop-App.':'über den Knopf „Als App installieren“ oben oder das Installieren-Symbol rechts in der Chrome-Adressleiste. Updates kommen automatisch beim nächsten Start.'}</li>
+ <li><b>Geräte-Abgleich:</b> unter ⚙ Einstellungen mit einem privaten GitHub-Repo verbinden. Die Aufgaben werden mit deinem Passwort verschlüsselt und zwischen allen Geräten abgeglichen. Einstellungen wie Darstellung bleiben je Gerät.</li>
  <li><b>Sicherung:</b> unter „Daten“ als .json speichern; die Datei lädt sich in jedem P³ wieder, auch bei einem neuen Arbeitgeber.</li></ul>
  <div class="acts"><button class="btn pri" data-close>Alles klar</button></div>`);
 
@@ -1562,7 +1647,7 @@ async function sharedIn(){
 }
 
 /* ---------- Start ---------- */
-applyPrefs();loadLocal();for(const t of st.tasks.values())shadow.set(t.id,snapOf(t));try{sweepActive()}catch(e){}render();
+applyPrefs();loadLocal();setTimeout(()=>{try{ghStart()}catch(e){}},300);for(const t of st.tasks.values())shadow.set(t.id,snapOf(t));try{sweepActive()}catch(e){}render();
 $('#actbar').onclick=()=>{const t=activeTask();if(t)toggleActive(t)};sharedIn();
 if(/github\.io$|^localhost$|^127\.0\.0\.1$/.test(location.hostname)){
  for(const [rel,href] of [['manifest','manifest.webmanifest'],['apple-touch-icon','icon-192.png']]){const l=document.createElement('link');l.rel=rel;l.href=href;document.head.append(l)}

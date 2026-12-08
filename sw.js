@@ -11,7 +11,7 @@ self.addEventListener('fetch',e=>{
       const img=f.get('image');if(img&&img.size)await c.put('share-image',new Response(img));else await c.delete('share-image');
     }catch(err){}
     return Response.redirect('./?share=1',303)})());return}
-  if(r.method!=='GET')return;
+  if(r.method!=='GET'||new URL(r.url).origin!==location.origin)return;/* GitHub-Abgleich u. a. nie zwischenspeichern */
   e.respondWith(fetch(r,{cache:'no-cache'}).then(res=>{
     if(res&&(res.ok||res.type==='opaque')){const cp=res.clone();caches.open(C).then(c=>c.put(r,cp)).catch(()=>{})}
     return res;
