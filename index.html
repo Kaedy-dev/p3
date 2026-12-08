@@ -87,7 +87,7 @@ header{border-bottom:1px solid var(--line)}
 .ni{font-size:12px;line-height:1.35;color:var(--ink);opacity:.85;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}.ni b{font-size:10px;letter-spacing:.04em;color:var(--mut);margin-right:2px}
 .nm{font-size:11.5px;color:var(--mut)}.nm .late{color:var(--hi);font-weight:600}.nm .soon{color:var(--mid);font-weight:600}
 .nbar{display:flex;gap:2px}.nbar i{flex:1;height:5px;border-radius:3px;background:color-mix(in srgb,var(--ink) 12%,transparent);overflow:hidden}.nbar b{display:block;height:100%;background:var(--g)}
-.done .note{opacity:.8}
+
 .pmore{width:100%;justify-content:center;margin-top:4px}
 .planmode .card:not(.focus),.planmode .ghead,.planmode .empty{display:none!important}
 .planmode{padding:0!important}
@@ -132,6 +132,7 @@ select{min-height:42px;border:1px solid var(--line);border-radius:10px;backgroun
 .card:hover{border-color:light-dark(#cfd4d9,#2a4236)}
 .tiles .card:not(.open):hover{transform:translateY(-2px)}
 .card.open{box-shadow:var(--sh);border-color:light-dark(#cfd4d9,#2a4236)}
+.card.done:not(:hover):not(.open):not(.focus){opacity:var(--fade,1)}
 .card.done{background:color-mix(in srgb,var(--g) 7%,var(--card))}
 .card.done h3{color:var(--mut)}
 .card.new{animation:flash 1.2s}
@@ -365,7 +366,7 @@ kbd{font:12px ui-monospace,monospace;border:1px solid var(--line);border-bottom-
   <div class="tools">
     <label class="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span class="sr">Suchen</span><input id="q" type="search" placeholder="Suchen in Titeln, Notizen, Tags…"></label>
     <div class="seg" id="fseg" role="group" aria-label="Status">
-      <button data-f="aktiv">Aktiv</button><button data-f="wartet">Wartet</button><button data-f="erledigt">Erledigt</button><button data-f="alle">Alle</button>
+      <button data-f="aktiv">Aktiv</button><button data-f="wartet">Wartet</button><button data-f="erledigt">Erledigt</button><button data-f="alle">Alle</button><button data-f="archiv" title="Erledigte Aufgaben, die älter als 4 Wochen sind">Archiv</button>
     </div>
     <select id="pf" aria-label="Priorität filtern"><option value="0">Alle Prioritäten</option><option value="1">Hoch</option><option value="2">Mittel</option><option value="3">Niedrig</option></select>
     <select id="sort" aria-label="Sortieren"><option value="prio">Nach Priorität</option><option value="group">Nach Gruppe</option><option value="due">Nach Fälligkeit</option><option value="start">Am längsten offen</option><option value="prog">Nach Fortschritt</option><option value="upd">Zuletzt bearbeitet</option><option value="title">Alphabetisch</option></select>
@@ -420,6 +421,10 @@ function norm(t){
 }
 const total=t=>t.endless?(()=>{const o=t.subs.filter(s=>s.progress<100);return o.length?Math.round(o.reduce((a,s)=>a+s.progress,0)/o.length):0})():t.subs.length?Math.round(t.subs.reduce((a,s)=>a+s.progress,0)/t.subs.length):t.progress;
 const isDone=t=>!t.endless&&total(t)>=100;
+const FADE_D=7,ARCH_D=28;
+const doneAge=t=>isDone(t)&&t.doneAt?(Date.now()-t.doneAt)/864e5:0;
+const isArch=t=>doneAge(t)>=ARCH_D;
+const fadeOf=t=>{const a=doneAge(t);return a<=FADE_D?1:Math.max(.4,1-.6*(a-FADE_D)/(ARCH_D-FADE_D))};
 
 /* ---------- Speicher ---------- */
 function loadLocal(){try{for(const t of JSON.parse(localStorage.getItem(LS)||'[]')){const n=norm(t);st.tasks.set(n.id,n)}}catch(e){}
@@ -502,6 +507,7 @@ function visible(){
  const v=st.view,q=v.q.trim().toLowerCase();
  let a=[...st.tasks.values()].filter(t=>{
   const d=isDone(t);
+  if(v.f==='archiv'?!isArch(t):isArch(t))return false;
   if(v.f==='aktiv'&&d)return false;if(v.f==='wartet'&&(d||!t.wait.trim()))return false;if(v.f==='erledigt'&&!d)return false;
   if(v.prio&&t.prio!==+v.prio)return false;
   if(v.group&&(v.group==='__none'?t.groups.length:!t.groups.includes(v.group)))return false;
@@ -591,7 +597,7 @@ function bodyHTML(t){
 function mk(t){const el=document.createElement('article');el.dataset.id=t.id;
  el.innerHTML=`<div class="dclose"><span>Details</span><button type="button" data-act="dclose" aria-label="Seitenleiste schließen">${IC.x} Schließen</button></div><div class="head" data-act="toggle"></div><div class="bw"><div></div></div>`;cards.set(t.id,el);paint(t,true);return el}
 function paint(t,body){const el=cards.get(t.id);if(!el)return;
- el.style.setProperty('--gc',t.group?gcol(t.group):'transparent');
+ el.style.setProperty('--gc',t.group?gcol(t.group):'transparent');el.style.setProperty('--fade',fadeOf(t));
  el.className=`card p${t.prio}${t.endless?' endless':''}${isDone(t)?' done':''}${el.classList.contains('open')?' open':''}${el.classList.contains('new')?' new':''}${el.classList.contains('focus')?' focus':''}`;
  el.querySelector('.head').innerHTML=headHTML(t);
  if(body&&!el.querySelector('.bw').contains(document.activeElement)){el.querySelector('.bw>div').innerHTML=el.classList.contains('open')?bodyHTML(t):''}
@@ -863,6 +869,7 @@ $('#helpBtn').onclick=()=>openDlg(`<h2 id="dlgT">So funktioniert P³</h2>
  <li><b>Aus Screenshot oder Text:</b> einfach <kbd>Strg</kbd>+<kbd>V</kbd> drücken (z. B. nach <kbd>Win</kbd>+<kbd>Umschalt</kbd>+<kbd>S</kbd>), ein Bild hineinziehen oder „Aus Bild/Text“ anklicken. Auf dem Handy über „Teilen“ → P³. Der Text wird direkt auf dem Gerät erkannt. Gibt es schon eine ähnliche Aufgabe, fragt P³ nach und ergänzt sie.</li>
  <li><b>Planung:</b> dritte Ansicht neben Liste und Kacheln. Aufgaben ordnen sich selbst ein: Anstehend, In Arbeit (nach Fortschritt), Wartet auf, Abgeschlossen. Ziehen ändert den Stand, anklicken öffnet die Details rechts. Alles ist sofort in den anderen Ansichten gleich.</li>
  <li><b>Mails über ChatGPT:</b> unter „Aus Bild/Text“ die Anweisung kopieren, in ChatGPT (mit Outlook-Zugriff) einfügen, die Antwort kopieren und in P³ mit <kbd>Strg</kbd>+<kbd>V</kbd> einfügen. Mehrere Aufgaben werden auf einmal erkannt, bestehende ergänzt.</li>
+ <li><b>Archiv:</b> erledigte Aufgaben verblassen nach einer Woche langsam und wandern nach 4 Wochen automatisch ins Archiv (Filter „Archiv“). Dort kannst du sie wieder öffnen.</li>
  <li><b>Fortschritt:</b> direkt auf den Balken klicken oder ziehen. Mit Unteraufgaben ergibt er sich aus deren Durchschnitt.</li>
  <li><b>IST-Stand &amp; Wartet auf:</b> in den Details eintragen; beides steht dann direkt auf der Karte. Der Filter „Wartet“ zeigt alles, was gerade blockiert ist.</li>
  <li><b>Daueraufgaben (∞):</b> für Aufgaben ohne Ende wie „Makros programmieren“. In den Details „∞ Daueraufgabe“ anklicken oder beim Erfassen <code>!dauer</code> schreiben. Statt Prozent steht ∞, der Balken zeigt nur die offenen Unteraufgaben.</li>
@@ -885,7 +892,7 @@ function noteHTML(t){
  const p=total(t),c=colOf(t),segs=t.endless?t.subs.filter(s=>s.progress<100):t.subs;
  const bar=t.endless&&!segs.length?'':`<div class="nbar">${(segs.length?segs:[{progress:p}]).map(s=>`<i><b style="width:${s.progress}%"></b></i>`).join('')}</div>`;
  const due=t.due&&!isDone(t)?(()=>{const d=days(today(),t.due);return `<span class="${d<0?'late':d<=2?'soon':''}">${d<0?'überfällig':d===0?'heute fällig':'bis '+fmtD(t.due).slice(0,6)}</span>`})():'';
- return `<div class="note" draggable="true" data-id="${t.id}" style="--nc:${t.group?gcol(t.group):'var(--lo)'}" tabindex="0" role="button" aria-label="${esc(t.title)} öffnen">
+ return `<div class="note" draggable="true" data-id="${t.id}" style="--nc:${t.group?gcol(t.group):'var(--lo)'};${isDone(t)?`opacity:${fadeOf(t)}`:''}" tabindex="0" role="button" aria-label="${esc(t.title)} öffnen">
   <div class="nt"><span class="sb p${t.prio}" title="Priorität ${PR[t.prio][0]}"><i></i><i></i><i></i></span>${t.groups.length?`<span class="ng">${esc(t.groups.join(' · '))}</span>`:''}</div>
   <b class="nh">${esc(t.title)}</b>
   ${c==='wait'?`<div class="nw">⏳ ${esc(t.wait)}</div>`:''}${t.ist.trim()&&c!=='done'?`<div class="ni"><b>IST</b> ${esc(t.ist)}</div>`:''}
@@ -906,7 +913,7 @@ function renderPlan(){
  <div class="pcol doing"><h3>In Arbeit <small>${by.doing.length}</small></h3>
   ${ROWS.map(r=>`<div class="prow"><span class="plab">${r[1]}${r[2]?`<small>${r[2]}</small>`:''}</span><div class="pdrop" data-col="doing" data-row="${r[0]}">${rows.get(r[0]).map(noteHTML).join('')}</div></div>`).join('')}</div>
  <div class="pcol" data-col="wait"><h3>Wartet auf … <small>${by.wait.length}</small></h3><div class="pdrop" data-col="wait">${by.wait.map(noteHTML).join('')}</div></div>
- <div class="pcol done" data-col="done"><h3>Abgeschlossen <small>${by.done.length}</small></h3><div class="pdrop" data-col="done">${dn.map(noteHTML).join('')}${by.done.length>dn.length?`<button class="btn pmore" data-pmore>${by.done.length-dn.length} ältere zeigen</button>`:''}</div></div>`;
+ <div class="pcol done" data-col="done"><h3>Abgeschlossen <small>${by.done.length}</small></h3><div class="pdrop" data-col="done">${dn.map(noteHTML).join('')}${by.done.length>dn.length?`<button class="btn pmore" data-pmore>${by.done.length-dn.length} ältere zeigen</button>`:''}${(()=>{const n=[...st.tasks.values()].filter(isArch).length;return n?`<button class="btn pmore" data-parch>Archiv (${n})</button>`:''})()}</div></div>`;
  const f=st.planOpen&&box.querySelector(`.note[data-id="${st.planOpen}"]`);if(f)f.classList.add('sel');
 }
 function planMove(t,col,row){
@@ -946,6 +953,7 @@ function planOpen(id){
  box.addEventListener('click',e=>{
   const g=e.target.closest('[data-pg]');if(g){st.view.group=st.view.group===g.dataset.pg?'':g.dataset.pg;saveView();render();return}
   if(e.target.closest('[data-pmore]')){st.planAll=true;renderPlan();return}
+  if(e.target.closest('[data-parch]')){st.view.layout='list';st.view.f='archiv';saveView();render();window.scrollTo({top:$('main').offsetTop-10,behavior:'smooth'});return}
   const n=e.target.closest('.note');if(n)planOpen(n.dataset.id);else if(st.planOpen&&!e.target.closest('button'))planOpen(null)});
  box.addEventListener('keydown',e=>{const n=e.target.closest('.note');if(n&&(e.key==='Enter'||e.key===' ')){e.preventDefault();planOpen(n.dataset.id)}});
 }
