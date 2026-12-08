@@ -98,13 +98,13 @@ header{border-bottom:1px solid var(--line)}
 .planmode .card.focus{position:fixed;top:12px;right:12px;bottom:12px;width:min(560px,calc(100vw - 24px));overflow:auto;z-index:15;box-shadow:0 24px 70px rgb(0 0 0/.35);display:flex}
 @media(max-width:900px){.plan{grid-template-columns:repeat(4,minmax(240px,1fr))}.pleg{grid-column:1/-1;display:flex;flex-wrap:wrap;position:static}.phint{flex-basis:100%}}
 /* Planung: breite Fenster nutzen, Kopf kompakter */
-body.planview .wrap{max-width:min(1880px,100%)}
-body.planview .band{padding:14px 0 12px}
-body.planview .hint{display:none}
-body.planview .stats{margin-top:10px;gap:10px}
-body.planview .stat{display:flex;align-items:center;gap:12px;padding:8px 14px;flex-wrap:wrap}
-body.planview .stat .num{font-size:26px}
-body.planview .stat.main .meter{flex:1 1 80px;margin:0;min-width:60px}
+body .wrap{max-width:min(1880px,100%)}
+body .band{padding:14px 0 12px}
+body.seasoned .hint{display:none}
+body .stats{margin-top:10px;gap:10px}
+body .stat{display:flex;align-items:center;gap:12px;padding:8px 14px;flex-wrap:wrap}
+body .stat .num{font-size:26px}
+body .stat.main .meter{flex:1 1 80px;margin:0;min-width:60px}
 body.planview .plan{width:100%;max-width:none;left:auto;transform:none;align-items:stretch;grid-template-columns:clamp(150px,10vw,190px) minmax(200px,1fr) minmax(340px,2.2fr) minmax(200px,1fr) minmax(200px,1fr)}
 body.planview .pcol{display:flex;flex-direction:column}
 body.planview .pcol:not(.doing) .pdrop{flex:1}
@@ -112,6 +112,7 @@ body.planview .pcol:not(.doing) .pdrop{flex:1}
 .prow:has(.pdrop:empty){padding:3px 0}.prow:has(.pdrop:empty) .plab{padding-top:7px}
 .note{max-width:300px;flex-basis:180px}
 body.planview .pleg{align-self:start;align-content:start}
+@media(min-width:1500px){#list:not(.tiles):not(.planmode){grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}#list:not(.tiles):not(.planmode)>.card.open,#list:not(.tiles)>.ghead,#list:not(.tiles)>.empty{grid-column:1/-1}}
 @media(max-width:900px){body.planview .plan{grid-template-columns:repeat(4,minmax(240px,1fr))}}
 /* Band */
 .band{background:var(--mist);padding:28px 0 26px}
@@ -389,13 +390,13 @@ kbd{font:12px ui-monospace,monospace;border:1px solid var(--line);border-bottom-
 
 <main class="wrap">
   <div class="tools">
+    <div class="seg lay" id="lay" role="group" aria-label="Ansicht"><button data-l="list" title="Listenansicht"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>Liste</button><button data-l="tiles" title="Kachelansicht"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg>Kacheln</button><button data-l="plan" title="Planungsansicht"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="5" height="16" rx="1.5"/><rect x="9.5" y="4" width="5" height="11" rx="1.5"/><rect x="16" y="4" width="5" height="7" rx="1.5"/></svg>Planung</button></div>
     <label class="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span class="sr">Suchen</span><input id="q" type="search" placeholder="Suchen in Titeln, Notizen, Tags…"></label>
     <div class="seg" id="fseg" role="group" aria-label="Status">
       <button data-f="aktiv">Aktiv</button><button data-f="wartet">Wartet</button><button data-f="erledigt">Erledigt</button><button data-f="alle">Alle</button><button data-f="archiv" title="Erledigte Aufgaben, die älter als 4 Wochen sind">Archiv</button>
     </div>
     <select id="pf" aria-label="Priorität filtern"><option value="0">Alle Prioritäten</option><option value="1">Hoch</option><option value="2">Mittel</option><option value="3">Niedrig</option></select>
     <select id="sort" aria-label="Sortieren"><option value="prio">Nach Priorität</option><option value="group">Nach Gruppe</option><option value="due">Nach Fälligkeit</option><option value="start">Am längsten offen</option><option value="prog">Nach Fortschritt</option><option value="upd">Zuletzt bearbeitet</option><option value="title">Alphabetisch</option></select>
-    <div class="seg lay" id="lay" role="group" aria-label="Ansicht"><button data-l="list" title="Listenansicht"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>Liste</button><button data-l="tiles" title="Kachelansicht"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg>Kacheln</button><button data-l="plan" title="Planungsansicht"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="5" height="16" rx="1.5"/><rect x="9.5" y="4" width="5" height="11" rx="1.5"/><rect x="16" y="4" width="5" height="7" rx="1.5"/></svg>Planung</button></div>
     <select id="gf" aria-label="Gruppe filtern"></select>
     <span id="tagf"></span>
   </div>
@@ -714,7 +715,7 @@ function stats(){
 function tagUI(){
  const v=st.view;$('#q').value=v.q;$('#pf').value=v.prio;$('#sort').value=v.sort;
  for(const b of $('#fseg').children)b.setAttribute('aria-pressed',b.dataset.f===v.f);
- for(const b of $('#lay').children)b.setAttribute('aria-pressed',b.dataset.l===v.layout);$('#list').classList.toggle('tiles',v.layout==='tiles');$('#list').classList.toggle('planmode',v.layout==='plan');document.body.classList.toggle('planview',v.layout==='plan');$('#fseg').hidden=$('#sort').hidden=v.layout==='plan';if(v.layout!=='plan'){$('#list').classList.remove('drawer');for(const c of cards.values())c.classList.remove('focus');st.planOpen=null}
+ for(const b of $('#lay').children)b.setAttribute('aria-pressed',b.dataset.l===v.layout);$('#list').classList.toggle('tiles',v.layout==='tiles');$('#list').classList.toggle('planmode',v.layout==='plan');document.body.classList.toggle('planview',v.layout==='plan');document.body.classList.toggle('seasoned',st.tasks.size>=3);$('#fseg').hidden=$('#sort').hidden=v.layout==='plan';if(v.layout!=='plan'){$('#list').classList.remove('drawer');for(const c of cards.values())c.classList.remove('focus');st.planOpen=null}
  const gs=groups();if(v.group&&v.group!=='__none'&&!gs.includes(v.group))v.group='';
  $('#gf').innerHTML=`<option value="">Alle Gruppen</option>${gs.map(g=>`<option value="${esc(g)}">${esc(g)}</option>`).join('')}<option value="__none">Ohne Gruppe</option>`;$('#gf').value=v.group;$('#gf').hidden=!gs.length&&!v.group;
  $('#tagf').innerHTML=v.tag?`<button class="tagf" id="tagx" aria-label="Tag-Filter entfernen">#${esc(v.tag)} ${IC.x}</button>`:'';
