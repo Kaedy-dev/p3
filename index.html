@@ -336,6 +336,15 @@ button.pl:hover{color:var(--ink)}
 .fl input,.fl textarea,textarea.notes,.add input{width:100%;border:1px solid var(--line);border-radius:9px;background:var(--bg);padding:9px 11px;font-size:16px;color:var(--ink);font-weight:400}
 textarea{resize:vertical;line-height:1.45}
 .fl input:focus,.fl textarea:focus,textarea.notes:focus,.add input:focus,.sub input[type=text]:focus{border-color:var(--g);outline:none}
+/* Ansicht vs. Bearbeiten */
+.bw :is(.fl input:not([type=date]),.fl textarea,textarea.notes,[data-f=ist],[data-f=wait],[data-f=desc],[data-f=tags]):not(:focus),.bw .sif input:not(:focus){border-color:transparent;background:transparent;resize:none;cursor:text;transition:background .15s,border-color .15s,box-shadow .2s}
+.bw :is(.fl input:not([type=date]),.fl textarea,textarea.notes,[data-f=ist],[data-f=wait],[data-f=desc],[data-f=tags]):not(:focus):hover,.bw .sif input:not(:focus):hover,.bw .sub input[type=text]:not(:focus):hover{background:var(--soft);border-color:var(--line)}
+.bw :is(.fl input,.fl textarea,textarea.notes,[data-f],.sif input,.sub input[type=text]):focus{background:var(--card);border-color:var(--g);box-shadow:0 0 0 3px color-mix(in srgb,var(--g) 18%,transparent)}
+.bw .justsaved{box-shadow:0 0 0 3px color-mix(in srgb,var(--g) 35%,transparent)!important}
+@media(hover:none){.ekeys{display:none}}.ekeys kbd{font-size:11px}
+#savedTip{position:fixed;z-index:40;display:flex;align-items:center;gap:5px;background:var(--g);color:#fff;font-size:12.5px;font-weight:600;padding:3px 10px 3px 8px;border-radius:99px;pointer-events:none;opacity:0;transform:translateY(4px)}
+#savedTip.on{animation:savedtip 1.6s ease forwards}
+@keyframes savedtip{0%{opacity:0;transform:translateY(4px)}12%{opacity:1;transform:none}75%{opacity:1}100%{opacity:0;transform:translateY(-4px)}}
 .row3{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:end}
 .row3 .seg button{padding:0 10px}
 .seg button.p1[aria-pressed=true]{color:var(--hi)}.seg button.p2[aria-pressed=true]{color:var(--mid)}
@@ -846,7 +855,7 @@ function bodyHTML(t){
  <div class="endl"><button class="chip${t.endless?' on':''}" data-act="endless" aria-pressed="${t.endless}" title="Für Aufgaben ohne echtes Ende, z. B. „Makros programmieren“. Unteraufgaben mit Ende kommen und gehen, die Aufgabe bleibt.">∞ Daueraufgabe${t.endless?': an':''}</button><small>${t.endless?'Läuft dauerhaft. Erledigte Unteraufgaben bleiben als Verlauf, die Aufgabe selbst wird nie „fertig“.':'Für Aufgaben ohne Ende, die immer wieder anfallen.'}</small></div>
  ${secs?`<div class="secs">${secs}</div>`:''}
  ${chips?`<div class="chips">${chips}</div>`:''}
- <div class="foot"><small>Angelegt ${fmtD(ymd(new Date(t.created)))}</small>${mergeSel(t)}<button class="btn" data-act="dup">Duplizieren</button><button class="btn danger" data-act="del">Löschen</button></div>
+ <div class="foot"><small>Angelegt ${fmtD(ymd(new Date(t.created)))}<span class="ekeys"> · Feld anklicken zum Bearbeiten, <kbd>Enter</kbd> speichert, <kbd>Umschalt</kbd>+<kbd>Enter</kbd> neue Zeile, <kbd>Esc</kbd> verwirft</span></small>${mergeSel(t)}<button class="btn" data-act="dup">Duplizieren</button><button class="btn danger" data-act="del">Löschen</button></div>
  </div>`;
 }
 function mk(t){const el=document.createElement('article');el.dataset.id=t.id;
@@ -1039,6 +1048,16 @@ function submitForm(f){const card=f.closest('.card'),t=st.tasks.get(card?.datase
  if(f.dataset.form==='linkadd'){const lab=f.querySelector('[data-n=label]').value.trim(),url=f.querySelector('[data-n=url]').value.trim();if(!url&&!lab)return;
    t.links.push({id:uid(),label:lab,url:url||lab});persist(t);rebody(t,'[data-form=linkadd] input')}
 }
+/* Bearbeitungsmodus: Feld anklicken = bearbeiten, Enter = speichern und fertig, Umschalt+Enter = neue Zeile, Esc = verwerfen */
+const EDIT_SEL='.bw [data-f]:is(input:not([type=date]),textarea),.bw [data-sf=title],.bw [data-ssf]';
+list.addEventListener('focusin',e=>{const el=e.target;if(el.matches?.(EDIT_SEL))el._orig=el.value});
+list.addEventListener('focusout',e=>{const el=e.target;if(!el.matches?.(EDIT_SEL)||el._orig===undefined)return;if(el.value!==el._orig)savedTip(el);el._orig=undefined});
+list.addEventListener('keydown',e=>{const el=e.target;if(!el.matches?.(EDIT_SEL)||e.isComposing)return;
+ if(e.key==='Enter'&&!(e.shiftKey&&el.tagName==='TEXTAREA')){e.preventDefault();el.blur()}
+ else if(e.key==='Escape'&&el._orig!==undefined&&el.value!==el._orig){e.preventDefault();e.stopPropagation();el.value=el._orig;el.dispatchEvent(new Event('input',{bubbles:true}));if(el.dataset.f==='tags')el.dispatchEvent(new Event('change',{bubbles:true}));el._orig=undefined;el.blur();toast('Änderung verworfen.')}});
+function savedTip(el){const r=el.getBoundingClientRect();if(!r.width)return;let tip=$('#savedTip');if(!tip){tip=document.createElement('div');tip.id='savedTip';tip.innerHTML='<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Gespeichert';document.body.append(tip)}
+ tip.style.top=Math.max(4,r.top+Math.min(r.height,40)/2-12)+'px';tip.style.left=Math.max(4,r.right-112)+'px';tip.classList.remove('on');void tip.offsetWidth;tip.classList.add('on');
+ el.classList.add('justsaved');setTimeout(()=>el.classList.remove('justsaved'),900)}
 list.addEventListener('keydown',e=>{const f=e.target.closest('[data-form]');if(f&&e.key==='Enter'&&!e.isComposing){e.preventDefault();submitForm(f)}});
 let drag=null;
 list.addEventListener('pointerdown',e=>{const bar=e.target.closest('.bar');if(!bar||bar.classList.contains('ro'))return;const t=st.tasks.get(bar.closest('.card').dataset.id);
@@ -1192,6 +1211,7 @@ $('#helpBtn').onclick=()=>openDlg(`<h2 id="dlgT">So funktioniert P³</h2>
  <li><b>Details:</b> Karte anklicken für Beschreibung, Unteraufgaben, Notizen und Links. Pfade wie <code>\\\\server\\ordner\\datei.xlsx</code> lassen sich kopieren.</li>
  <li><b>Tastatur:</b> <kbd>N</kbd> neue Aufgabe, <kbd>/</kbd> suchen, <kbd>Esc</kbd> Details schließen.</li>
  <li><b>Als App:</b> ${st.dk?.install?'über „Als App installieren“ oben oder im Menü des Artifacts in der Claude-Desktop-App.':'über den Knopf „Als App installieren“ oben oder das Installieren-Symbol rechts in der Chrome-Adressleiste. Updates kommen automatisch beim nächsten Start.'}</li>
+ <li><b>Bearbeiten:</b> Feld in den Details anklicken. <kbd>Enter</kbd> speichert und beendet die Bearbeitung („✓ Gespeichert“), <kbd>Umschalt</kbd>+<kbd>Enter</kbd> macht eine neue Zeile, <kbd>Esc</kbd> verwirft die Änderung.</li>
  <li><b>Geräte-Abgleich:</b> unter ⚙ Einstellungen mit einem privaten GitHub-Repo verbinden. Die Aufgaben werden mit deinem Passwort verschlüsselt und zwischen allen Geräten abgeglichen. Einstellungen wie Darstellung bleiben je Gerät.</li>
  <li><b>Sicherung:</b> unter „Daten“ als .json speichern; die Datei lädt sich in jedem P³ wieder, auch bei einem neuen Arbeitgeber.</li></ul>
  <div class="acts"><button class="btn pri" data-close>Alles klar</button></div>`);
