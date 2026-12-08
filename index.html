@@ -422,6 +422,34 @@ kbd{font:12px ui-monospace,monospace;border:1px solid var(--line);border-bottom-
  .dlg .grid{grid-template-columns:1fr}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+/* ---------- Handy (z. B. Pixel 7 Pro, 412 px) ---------- */
+@media(max-width:600px){
+ header .wrap.top{min-height:58px;padding-block:8px;gap:6px}
+ .logo>div:last-child{display:none}.logo .mark{width:36px;height:36px}
+ #inst,.sync span{display:none}.sync{padding:0 4px}
+ header .btn{min-width:40px;min-height:40px;padding:0 10px;justify-content:center}#dataBtn{font-size:0;gap:0}
+ body .stats{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:10px}
+ body .stat{display:block;padding:7px 8px;text-align:center}body .stat .num,body .stat b.num{font-size:20px;display:block;line-height:1.2}body .stat span{font-size:10.5px;line-height:1.25;display:block;color:var(--mut)}body .stat .meter{display:none}
+ .hint{display:none}
+ .tools{gap:8px;padding:12px 0 8px}.tools>*{min-width:0}
+ #lay{width:100%;display:grid;grid-template-columns:repeat(3,1fr)}#lay button{justify-content:center}
+ .tools .search{flex:1 1 100%}
+ .tools .seg:not(#lay){width:100%;overflow-x:auto;scrollbar-width:none;flex-wrap:nowrap}.tools .seg:not(#lay) button{flex:1 0 auto}
+ .tools select{flex:1 1 40%;min-width:0}
+ .card .fin{width:34px;height:34px;margin-left:6px}
+ .card .fin.arm{width:auto;padding:0 12px;border-radius:99px;background:var(--g);border-color:var(--g);color:#fff;font-size:13px;font-weight:700;gap:4px;display:inline-flex;align-items:center}
+ body{padding-bottom:96px}
+ .bub{left:8px!important;right:8px!important;bottom:calc(8px + env(safe-area-inset-bottom))!important;top:auto!important;width:auto;flex-direction:column-reverse}
+ .bub .bh{cursor:default;touch-action:auto;padding:8px 8px 8px 14px}.bub .bpi{display:none}.bub .bb{width:38px;height:38px}
+ .bub>.bh{border-radius:0 0 13px 13px}.bub>.btab{border-radius:13px 13px 0 0;border-top:0;border-bottom:1px solid var(--line);padding:9px}
+ .bub .blist{top:auto;bottom:calc(100% + 6px)}.bub .blist ul{max-height:50vh}.bub .blist li{padding:11px 8px}.bub .btab svg{transform:rotate(180deg)}.bub.open .btab svg{transform:none}
+ body.planview .plan,.plan{display:flex;flex-direction:column;gap:10px;width:100%;left:auto;transform:none}
+ body.planview .pleg,.pleg{display:flex;flex-wrap:nowrap;align-items:center;gap:6px;overflow-x:auto;scrollbar-width:none;position:static;padding:2px 0}
+ .pleg>b{flex:none}.pleg button{flex:none;white-space:nowrap}.pleg button span{white-space:nowrap;hyphens:none}.phint{display:none}
+ body.planview .pcol{min-height:0;flex:none}body.planview .pdrop,body.planview .pdrop:empty,body.planview .pcol:not(.doing) .pdrop{min-height:48px;flex:none}body.planview .pdrop>.note{flex:1 1 100%;max-width:none}
+ #toast{bottom:calc(100px + env(safe-area-inset-bottom))}
+}
+
 </style>
 </head>
 <body>
@@ -897,7 +925,10 @@ list.addEventListener('click',e=>{
  if(act==='reveal'){const k=a.dataset.k;if(!st.reveal.has(t.id))st.reveal.set(t.id,new Set());st.reveal.get(t.id).add(k);return rebody(t,SECS.find(x=>x[0]===k)[2])}
  if(act==='dclose'){e.stopPropagation();return planOpen(null)}
  if(act==='active'){e.stopPropagation();return toggleActive(t)}
- if(act==='finish'){e.stopPropagation();return finish(t)}
+ if(act==='finish'){e.stopPropagation();
+  if(!isDone(t)&&matchMedia('(hover:none) and (pointer:coarse)').matches&&!a.classList.contains('arm')){/* am Handy: zweimal tippen, damit nichts versehentlich fertig wird */
+   const old=a.innerHTML;a.classList.add('arm');a.innerHTML='✓ Fertig?';clearTimeout(a._t);a._t=setTimeout(()=>{a.classList.remove('arm');a.innerHTML=old},2600);return}
+  return finish(t)}
  if(act==='cycle'){e.stopPropagation();t.prio=t.prio%3+1;persist(t);return paint(t,true)}
  if(act==='tag'){st.view.tag=a.dataset.v;saveView();return render()}
  if(act==='prio'){t.prio=+a.dataset.v;persist(t);return rebody(t,`[data-act=prio][data-v="${t.prio}"]`)}
