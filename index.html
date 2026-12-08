@@ -349,7 +349,10 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
 .sif{display:grid;grid-template-columns:78px minmax(0,1fr);align-items:center;gap:8px;font-size:12.5px;color:var(--mut)}.sif span{font-weight:600}
 .sif input{border:1px solid var(--line);background:var(--soft);border-radius:8px;padding:6px 9px;font-size:14px;color:var(--ink)}.sif input:focus{border-color:var(--g);outline:none}
 .sif-ist span{color:var(--ink)}.sif-wait span{color:var(--mid)}
-.sadd{display:flex;gap:6px;flex-wrap:wrap}.sadd:empty{display:none}.sadd .chip{font-size:12.5px;padding:3px 10px}
+.sadd{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.sclose{margin-left:auto;border:0;background:none;color:var(--mut);font-size:12.5px;display:inline-flex;align-items:center;gap:4px;padding:3px 6px;border-radius:6px}.sclose:hover{color:var(--ink);background:var(--soft)}
+.ssum{grid-column:2/-1;display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;border:0;background:none;text-align:left;padding:0 0 6px 12px;margin-left:2px;border-left:2px solid var(--line);font-size:12.5px;color:var(--mut);cursor:pointer}.ssum:hover{color:var(--ink)}
+.ssum b{font-weight:600;color:var(--ink)}.ssum .ss-wait b{color:var(--mid)}.ssum svg{opacity:.6}.sadd .chip{font-size:12.5px;padding:3px 10px}
 .sub{display:grid;grid-template-columns:32px minmax(0,1fr) minmax(90px,150px) 44px 32px 32px 32px;gap:8px;align-items:center;padding:4px 0}
 .sub input[type=text]{border:1px solid transparent;background:none;border-radius:7px;padding:6px 8px;font-size:15px;width:100%}
 .sub input[type=text]:hover{border-color:var(--line)}
@@ -808,8 +811,11 @@ function linkHTML(l){
  return `<li class="lk" data-lid="${esc(l.id)}">${isUrl(u)?IC.link:IC.doc}<div>${isUrl(u)?`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(lab)}</a>`:`<span>${esc(lab)}</span>`}${l.label.trim()&&u?`<small>${esc(u)}</small>`:''}</div><button class="cp" data-act="copy">Kopieren</button><button class="x" data-act="ldel" aria-label="Link entfernen">${IC.x}</button></li>`}
 const SUBF=[['ist','IST-Stand','IST','z. B. Teile bestellt, warte auf Lieferung'],['wait','Wartet auf','Wartet auf','Person oder Sache'],['note','Notiz','Notiz','Bemerkung zur Unteraufgabe']];
 const subOpen=new Map();
-function subInfoHTML(s){const rv=subOpen.get(s.id)||new Set(),has=SUBF.filter(f=>(s[f[0]]||'').trim()||rv.has(f[0]));if(!has.length&&!rv.has('*'))return '';
- return `<div class="sinfo">${has.map(f=>`<label class="sif sif-${f[0]}"><span>${f[2]}</span><input type="text" data-ssf="${f[0]}" value="${esc(s[f[0]]||'')}" placeholder="${f[3]}" maxlength="300"></label>`).join('')}<div class="sadd">${SUBF.filter(f=>!has.includes(f)).map(f=>`<button class="chip" data-act="subrev" data-k="${f[0]}">+ ${f[1]}</button>`).join('')}</div></div>`}
+function subInfoHTML(s){const rv=subOpen.get(s.id),filled=SUBF.filter(f=>(s[f[0]]||'').trim());
+ if(!rv){/* eingeklappt: nur eine kurze Zeile */if(!filled.length)return '';
+  return `<button class="ssum" data-act="subinfo" title="Aufklappen zum Bearbeiten">${filled.map(f=>`<span class="ss-${f[0]}"><b>${f[2]}</b> ${esc(s[f[0]])}</span>`).join('')}<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg></button>`}
+ const has=SUBF.filter(f=>(s[f[0]]||'').trim()||rv.has(f[0]));
+ return `<div class="sinfo">${has.map(f=>`<label class="sif sif-${f[0]}"><span>${f[2]}</span><input type="text" data-ssf="${f[0]}" value="${esc(s[f[0]]||'')}" placeholder="${f[3]}" maxlength="300"></label>`).join('')}<div class="sadd">${SUBF.filter(f=>!has.includes(f)).map(f=>`<button class="chip" data-act="subrev" data-k="${f[0]}">+ ${f[1]}</button>`).join('')}<button class="sclose" data-act="subinfo" title="Einklappen"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m18 15-6-6-6 6"/></svg>Einklappen</button></div></div>`}
 function subHTML(s){return `<li class="sub${s.progress>=100?' ok':''}${SUBF.some(f=>(s[f[0]]||'').trim())?' hasinfo':''}" data-sid="${esc(s.id)}"><button class="ck" data-act="subdone" title="${s.progress>=100?'Wieder öffnen':'Als erledigt markieren (100 %)'}" aria-label="${s.progress>=100?'Wieder öffnen':'Als erledigt markieren'}">${IC.ck}</button><input type="text" data-sf="title" value="${esc(s.title)}" aria-label="Unteraufgabe"><input type="range" min="0" max="100" step="5" data-sf="progress" value="${s.progress}" style="--v:${s.progress}%" aria-label="Fortschritt"><output>${s.progress}%</output><button class="x si" data-act="subinfo" title="IST-Stand, Wartet auf oder Notiz zu dieser Unteraufgabe" aria-label="Infos zur Unteraufgabe">+</button><button class="x up" data-act="subout" title="Als eigene Aufgabe herauslösen" aria-label="Als eigene Aufgabe herauslösen">${IC.out}</button><button class="x" data-act="subdel" aria-label="Unteraufgabe löschen">${IC.x}</button>${subInfoHTML(s)}</li>`}
 const SECS=[['ist','IST-Stand','[data-f=ist]'],['wait','Wartet auf','[data-f=wait]'],['subs','Unteraufgaben','[data-form=subadd] input'],['desc','Beschreibung','[data-f=desc]'],['notes','Notizen','[data-f=notes]'],['links','Links & Dokumente','[data-n=label]'],['tags','Tags','[data-f=tags]']];
 function bodyHTML(t){
@@ -997,7 +1003,7 @@ list.addEventListener('click',e=>{
  if(act==='ldel'&&l){t.links=t.links.filter(x=>x!==l);persist(t);return rebody(t,'[data-form=linkadd] input')}
  if(act==='copy'&&l){navigator.clipboard?.writeText(l.url).then(()=>toast('Kopiert. Mit Strg+V einfügen, z. B. im Explorer.'),()=>toast('Kopieren nicht möglich.'));return}
  if(act==='subout'&&s)return extract(t,s);
- if(act==='subinfo'&&s){const v=subOpen.get(s.id);if(v&&!SUBF.some(f=>(s[f[0]]||'').trim()))subOpen.delete(s.id);else{subOpen.set(s.id,new Set(['*']))}return rebody(t,`[data-sid="${s.id}"] .sadd .chip`)}
+ if(act==='subinfo'&&s){if(subOpen.has(s.id)){subOpen.delete(s.id);return rebody(t)}subOpen.set(s.id,new Set(['*']));return rebody(t,`[data-sid="${s.id}"] [data-ssf], [data-sid="${s.id}"] .sadd .chip`)}
  if(act==='subrev'&&s){const v=subOpen.get(s.id)||new Set();v.add(a.dataset.k);subOpen.set(s.id,v);return rebody(t,`[data-sid="${s.id}"] [data-ssf=${a.dataset.k}]`)}
  if(act==='dup'){const c=norm({...JSON.parse(JSON.stringify(t)),id:uid(),title:t.title+' (Kopie)',created:Date.now(),doneAt:0,start:today()});c.subs.forEach(x=>x.id=uid());c.links.forEach(x=>x.id=uid());st.tasks.set(c.id,c);persist(c,{quiet:true});render();toggle(c.id,true);return}
  if(act==='del'){const copy=JSON.parse(JSON.stringify(t));st.tasks.delete(t.id);saveLocal();queue(t.id);card.remove();cards.delete(t.id);render();
