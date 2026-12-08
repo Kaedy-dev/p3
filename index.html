@@ -54,7 +54,11 @@ header .wrap.top{min-height:72px;margin:0 auto;padding-block:10px;gap:10px;font-
 .seg [hidden],#fseg[hidden],#sort[hidden]{display:none}
 .plan{display:grid;grid-template-columns:150px minmax(190px,1fr) minmax(330px,2.1fr) minmax(190px,1fr) minmax(190px,1fr);gap:12px;width:calc(100vw - 32px);max-width:1800px;margin:6px 0 40px;position:relative;left:50%;transform:translateX(-50%);overflow-x:auto;align-items:start}
 .plan[hidden]{display:none}
-.pleg{display:grid;gap:6px;position:sticky;top:8px}
+.pleg{display:grid;gap:6px;position:sticky;top:8px;grid-row:1/3}
+.pinf{grid-column:2/-1;grid-row:1;background:color-mix(in srgb,var(--g) 6%,var(--soft));border:1px solid var(--line);border-radius:16px;padding:8px 10px 10px}
+.pinf.empty{display:none}.dragging .pinf.empty,.plan:has(.note.drag) .pinf.empty{display:block}
+.pinf h3{display:flex;align-items:baseline;gap:8px;font-size:15px;margin:2px 2px 8px}.pinf h3 em{font-style:normal;font-size:12.5px;color:var(--mut);font-weight:400;margin-left:4px}.pinf-i{color:var(--g);font-size:18px}
+.pinf .pdrop,body.planview .pcol:not(.doing) .pinf .pdrop{min-height:0;flex:none}.pinf .note{flex:0 1 250px;max-width:280px}.pinf-h{font-size:13px;color:var(--mut);padding:10px}
 .pleg>b{font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.06em}
 .pleg button{display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:color-mix(in srgb,var(--nc) 16%,var(--card));border-radius:10px;padding:8px 10px;font-size:14px;font-weight:500;text-align:left;min-height:40px}
 .pleg button{min-width:0}.pleg button span{min-width:0;overflow-wrap:anywhere;hyphens:auto;line-height:1.25}
@@ -97,7 +101,7 @@ header .wrap.top{min-height:72px;margin:0 auto;padding-block:10px;gap:10px;font-
 .dclose{display:none}.planmode .card.focus .dclose{display:flex;position:sticky;top:0;z-index:3;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px 8px 16px;background:var(--card);border-bottom:1px solid var(--line);font-size:13px;color:var(--mut)}
 .dclose button{border:1px solid var(--line);background:var(--soft);border-radius:8px;min-height:32px;padding:0 10px;display:inline-flex;align-items:center;gap:6px;font-size:13.5px;font-weight:500;color:var(--ink)}
 .planmode .card.focus{position:fixed;top:12px;right:12px;bottom:12px;width:min(560px,calc(100vw - 24px));overflow:auto;z-index:15;box-shadow:0 24px 70px rgb(0 0 0/.35);display:flex}
-@media(max-width:900px){.plan{grid-template-columns:repeat(4,minmax(240px,1fr))}.pleg{grid-column:1/-1;display:flex;flex-wrap:wrap;position:static}.phint{flex-basis:100%}}
+@media(max-width:900px){.plan{grid-template-columns:repeat(4,minmax(240px,1fr))}.pleg{grid-column:1/-1;grid-row:auto;display:flex;flex-wrap:wrap;position:static}.pinf{grid-column:1/-1;grid-row:auto}.phint{flex-basis:100%}}
 /* Planung: breite Fenster nutzen, Kopf kompakter */
 body .wrap{max-width:min(1880px,100%)}
 body .band{padding:14px 0 12px}
@@ -1358,7 +1362,7 @@ function noteHTML(t){
 }
 function renderPlan(){
  const box=$('#plan');if(st.view.layout!=='plan'){box.hidden=true;return}
- box.hidden=false;const vis=planVisible();const by={todo:[],doing:[],wait:[],done:[]};for(const t of vis)by[colOf(t)].push(t);
+ box.hidden=false;const vis=planVisible();const by={todo:[],doing:[],wait:[],done:[]};const inf=vis.filter(t=>t.endless&&!isDone(t));for(const t of vis)if(!inf.includes(t))by[colOf(t)].push(t);
  const ord=(a,b)=>a.prio-b.prio||(a.due||'9').localeCompare(b.due||'9')||a.title.localeCompare(b.title,'de');
  by.todo.sort(ord);by.wait.sort((a,b)=>(a.waitSince||'').localeCompare(b.waitSince||'')||ord(a,b));by.done.sort((a,b)=>b.doneAt-a.doneAt);
  const rows=new Map(ROWS.map(r=>[r[0],[]]));for(const t of by.doing.sort(ord))rows.get(rowOf(t)).push(t);
@@ -1366,9 +1370,10 @@ function renderPlan(){
  const gs=groups();
  box.innerHTML=`<div class="pleg"><b>Gruppen</b>${gs.map(g=>`<button data-pg="${esc(g)}" style="--nc:${gcol(g)}" aria-pressed="${st.view.group===g}" title="${esc(g)}"><i></i><span>${esc(g)}</span></button>`).join('')}<button data-pg="__none" style="--nc:var(--lo)" aria-pressed="${st.view.group==='__none'}"><i></i>Ohne Gruppe</button>${st.view.group?`<button data-pg="" class="pall">Alle zeigen</button>`:''}
   <p class="phint">Aufgaben ordnen sich selbst ein. Zum Ändern einfach in eine andere Spalte oder Zeile ziehen, zum Bearbeiten anklicken.</p></div>
+ <div class="pinf${inf.length?'':' empty'}"><h3><span class="pinf-i">∞</span> Daueraufgaben <small>${inf.length}</small><em>laufen immer mit, ohne Ende</em></h3><div class="pdrop" data-col="doing" data-row="inf">${inf.sort((a,b)=>a.prio-b.prio||a.title.localeCompare(b.title,'de')).map(noteHTML).join('')||'<span class="pinf-h">Hierher ziehen, um eine Aufgabe zur Daueraufgabe zu machen</span>'}</div></div>
  <div class="pcol" data-col="todo"><h3>Anstehend <small>${by.todo.length}</small></h3><div class="pdrop" data-col="todo">${by.todo.map(noteHTML).join('')}</div></div>
  <div class="pcol doing"><h3>In Arbeit <small>${by.doing.length}</small></h3>
-  ${ROWS.map(r=>`<div class="prow"><span class="plab">${r[1]}${r[2]?`<small>${r[2]}</small>`:''}</span><div class="pdrop" data-col="doing" data-row="${r[0]}">${rows.get(r[0]).map(noteHTML).join('')}</div></div>`).join('')}</div>
+  ${ROWS.filter(r=>r[0]!=='inf').map(r=>`<div class="prow"><span class="plab">${r[1]}${r[2]?`<small>${r[2]}</small>`:''}</span><div class="pdrop" data-col="doing" data-row="${r[0]}">${rows.get(r[0]).map(noteHTML).join('')}</div></div>`).join('')}</div>
  <div class="pcol" data-col="wait"><h3>Wartet auf … <small>${by.wait.length}</small></h3><div class="pdrop" data-col="wait">${by.wait.map(noteHTML).join('')}</div></div>
  <div class="pcol done" data-col="done"><h3>Abgeschlossen <small>${by.done.length}</small></h3><div class="pdrop" data-col="done">${dn.map(noteHTML).join('')}${by.done.length>dn.length?`<button class="btn pmore" data-pmore>${by.done.length-dn.length} ältere zeigen</button>`:''}${(()=>{const n=[...st.tasks.values()].filter(isArch).length;return n?`<button class="btn pmore" data-parch>Archiv (${n})</button>`:''})()}</div></div>`;
  const f=st.planOpen&&box.querySelector(`.note[data-id="${st.planOpen}"]`);if(f)f.classList.add('sel');
