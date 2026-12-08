@@ -104,11 +104,14 @@ select{min-height:42px;border:1px solid var(--line);border-radius:10px;backgroun
 .sig:hover{background:var(--soft)}
 .top .warn{color:var(--mid);font-weight:500}.top .late{color:var(--hi);font-weight:600}
 .flag{display:inline-flex;align-items:center;gap:6px;max-width:min(190px,45%);border:0;border-radius:99px;padding:2px 10px 2px 8px;min-height:24px;background:color-mix(in srgb,var(--fc) 26%,transparent);color:var(--ink);font-size:12px;font-weight:600}
+.flags{display:inline-flex;gap:4px;justify-content:flex-end;min-width:0;max-width:min(300px,68%)}.flags .flag{max-width:none;min-width:0}.flag.more{padding:2px 8px;background:var(--soft);font-weight:600}
+.gpop .gck{margin-left:auto;display:inline-flex;color:var(--ink)}.gpop button[aria-pressed=true]{font-weight:600}
 .flag i{width:7px;height:7px;border-radius:50%;background:var(--fc);flex:none}
 .flag span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .flag.none{background:none;color:var(--mut);border:1.5px dashed light-dark(#c3cbd2,#3d5a4b);opacity:0;transition:opacity .15s;font-weight:500}
 .card:hover .flag.none,.flag.none:focus-visible,.card.open .flag.none{opacity:1}
 @media(hover:none){.flag.none{opacity:.7}}
+.card:has(.gpop){z-index:6}
 .gpop{position:absolute;top:46px;right:12px;z-index:5;width:250px;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 32px rgb(0 0 0/.2);padding:8px;display:grid;gap:2px}
 .gpop button{display:flex;align-items:center;gap:10px;border:0;background:none;border-radius:8px;padding:0 10px;min-height:38px;text-align:left;font-size:14.5px}
 .gpop button:hover,.gpop button[aria-current=true]{background:var(--soft)}
@@ -353,7 +356,7 @@ function norm(t){
   prio:[1,2,3].includes(+t.prio)?+t.prio:2,progress:clamp(t.progress),start:parseD(t.start)?t.start:today(),due:parseD(t.due)?t.due:'',
   tags:arr(t.tags).map(s=>String(s).trim()).filter(Boolean).slice(0,12),
   subs:arr(t.subs).map(s=>({id:String(s.id||uid()),title:String(s.title||''),progress:clamp(s.progress)})),
-  notes:String(t.notes||''),endless:!!t.endless,group:String(t.group||'').trim().slice(0,40),...(t.before&&typeof t.before==='object'?{before:{progress:clamp(t.before.progress),subs:Object.fromEntries(Object.entries(t.before.subs||{}).map(([k,v])=>[k,clamp(v)]))}}:{}),ist:String(t.ist||''),wait:String(t.wait||'').slice(0,200),waitSince:parseD(t.waitSince)?t.waitSince:'',links:arr(t.links).map(l=>({id:String(l.id||uid()),label:String(l.label||''),url:String(l.url||'')})),
+  notes:String(t.notes||''),endless:!!t.endless,...(()=>{const g=[...new Set((Array.isArray(t.groups)?t.groups:[t.group]).map(x=>String(x||'').trim().slice(0,40)).filter(Boolean))].slice(0,8);return {groups:g,group:g[0]||''}})(),...(t.before&&typeof t.before==='object'?{before:{progress:clamp(t.before.progress),subs:Object.fromEntries(Object.entries(t.before.subs||{}).map(([k,v])=>[k,clamp(v)]))}}:{}),ist:String(t.ist||''),wait:String(t.wait||'').slice(0,200),waitSince:parseD(t.waitSince)?t.waitSince:'',links:arr(t.links).map(l=>({id:String(l.id||uid()),label:String(l.label||''),url:String(l.url||'')})),
   created:+t.created||Date.now(),updated:+t.updated||Date.now(),doneAt:+t.doneAt||0};
 }
 const total=t=>t.endless?(()=>{const o=t.subs.filter(s=>s.progress<100);return o.length?Math.round(o.reduce((a,s)=>a+s.progress,0)/o.length):0})():t.subs.length?Math.round(t.subs.reduce((a,s)=>a+s.progress,0)/t.subs.length):t.progress;
@@ -442,9 +445,9 @@ function visible(){
   const d=isDone(t);
   if(v.f==='aktiv'&&d)return false;if(v.f==='wartet'&&(d||!t.wait.trim()))return false;if(v.f==='erledigt'&&!d)return false;
   if(v.prio&&t.prio!==+v.prio)return false;
-  if(v.group&&(v.group==='__none'?t.group:t.group!==v.group))return false;
+  if(v.group&&(v.group==='__none'?t.groups.length:!t.groups.includes(v.group)))return false;
   if(v.tag&&!t.tags.some(g=>g.toLowerCase()===v.tag.toLowerCase()))return false;
-  if(q){const h=[t.group,t.title,t.desc,t.notes,t.ist,t.wait,t.tags.join(' '),t.subs.map(s=>s.title).join(' '),t.links.map(l=>l.label+' '+l.url).join(' ')].join(' ').toLowerCase();if(!h.includes(q))return false}
+  if(q){const h=[t.groups.join(' '),t.title,t.desc,t.notes,t.ist,t.wait,t.tags.join(' '),t.subs.map(s=>s.title).join(' '),t.links.map(l=>l.label+' '+l.url).join(' ')].join(' ').toLowerCase();if(!h.includes(q))return false}
   return true});
  const far='9999-12-31';
  const cmp={group:(x,y)=>x.prio-y.prio||(x.due||far).localeCompare(y.due||far),
@@ -484,7 +487,7 @@ function headHTML(t){
  return `<div class="top"><span class="ring" draggable="true" title="Ziehen und auf eine andere Aufgabe fallen lassen, um sie zu verschmelzen" aria-hidden="true"><svg width="8" height="14" viewBox="0 0 8 14" fill="currentColor"><circle cx="2" cy="2" r="1.4"/><circle cx="6" cy="2" r="1.4"/><circle cx="2" cy="7" r="1.4"/><circle cx="6" cy="7" r="1.4"/><circle cx="2" cy="12" r="1.4"/><circle cx="6" cy="12" r="1.4"/></svg></span>
  <button class="sig" data-act="cycle" title="Priorität ${PR[t.prio][0]} – klicken zum Wechseln"><span class="sb"><i></i><i></i><i></i></span>${PR[t.prio][0]}</button>
  <span class="sp"></span>
- ${t.group?`<button class="flag" data-act="flag" style="--fc:${gcol(t.group)}" title="Gruppe ändern"><i></i><span>${esc(t.group)}</span></button>`:`<button class="flag none" data-act="flag" title="Gruppe zuordnen"><svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M5 2a1 1 0 0 1 1 1v1h11.4a1 1 0 0 1 .8 1.6L16 9l2.2 3.4a1 1 0 0 1-.8 1.6H6v7a1 1 0 1 1-2 0V3a1 1 0 0 1 1-1z"/></svg><span>Gruppe</span></button>`}
+ ${t.groups.length?`<span class="flags">${t.groups.slice(0,t.groups.length>2?1:2).map(g=>`<button class="flag" data-act="flag" style="--fc:${gcol(g)}" title="Gruppen ändern"><i></i><span>${esc(g)}</span></button>`).join('')}${t.groups.length>2?`<button class="flag more" data-act="flag" title="${esc(t.groups.slice(1).join(', '))}">+${t.groups.length-1}</button>`:''}</span>`:`<button class="flag none" data-act="flag" title="Gruppe zuordnen"><svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M5 2a1 1 0 0 1 1 1v1h11.4a1 1 0 0 1 .8 1.6L16 9l2.2 3.4a1 1 0 0 1-.8 1.6H6v7a1 1 0 1 1-2 0V3a1 1 0 0 1 1-1z"/></svg><span>Gruppe</span></button>`}
  ${E?'':`<button class="fin" data-act="finish" title="${isDone(t)?'Erledigt – klicken zum Wiederöffnen':'Ganze Aufgabe als fertig markieren'}" aria-label="${isDone(t)?'Wieder öffnen':'Als fertig markieren'}">${IC.ck}</button>`}
  <button class="chev" data-act="toggle" aria-label="Details" aria-expanded="${cards.get(t.id)?.classList.contains('open')||false}">${IC.chev}</button></div>
  <div class="tt"><h3>${esc(t.title)}</h3><div class="m2">${since(t)}${dueTxt(t)?' · '+dueTxt(t):''}</div></div>
@@ -555,7 +558,7 @@ function merge(src,dst){
  src.links.forEach(l=>dst.links.push({...l,id:uid()}));
  dst.tags=[...new Set([...dst.tags,...src.tags])].slice(0,12);
  if(src.start<dst.start)dst.start=src.start;
- if(!dst.group&&src.group)dst.group=src.group;
+ dst.groups=[...new Set([...dst.groups,...src.groups])];dst.group=dst.groups[0]||'';
  st.tasks.delete(src.id);queue(src.id);cards.get(src.id)?.remove();cards.delete(src.id);
  persist(dst,{quiet:true});rebody(dst);render();
  const el=cards.get(dst.id);el?.classList.add('new');setTimeout(()=>el?.classList.remove('new'),1300);
@@ -563,7 +566,7 @@ function merge(src,dst){
 }
 function extract(t,s){
  const bt=JSON.parse(JSON.stringify(t));
- const n=norm({title:s.title||'Neue Aufgabe',progress:s.progress,prio:t.prio,tags:t.tags,group:t.group,notes:`Herausgelöst aus „${t.title}“.`});
+ const n=norm({title:s.title||'Neue Aufgabe',progress:s.progress,prio:t.prio,tags:t.tags,groups:t.groups,notes:`Herausgelöst aus „${t.title}“.`});
  t.subs=t.subs.filter(x=>x!==s);
  if(t.subs.length===1&&t.subs[0].title==='Bisheriger Stand'){t.progress=t.subs[0].progress;t.subs=[]}
  st.tasks.set(n.id,n);persist(n,{quiet:true});persist(t,{quiet:true});rebody(t);render();
@@ -572,18 +575,21 @@ function extract(t,s){
 }
 const GC=['#2f6fed','#d6336c','#e8590c','#7c4ddb','#0f8f9a','#b1449e','#a6761d','#5f6b7a','#1c7ed6'];
 function gcol(g){const i=groups().indexOf(g);return GC[(i<0?0:i)%GC.length]}
-function groups(){return [...new Set([...st.tasks.values()].map(t=>t.group).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'de'))}
-function setGroup(t,g){document.querySelector('.gpop')?.remove();g=(g||'').trim().slice(0,40);
- const ex=groups().find(x=>x.toLowerCase()===g.toLowerCase());t.group=ex||g;persist(t,{quiet:true});
- if(st.view.sort==='group'||st.view.group)render();else{paint(t,false);tagUI()}}
-function gpop(card,t){document.querySelector('.gpop')?.remove();const gs=groups();const p=document.createElement('div');p.className='gpop';
- p.innerHTML=`${gs.map(g=>`<button data-act="gpick" data-v="${esc(g)}" style="--fc:${gcol(g)}" aria-current="${g===t.group}"><i></i>${esc(g)}</button>`).join('')||'<small>Noch keine Gruppen</small>'}
- ${t.group?`<button data-act="gpick" data-v="" style="--fc:transparent"><i style="border:1.5px dashed var(--mut)"></i>Keine Gruppe</button>`:''}
+function groups(){return [...new Set([...st.tasks.values()].flatMap(t=>t.groups))].sort((a,b)=>a.localeCompare(b,'de'))}
+function setGroup(t,g,card){g=(g||'').trim().slice(0,40);
+ if(!g)t.groups=[];else{const ex=groups().find(x=>x.toLowerCase()===g.toLowerCase())||g;t.groups=t.groups.includes(ex)?t.groups.filter(x=>x!==ex):[...t.groups,ex].slice(0,8)}
+ t.group=t.groups[0]||'';persist(t,{quiet:true});
+ const reopen=!!document.querySelector('.gpop');
+ if(st.view.sort==='group'||st.view.group)render();else{paint(t,false);tagUI()}
+ const c=cards.get(t.id);if(reopen&&c&&g)gpop(c,t,true);else document.querySelector('.gpop')?.remove()}
+function gpop(card,t,keep){document.querySelector('.gpop')?.remove();const gs=groups();const p=document.createElement('div');p.className='gpop';
+ p.innerHTML=`<small>Mehrere möglich, klicken zum An-/Abwählen</small>${gs.map(g=>`<button data-act="gpick" data-v="${esc(g)}" style="--fc:${gcol(g)}" aria-pressed="${t.groups.includes(g)}"><i></i>${esc(g)}<b class="gck">${t.groups.includes(g)?IC.ck:''}</b></button>`).join('')||'<small>Noch keine Gruppen</small>'}
+ ${t.groups.length?`<button data-act="gpick" data-v="" style="--fc:transparent"><i style="border:1.5px dashed var(--mut)"></i>Keine Gruppe</button>`:''}
  <input placeholder="Neue Gruppe, z. B. Konstruktion" maxlength="40" aria-label="Neue Gruppe"><small>Enter zum Anlegen</small>`;
- card.append(p);const i=p.querySelector('input');i.addEventListener('keydown',e=>{if(e.key==='Enter'&&i.value.trim()){e.preventDefault();e.stopPropagation();setGroup(t,i.value)}});
+ card.append(p);const i=p.querySelector('input');i.addEventListener('keydown',e=>{if(e.key==='Enter'&&i.value.trim()){e.preventDefault();e.stopPropagation();setGroup(t,i.value);setTimeout(()=>document.querySelector('.gpop input')?.focus(),30)}});
  p.addEventListener('click',e=>e.stopPropagation(),false);
  p.addEventListener('click',e=>{const b=e.target.closest('[data-act=gpick]');if(b)setGroup(t,b.dataset.v)});
- setTimeout(()=>i.focus(),30)}
+ if(!keep)setTimeout(()=>i.focus(),30)}
 function rebody(t,sel){const el=cards.get(t.id);if(!el)return;paint(t,false);if(el.classList.contains('open')){el.querySelector('.bw>div').innerHTML=bodyHTML(t);if(sel)el.querySelector(sel)?.focus()}}
 function render(){
  const list=$('#list'),vis=visible(),want=new Set(vis.map(t=>t.id));
@@ -755,8 +761,8 @@ function closeDlg(){$('#ov').classList.remove('on');$('#dataBtn').focus()}
 $('#ov').addEventListener('click',e=>{if(e.target.id==='ov'||e.target.closest('[data-close]'))closeDlg()});
 const stamp=()=>{const d=new Date();return `${ymd(d)}_${pad(d.getHours())}${pad(d.getMinutes())}`};
 function exportJSON(){return JSON.stringify({app:'P3 Planner',version:1,exported:new Date().toISOString(),tasks:[...st.tasks.values()]},null,2)}
-function exportCSV(){const q=v=>`"${String(v??'').replace(/"/g,'""')}"`;const rows=[['Aufgabe','Unteraufgabe','Priorität','Fortschritt %','Seit','Fällig','Erledigt am','Gruppe','IST-Stand','Wartet auf','Tags','Beschreibung','Notizen','Links']];
- for(const t of [...st.tasks.values()].sort((a,b)=>a.prio-b.prio)){rows.push([t.title,'',PR[t.prio][0],total(t),fmtD(t.start),fmtD(t.due),t.doneAt?fmtD(ymd(new Date(t.doneAt))):'',t.group,t.ist,t.wait,t.tags.join(', '),t.desc,t.notes,t.links.map(l=>(l.label?l.label+': ':'')+l.url).join(' | ')]);
+function exportCSV(){const q=v=>`"${String(v??'').replace(/"/g,'""')}"`;const rows=[['Aufgabe','Unteraufgabe','Priorität','Fortschritt %','Seit','Fällig','Erledigt am','Gruppen','IST-Stand','Wartet auf','Tags','Beschreibung','Notizen','Links']];
+ for(const t of [...st.tasks.values()].sort((a,b)=>a.prio-b.prio)){rows.push([t.title,'',PR[t.prio][0],total(t),fmtD(t.start),fmtD(t.due),t.doneAt?fmtD(ymd(new Date(t.doneAt))):'',t.groups.join(', '),t.ist,t.wait,t.tags.join(', '),t.desc,t.notes,t.links.map(l=>(l.label?l.label+': ':'')+l.url).join(' | ')]);
   for(const s of t.subs)rows.push([t.title,s.title,'',s.progress,'','','','','','','','','',''])}
  return '﻿'+rows.map(r=>r.map(q).join(';')).join('\r\n')}
 async function save(name,data,type){
@@ -798,7 +804,7 @@ $('#helpBtn').onclick=()=>openDlg(`<h2 id="dlgT">So funktioniert P³</h2>
  <li><b>Fortschritt:</b> direkt auf den Balken klicken oder ziehen. Mit Unteraufgaben ergibt er sich aus deren Durchschnitt.</li>
  <li><b>IST-Stand &amp; Wartet auf:</b> in den Details eintragen; beides steht dann direkt auf der Karte. Der Filter „Wartet“ zeigt alles, was gerade blockiert ist.</li>
  <li><b>Daueraufgaben (∞):</b> für Aufgaben ohne Ende wie „Makros programmieren“. In den Details „∞ Daueraufgabe“ anklicken oder beim Erfassen <code>!dauer</code> schreiben. Statt Prozent steht ∞, der Balken zeigt nur die offenen Unteraufgaben.</li>
- <li><b>Gruppen:</b> auf das Fähnchen oben rechts an einer Karte klicken (erscheint beim Darüberfahren) und eine Gruppe wählen oder neu anlegen, z. B. eine Abteilung. Filtern über „Alle Gruppen“, Überschriften über „Nach Gruppe“.</li>
+ <li><b>Gruppen:</b> auf das Fähnchen oben rechts an einer Karte klicken (erscheint beim Darüberfahren) und Gruppen an- oder abwählen oder neu anlegen, z. B. Abteilung und Projekt. Eine Aufgabe kann mehrere Gruppen haben. Filtern über „Alle Gruppen“, Überschriften über „Nach Gruppe“.</li>
  <li><b>Verschmelzen:</b> eine Aufgabe am Griff (⠿ links) auf eine andere ziehen, oder in den Details „In Aufgabe verschmelzen…“ wählen. Sie wird dort zur Unteraufgabe.</li>
  <li><b>Herauslösen:</b> bei einer Unteraufgabe auf den Pfeil-Knopf klicken, dann wird sie eine eigene Aufgabe.</li>
  <li><b>Priorität:</b> auf das farbige Etikett klicken, um sie zu wechseln.</li>
@@ -1029,7 +1035,7 @@ function applyImport(){
   const extra=[body,p.from&&'Von: '+p.from,UML(title)!==UML(tgt.title)&&simil(title,tgt.title)<1?'Betreff: '+title:''].filter(Boolean).join('\n');
   if(extra)tgt.notes=(tgt.notes?tgt.notes.trimEnd()+'\n\n':'')+`— Ergänzt am ${fmtD(today())} —\n`+extra;
   if(p.ist)tgt.ist=p.ist;if(p.wait){tgt.wait=p.wait;if(!tgt.waitSince)tgt.waitSince=today()}
-  if(due)tgt.due=due;if(p.prioSet)tgt.prio=p.prio;if(endless)tgt.endless=true;if(p.group&&!tgt.group)tgt.group=p.group;
+  if(due)tgt.due=due;if(p.prioSet)tgt.prio=p.prio;if(endless)tgt.endless=true;if(p.group&&!tgt.groups.includes(p.group)){tgt.groups.push(p.group);tgt.group=tgt.groups[0]}
   for(const l of p.links)if(!tgt.links.some(x=>x.url===l.url))tgt.links.push({id:uid(),...l});
   for(const g of p.tags)if(!tgt.tags.includes(g))tgt.tags.push(g);
   persist(tgt);closeDlg();if(st.view.f==='erledigt'&&!isDone(tgt))st.view.f='aktiv';render();flashCard(tgt.id);
