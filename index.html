@@ -83,6 +83,7 @@ header{border-bottom:1px solid var(--line)}
 .ng{font-size:11px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .nh{font-weight:600;font-size:13.5px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
 .nw{font-size:12px;color:light-dark(#8a5a00,#f2c76b);line-height:1.3}
+.ni{font-size:12px;line-height:1.35;color:var(--ink);opacity:.85;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}.ni b{font-size:10px;letter-spacing:.04em;color:var(--mut);margin-right:2px}
 .nm{font-size:11.5px;color:var(--mut)}.nm .late{color:var(--hi);font-weight:600}.nm .soon{color:var(--mid);font-weight:600}
 .nbar{display:flex;gap:2px}.nbar i{flex:1;height:5px;border-radius:3px;background:color-mix(in srgb,var(--ink) 12%,transparent);overflow:hidden}.nbar b{display:block;height:100%;background:var(--g)}
 .done .note{opacity:.8}
@@ -90,6 +91,9 @@ header{border-bottom:1px solid var(--line)}
 .planmode .card:not(.focus),.planmode .ghead,.planmode .empty{display:none!important}
 .planmode{padding:0!important}
 .planmode .card.focus .body{padding-left:20px}.planmode .card.focus .row4{grid-template-columns:1fr 1fr}.planmode .card.focus .row4>:first-child,.planmode .card.focus .row4>:nth-child(2){grid-column:1/-1}
+.planmode .card.focus>.head{flex:none}
+.dclose{display:none}.planmode .card.focus .dclose{display:flex;position:sticky;top:0;z-index:3;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px 8px 16px;background:var(--card);border-bottom:1px solid var(--line);font-size:13px;color:var(--mut)}
+.dclose button{border:1px solid var(--line);background:var(--soft);border-radius:8px;min-height:32px;padding:0 10px;display:inline-flex;align-items:center;gap:6px;font-size:13.5px;font-weight:500;color:var(--ink)}
 .planmode .card.focus{position:fixed;top:12px;right:12px;bottom:12px;width:min(560px,calc(100vw - 24px));overflow:auto;z-index:15;box-shadow:0 24px 70px rgb(0 0 0/.35);display:flex}
 @media(max-width:900px){.plan{grid-template-columns:repeat(4,minmax(240px,1fr))}.pleg{grid-column:1/-1;display:flex;flex-wrap:wrap;position:static}.phint{flex-basis:100%}}
 /* Band */
@@ -574,7 +578,7 @@ function bodyHTML(t){
  </div>`;
 }
 function mk(t){const el=document.createElement('article');el.dataset.id=t.id;
- el.innerHTML=`<div class="head" data-act="toggle"></div><div class="bw"><div></div></div>`;cards.set(t.id,el);paint(t,true);return el}
+ el.innerHTML=`<div class="dclose"><span>Details</span><button type="button" data-act="dclose" aria-label="Seitenleiste schließen">${IC.x} Schließen</button></div><div class="head" data-act="toggle"></div><div class="bw"><div></div></div>`;cards.set(t.id,el);paint(t,true);return el}
 function paint(t,body){const el=cards.get(t.id);if(!el)return;
  el.style.setProperty('--gc',t.group?gcol(t.group):'transparent');
  el.className=`card p${t.prio}${t.endless?' endless':''}${isDone(t)?' done':''}${el.classList.contains('open')?' open':''}${el.classList.contains('new')?' new':''}${el.classList.contains('focus')?' focus':''}`;
@@ -712,6 +716,7 @@ list.addEventListener('click',e=>{
  if(act==='gpick'){e.stopPropagation();setGroup(t,a.dataset.v);return}
  if(act==='endless'){t.endless=!t.endless;if(t.endless){t.doneAt=0;if(!st.reveal.has(t.id))st.reveal.set(t.id,new Set());st.reveal.get(t.id).add('subs')}persist(t,{quiet:true});rebody(t,'[data-act=endless]');return render()}
  if(act==='reveal'){const k=a.dataset.k;if(!st.reveal.has(t.id))st.reveal.set(t.id,new Set());st.reveal.get(t.id).add(k);return rebody(t,SECS.find(x=>x[0]===k)[2])}
+ if(act==='dclose'){e.stopPropagation();return planOpen(null)}
  if(act==='finish'){e.stopPropagation();return finish(t)}
  if(act==='cycle'){e.stopPropagation();t.prio=t.prio%3+1;persist(t);return paint(t,true)}
  if(act==='tag'){st.view.tag=a.dataset.v;saveView();return render()}
@@ -871,7 +876,7 @@ function noteHTML(t){
  return `<div class="note" draggable="true" data-id="${t.id}" style="--nc:${t.group?gcol(t.group):'var(--lo)'}" tabindex="0" role="button" aria-label="${esc(t.title)} öffnen">
   <div class="nt"><span class="sb p${t.prio}" title="Priorität ${PR[t.prio][0]}"><i></i><i></i><i></i></span>${t.groups.length?`<span class="ng">${esc(t.groups.join(' · '))}</span>`:''}</div>
   <b class="nh">${esc(t.title)}</b>
-  ${c==='wait'?`<div class="nw">⏳ ${esc(t.wait)}</div>`:''}
+  ${c==='wait'?`<div class="nw">⏳ ${esc(t.wait)}</div>`:''}${t.ist.trim()&&c!=='done'?`<div class="ni"><b>IST</b> ${esc(t.ist)}</div>`:''}
   <div class="nm">${c==='done'?`erledigt ${t.doneAt?fmtD(ymd(new Date(t.doneAt))):''}`:`${t.endless?'∞':p+' %'}${t.subs.length?` · ${t.subs.filter(s=>s.progress>=100).length}/${t.subs.length}`:''}${due?' · '+due:''}`}</div>
   ${c==='done'?'':bar}</div>`;
 }
@@ -929,7 +934,7 @@ function planOpen(id){
  box.addEventListener('click',e=>{
   const g=e.target.closest('[data-pg]');if(g){st.view.group=st.view.group===g.dataset.pg?'':g.dataset.pg;saveView();render();return}
   if(e.target.closest('[data-pmore]')){st.planAll=true;renderPlan();return}
-  const n=e.target.closest('.note');if(n)planOpen(n.dataset.id)});
+  const n=e.target.closest('.note');if(n)planOpen(n.dataset.id);else if(st.planOpen&&!e.target.closest('button'))planOpen(null)});
  box.addEventListener('keydown',e=>{const n=e.target.closest('.note');if(n&&(e.key==='Enter'||e.key===' ')){e.preventDefault();planOpen(n.dataset.id)}});
 }
 
