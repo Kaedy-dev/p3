@@ -49,6 +49,49 @@ header{border-bottom:1px solid var(--line)}
 .btn.grn{background:var(--g);border-color:var(--g);color:#fff}
 .btn.danger{color:var(--hi)}
 .btn[hidden]{display:none}
+/* Planung */
+.seg [hidden],#fseg[hidden],#sort[hidden]{display:none}
+.plan{display:grid;grid-template-columns:150px minmax(190px,1fr) minmax(330px,2.1fr) minmax(190px,1fr) minmax(190px,1fr);gap:12px;width:calc(100vw - 32px);max-width:1800px;margin:6px 0 40px;position:relative;left:50%;transform:translateX(-50%);overflow-x:auto;align-items:start}
+.plan[hidden]{display:none}
+.pleg{display:grid;gap:6px;position:sticky;top:8px}
+.pleg>b{font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.06em}
+.pleg button{display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:color-mix(in srgb,var(--nc) 16%,var(--card));border-radius:10px;padding:8px 10px;font-size:14px;font-weight:500;text-align:left;min-height:40px}
+.pleg button i{width:10px;height:10px;border-radius:3px;background:var(--nc);flex:none}
+.pleg button[aria-pressed=true]{border-color:var(--nc);box-shadow:inset 0 0 0 1px var(--nc)}
+.pleg .pall{background:none;color:var(--mut)}
+.phint{font-size:12.5px;color:var(--mut);margin:6px 2px 0;line-height:1.4}
+.pcol{background:var(--soft);border:1px solid var(--line);border-radius:16px;padding:10px;min-width:0}
+.pcol h3{font-size:16px;margin:2px 4px 10px;display:flex;align-items:center;gap:8px}
+.pcol h3 small{font:600 12px/1 Inter,sans-serif;color:var(--mut);background:var(--card);border:1px solid var(--line);border-radius:99px;padding:3px 8px}
+.pcol[data-col=todo] h3::before,.pcol.doing h3::before,.pcol[data-col=wait] h3::before,.pcol.done h3::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--lo)}
+.pcol.doing h3::before{background:var(--g)}.pcol[data-col=wait] h3::before{background:var(--mid)}.pcol.done h3::before{background:var(--g2);box-shadow:0 0 0 3px var(--gt)}
+.pdrop{display:flex;flex-wrap:wrap;gap:8px;align-content:flex-start;min-height:64px;border-radius:12px;padding:4px;transition:background .15s,box-shadow .15s}
+.pcol:not(.doing) .pdrop{min-height:220px}
+.dragging .pdrop{box-shadow:inset 0 0 0 1.5px dashed var(--line);background:color-mix(in srgb,var(--card) 50%,transparent)}
+.pdrop.over{background:var(--gt)!important;box-shadow:inset 0 0 0 2px var(--g)!important}
+.prow{display:grid;grid-template-columns:52px 1fr;gap:6px;border-top:1px solid var(--line);padding:6px 0}
+.prow:first-of-type{border-top:0}
+.plab{font:600 15px/1.1 "Space Grotesk",sans-serif;padding-top:10px;color:var(--ink)}
+.plab small{display:block;font:500 10.5px/1.2 Inter,sans-serif;color:var(--mut);margin-top:3px}
+.note{width:150px;flex:1 1 150px;max-width:220px;background:color-mix(in srgb,var(--nc) 17%,var(--card));border:1px solid color-mix(in srgb,var(--nc) 35%,var(--line));border-left:4px solid var(--nc);border-radius:10px;padding:8px 9px 9px;cursor:grab;display:grid;gap:4px;font-size:13px;transition:transform .12s,box-shadow .12s;position:relative}
+.note:hover{transform:translateY(-1px);box-shadow:0 6px 18px rgb(0 0 0/.14)}
+.note.sel{box-shadow:0 0 0 2px var(--ink)}
+.note.drag{opacity:.4}
+.nt{display:flex;align-items:center;gap:6px;min-width:0}
+.nt .sb{display:inline-flex;align-items:flex-end;gap:1.5px;height:10px}.nt .sb i{width:3px;border-radius:1px;background:var(--tk)}.nt .sb i:nth-child(1){height:4px}.nt .sb i:nth-child(2){height:7px}.nt .sb i:nth-child(3){height:10px}
+.nt .sb.p1 i{background:var(--hi)}.nt .sb.p2 i:nth-child(-n+2){background:var(--mid)}.nt .sb.p3 i:nth-child(1){background:var(--lo)}
+.ng{font-size:11px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nh{font-weight:600;font-size:13.5px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.nw{font-size:12px;color:light-dark(#8a5a00,#f2c76b);line-height:1.3}
+.nm{font-size:11.5px;color:var(--mut)}.nm .late{color:var(--hi);font-weight:600}.nm .soon{color:var(--mid);font-weight:600}
+.nbar{display:flex;gap:2px}.nbar i{flex:1;height:5px;border-radius:3px;background:color-mix(in srgb,var(--ink) 12%,transparent);overflow:hidden}.nbar b{display:block;height:100%;background:var(--g)}
+.done .note{opacity:.8}
+.pmore{width:100%;justify-content:center;margin-top:4px}
+.planmode .card:not(.focus),.planmode .ghead,.planmode .empty{display:none!important}
+.planmode{padding:0!important}
+.planmode .card.focus .body{padding-left:20px}.planmode .card.focus .row4{grid-template-columns:1fr 1fr}.planmode .card.focus .row4>:first-child,.planmode .card.focus .row4>:nth-child(2){grid-column:1/-1}
+.planmode .card.focus{position:fixed;top:12px;right:12px;bottom:12px;width:min(560px,calc(100vw - 24px));overflow:auto;z-index:15;box-shadow:0 24px 70px rgb(0 0 0/.35);display:flex}
+@media(max-width:900px){.plan{grid-template-columns:repeat(4,minmax(240px,1fr))}.pleg{grid-column:1/-1;display:flex;flex-wrap:wrap;position:static}.phint{flex-basis:100%}}
 /* Band */
 .band{background:var(--mist);padding:28px 0 26px}
 .qa{display:flex;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px;box-shadow:var(--sh)}
@@ -311,10 +354,11 @@ kbd{font:12px ui-monospace,monospace;border:1px solid var(--line);border-bottom-
     </div>
     <select id="pf" aria-label="Priorität filtern"><option value="0">Alle Prioritäten</option><option value="1">Hoch</option><option value="2">Mittel</option><option value="3">Niedrig</option></select>
     <select id="sort" aria-label="Sortieren"><option value="prio">Nach Priorität</option><option value="group">Nach Gruppe</option><option value="due">Nach Fälligkeit</option><option value="start">Am längsten offen</option><option value="prog">Nach Fortschritt</option><option value="upd">Zuletzt bearbeitet</option><option value="title">Alphabetisch</option></select>
-    <div class="seg lay" id="lay" role="group" aria-label="Ansicht"><button data-l="list" title="Listenansicht"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>Liste</button><button data-l="tiles" title="Kachelansicht"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg>Kacheln</button></div>
+    <div class="seg lay" id="lay" role="group" aria-label="Ansicht"><button data-l="list" title="Listenansicht"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>Liste</button><button data-l="tiles" title="Kachelansicht"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg>Kacheln</button><button data-l="plan" title="Planungsansicht"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="5" height="16" rx="1.5"/><rect x="9.5" y="4" width="5" height="11" rx="1.5"/><rect x="16" y="4" width="5" height="7" rx="1.5"/></svg>Planung</button></div>
     <select id="gf" aria-label="Gruppe filtern"></select>
     <span id="tagf"></span>
   </div>
+  <div id="plan" class="plan" hidden></div>
   <div id="list" aria-live="polite"></div>
 </main>
 
@@ -356,7 +400,7 @@ function norm(t){
   prio:[1,2,3].includes(+t.prio)?+t.prio:2,progress:clamp(t.progress),start:parseD(t.start)?t.start:today(),due:parseD(t.due)?t.due:'',
   tags:arr(t.tags).map(s=>String(s).trim()).filter(Boolean).slice(0,12),
   subs:arr(t.subs).map(s=>({id:String(s.id||uid()),title:String(s.title||''),progress:clamp(s.progress)})),
-  notes:String(t.notes||''),endless:!!t.endless,...(()=>{const g=[...new Set((Array.isArray(t.groups)?t.groups:[t.group]).map(x=>String(x||'').trim().slice(0,40)).filter(Boolean))].slice(0,8);return {groups:g,group:g[0]||''}})(),...(t.before&&typeof t.before==='object'?{before:{progress:clamp(t.before.progress),subs:Object.fromEntries(Object.entries(t.before.subs||{}).map(([k,v])=>[k,clamp(v)]))}}:{}),ist:String(t.ist||''),wait:String(t.wait||'').slice(0,200),waitSince:parseD(t.waitSince)?t.waitSince:'',links:arr(t.links).map(l=>({id:String(l.id||uid()),label:String(l.label||''),url:String(l.url||'')})),
+  notes:String(t.notes||''),endless:!!t.endless,doing:!!t.doing,...(()=>{const g=[...new Set((Array.isArray(t.groups)?t.groups:[t.group]).map(x=>String(x||'').trim().slice(0,40)).filter(Boolean))].slice(0,8);return {groups:g,group:g[0]||''}})(),...(t.before&&typeof t.before==='object'?{before:{progress:clamp(t.before.progress),subs:Object.fromEntries(Object.entries(t.before.subs||{}).map(([k,v])=>[k,clamp(v)]))}}:{}),ist:String(t.ist||''),wait:String(t.wait||'').slice(0,200),waitSince:parseD(t.waitSince)?t.waitSince:'',links:arr(t.links).map(l=>({id:String(l.id||uid()),label:String(l.label||''),url:String(l.url||'')})),
   created:+t.created||Date.now(),updated:+t.updated||Date.now(),doneAt:+t.doneAt||0};
 }
 const total=t=>t.endless?(()=>{const o=t.subs.filter(s=>s.progress<100);return o.length?Math.round(o.reduce((a,s)=>a+s.progress,0)/o.length):0})():t.subs.length?Math.round(t.subs.reduce((a,s)=>a+s.progress,0)/t.subs.length):t.progress;
@@ -372,7 +416,7 @@ function persist(t,{quiet}={}){
  const was=!!t.doneAt;t.updated=Date.now();
  const d=isDone(t);if(d&&!t.doneAt)t.doneAt=Date.now();if(!d)t.doneAt=0;
  if(d&&!was&&!quiet){setTimeout(()=>cards.get(t.id)?.querySelector('.pv')?.classList.add('pop'),0);toast(`„${t.title}“ erledigt. Stark!`)}
- saveLocal();queue(t.id);stats();
+ saveLocal();queue(t.id);stats();if(st.view.layout==='plan'){clearTimeout(st.pt);st.pt=setTimeout(renderPlan,120)}
 }
 function queue(id){st.dirty.add(id);if(!st.col)return;clearTimeout(timers.get(id));timers.set(id,setTimeout(()=>flush(id),450));sync('busy')}
 async function flush(id,tries=0){
@@ -533,7 +577,7 @@ function mk(t){const el=document.createElement('article');el.dataset.id=t.id;
  el.innerHTML=`<div class="head" data-act="toggle"></div><div class="bw"><div></div></div>`;cards.set(t.id,el);paint(t,true);return el}
 function paint(t,body){const el=cards.get(t.id);if(!el)return;
  el.style.setProperty('--gc',t.group?gcol(t.group):'transparent');
- el.className=`card p${t.prio}${t.endless?' endless':''}${isDone(t)?' done':''}${el.classList.contains('open')?' open':''}${el.classList.contains('new')?' new':''}`;
+ el.className=`card p${t.prio}${t.endless?' endless':''}${isDone(t)?' done':''}${el.classList.contains('open')?' open':''}${el.classList.contains('new')?' new':''}${el.classList.contains('focus')?' focus':''}`;
  el.querySelector('.head').innerHTML=headHTML(t);
  if(body&&!el.querySelector('.bw').contains(document.activeElement)){el.querySelector('.bw>div').innerHTML=el.classList.contains('open')?bodyHTML(t):''}
 }
@@ -592,7 +636,7 @@ function gpop(card,t,keep){document.querySelector('.gpop')?.remove();const gs=gr
  if(!keep)setTimeout(()=>i.focus(),30)}
 function rebody(t,sel){const el=cards.get(t.id);if(!el)return;paint(t,false);if(el.classList.contains('open')){el.querySelector('.bw>div').innerHTML=bodyHTML(t);if(sel)el.querySelector(sel)?.focus()}}
 function render(){
- const list=$('#list'),vis=visible(),want=new Set(vis.map(t=>t.id));
+ const list=$('#list'),vis=st.view.layout==='plan'?planVisible():visible(),want=new Set(vis.map(t=>t.id));
  for(const [id,el] of cards)if(!want.has(id)&&!el.contains(document.activeElement)){el.remove();cards.delete(id)}
  let prev=null;
  const gh=new Map(),cnt={};if(st.view.sort==='group')for(const t of vis){const g=t.group||'';cnt[g]=(cnt[g]||0)+1}let lg=null;
@@ -606,7 +650,7 @@ function render(){
   e.innerHTML=any?`<h2>Nichts gefunden</h2><p>Für diese Filter gibt es keine Aufgaben.</p><button class="btn" id="reset">Filter zurücksetzen</button>`
   :`<svg class="ill" width="160" height="90" viewBox="0 0 160 90" aria-hidden="true"><rect x="8" y="8" width="144" height="22" rx="8" fill="var(--soft)"/><rect x="8" y="38" width="144" height="22" rx="8" fill="var(--soft)"/><rect x="8" y="68" width="100" height="16" rx="6" fill="var(--soft)"/><circle cx="22" cy="19" r="7" fill="none" stroke="var(--g)" stroke-width="3"/><circle cx="22" cy="49" r="7" fill="none" stroke="var(--gt)" stroke-width="3"/><rect x="38" y="16" width="70" height="6" rx="3" fill="var(--g)"/><rect x="38" y="46" width="40" height="6" rx="3" fill="var(--gt)"/></svg><h2>Dein Plan ist noch leer</h2><p>Tipp oben ein, was ansteht, und drück Enter. Oder schau dir mit ein paar Beispielen an, wie P³ funktioniert.</p><button class="btn pri" id="demo">Mit Beispielen starten</button>`;
   list.append(e)}
- stats();tagUI();badge();
+ stats();tagUI();badge();renderPlan();
 }
 function stats(){
  const all=[...st.tasks.values()],act=all.filter(t=>!isDone(t));
@@ -622,7 +666,7 @@ function stats(){
 function tagUI(){
  const v=st.view;$('#q').value=v.q;$('#pf').value=v.prio;$('#sort').value=v.sort;
  for(const b of $('#fseg').children)b.setAttribute('aria-pressed',b.dataset.f===v.f);
- for(const b of $('#lay').children)b.setAttribute('aria-pressed',b.dataset.l===v.layout);$('#list').classList.toggle('tiles',v.layout==='tiles');
+ for(const b of $('#lay').children)b.setAttribute('aria-pressed',b.dataset.l===v.layout);$('#list').classList.toggle('tiles',v.layout==='tiles');$('#list').classList.toggle('planmode',v.layout==='plan');$('#fseg').hidden=$('#sort').hidden=v.layout==='plan';if(v.layout!=='plan'){$('#list').classList.remove('drawer');for(const c of cards.values())c.classList.remove('focus');st.planOpen=null}
  const gs=groups();if(v.group&&v.group!=='__none'&&!gs.includes(v.group))v.group='';
  $('#gf').innerHTML=`<option value="">Alle Gruppen</option>${gs.map(g=>`<option value="${esc(g)}">${esc(g)}</option>`).join('')}<option value="__none">Ohne Gruppe</option>`;$('#gf').value=v.group;$('#gf').hidden=!gs.length&&!v.group;
  $('#tagf').innerHTML=v.tag?`<button class="tagf" id="tagx" aria-label="Tag-Filter entfernen">#${esc(v.tag)} ${IC.x}</button>`:'';
@@ -644,7 +688,7 @@ function addTask(raw,open){
 }
 function toggle(id,force){const el=cards.get(id),t=st.tasks.get(id);if(!el||!t)return;
  const on=force??!el.classList.contains('open');
- if(on){el.querySelector('.bw>div').innerHTML=bodyHTML(t);el.classList.add('open')}else{el.classList.remove('open');st.reveal.delete(id)}
+ if(on){el.querySelector('.bw>div').innerHTML=bodyHTML(t);el.classList.add('open')}else{el.classList.remove('open');st.reveal.delete(id);if(el.classList.contains('focus')){el.classList.remove('focus');$('#list').classList.remove('drawer');st.planOpen=null;setTimeout(renderPlan,0)}}
  el.querySelector('.chev').setAttribute('aria-expanded',on);
  if(on&&force)setTimeout(()=>el.querySelector('[data-f=title]')?.select(),60);
 }
@@ -801,6 +845,7 @@ $('#file').addEventListener('change',async e=>{
 $('#helpBtn').onclick=()=>openDlg(`<h2 id="dlgT">So funktioniert P³</h2>
  <ul><li><b>Schnell erfassen:</b> oben eintippen, Enter. <code>!hoch</code>, <code>#tag</code> und <code>@15.12.</code> werden erkannt.</li>
  <li><b>Aus Screenshot oder Text:</b> einfach <kbd>Strg</kbd>+<kbd>V</kbd> drücken (z. B. nach <kbd>Win</kbd>+<kbd>Umschalt</kbd>+<kbd>S</kbd>), ein Bild hineinziehen oder „Aus Bild/Text“ anklicken. Auf dem Handy über „Teilen“ → P³. Der Text wird direkt auf dem Gerät erkannt. Gibt es schon eine ähnliche Aufgabe, fragt P³ nach und ergänzt sie.</li>
+ <li><b>Planung:</b> dritte Ansicht neben Liste und Kacheln. Aufgaben ordnen sich selbst ein: Anstehend, In Arbeit (nach Fortschritt), Wartet auf, Abgeschlossen. Ziehen ändert den Stand, anklicken öffnet die Details rechts. Alles ist sofort in den anderen Ansichten gleich.</li>
  <li><b>Fortschritt:</b> direkt auf den Balken klicken oder ziehen. Mit Unteraufgaben ergibt er sich aus deren Durchschnitt.</li>
  <li><b>IST-Stand &amp; Wartet auf:</b> in den Details eintragen; beides steht dann direkt auf der Karte. Der Filter „Wartet“ zeigt alles, was gerade blockiert ist.</li>
  <li><b>Daueraufgaben (∞):</b> für Aufgaben ohne Ende wie „Makros programmieren“. In den Details „∞ Daueraufgabe“ anklicken oder beim Erfassen <code>!dauer</code> schreiben. Statt Prozent steht ∞, der Balken zeigt nur die offenen Unteraufgaben.</li>
@@ -813,6 +858,80 @@ $('#helpBtn').onclick=()=>openDlg(`<h2 id="dlgT">So funktioniert P³</h2>
  <li><b>Als App:</b> ${st.dk?.install?'über „Als App installieren“ oben oder im Menü des Artifacts in der Claude-Desktop-App.':'über den Knopf „Als App installieren“ oben oder das Installieren-Symbol rechts in der Chrome-Adressleiste. Updates kommen automatisch beim nächsten Start.'}</li>
  <li><b>Sicherung:</b> unter „Daten“ als .json speichern; die Datei lädt sich in jedem P³ wieder, auch bei einem neuen Arbeitgeber.</li></ul>
  <div class="acts"><button class="btn pri" data-close>Alles klar</button></div>`);
+
+/* ---------- Planungsansicht (Board) ---------- */
+const ROWS=[['inf','∞','laufend'],[0,'0 %','gestartet'],[25,'25 %',''],[50,'50 %',''],[75,'75 %',''],[90,'90 %','fast fertig']];
+const rowOf=t=>{if(t.endless)return 'inf';const p=total(t);return p>=90?90:p>=75?75:p>=50?50:p>=25?25:0};
+const colOf=t=>isDone(t)?'done':t.wait.trim()?'wait':(t.endless||total(t)>0||t.doing)?'doing':'todo';
+const planVisible=()=>{const f=st.view.f;st.view.f='alle';const v=visible();st.view.f=f;return v};
+function noteHTML(t){
+ const p=total(t),c=colOf(t),segs=t.endless?t.subs.filter(s=>s.progress<100):t.subs;
+ const bar=t.endless&&!segs.length?'':`<div class="nbar">${(segs.length?segs:[{progress:p}]).map(s=>`<i><b style="width:${s.progress}%"></b></i>`).join('')}</div>`;
+ const due=t.due&&!isDone(t)?(()=>{const d=days(today(),t.due);return `<span class="${d<0?'late':d<=2?'soon':''}">${d<0?'überfällig':d===0?'heute fällig':'bis '+fmtD(t.due).slice(0,6)}</span>`})():'';
+ return `<div class="note" draggable="true" data-id="${t.id}" style="--nc:${t.group?gcol(t.group):'var(--lo)'}" tabindex="0" role="button" aria-label="${esc(t.title)} öffnen">
+  <div class="nt"><span class="sb p${t.prio}" title="Priorität ${PR[t.prio][0]}"><i></i><i></i><i></i></span>${t.groups.length?`<span class="ng">${esc(t.groups.join(' · '))}</span>`:''}</div>
+  <b class="nh">${esc(t.title)}</b>
+  ${c==='wait'?`<div class="nw">⏳ ${esc(t.wait)}</div>`:''}
+  <div class="nm">${c==='done'?`erledigt ${t.doneAt?fmtD(ymd(new Date(t.doneAt))):''}`:`${t.endless?'∞':p+' %'}${t.subs.length?` · ${t.subs.filter(s=>s.progress>=100).length}/${t.subs.length}`:''}${due?' · '+due:''}`}</div>
+  ${c==='done'?'':bar}</div>`;
+}
+function renderPlan(){
+ const box=$('#plan');if(st.view.layout!=='plan'){box.hidden=true;return}
+ box.hidden=false;const vis=planVisible();const by={todo:[],doing:[],wait:[],done:[]};for(const t of vis)by[colOf(t)].push(t);
+ const ord=(a,b)=>a.prio-b.prio||(a.due||'9').localeCompare(b.due||'9')||a.title.localeCompare(b.title,'de');
+ by.todo.sort(ord);by.wait.sort((a,b)=>(a.waitSince||'').localeCompare(b.waitSince||'')||ord(a,b));by.done.sort((a,b)=>b.doneAt-a.doneAt);
+ const rows=new Map(ROWS.map(r=>[r[0],[]]));for(const t of by.doing.sort(ord))rows.get(rowOf(t)).push(t);
+ const DL=24,dn=by.done.slice(0,st.planAll?999:DL);
+ const gs=groups();
+ box.innerHTML=`<div class="pleg"><b>Gruppen</b>${gs.map(g=>`<button data-pg="${esc(g)}" style="--nc:${gcol(g)}" aria-pressed="${st.view.group===g}"><i></i>${esc(g)}</button>`).join('')}<button data-pg="__none" style="--nc:var(--lo)" aria-pressed="${st.view.group==='__none'}"><i></i>Ohne Gruppe</button>${st.view.group?`<button data-pg="" class="pall">Alle zeigen</button>`:''}
+  <p class="phint">Aufgaben ordnen sich selbst ein. Zum Ändern einfach in eine andere Spalte oder Zeile ziehen, zum Bearbeiten anklicken.</p></div>
+ <div class="pcol" data-col="todo"><h3>Anstehend <small>${by.todo.length}</small></h3><div class="pdrop" data-col="todo">${by.todo.map(noteHTML).join('')}</div></div>
+ <div class="pcol doing"><h3>In Arbeit <small>${by.doing.length}</small></h3>
+  ${ROWS.map(r=>`<div class="prow"><span class="plab">${r[1]}${r[2]?`<small>${r[2]}</small>`:''}</span><div class="pdrop" data-col="doing" data-row="${r[0]}">${rows.get(r[0]).map(noteHTML).join('')}</div></div>`).join('')}</div>
+ <div class="pcol" data-col="wait"><h3>Wartet auf … <small>${by.wait.length}</small></h3><div class="pdrop" data-col="wait">${by.wait.map(noteHTML).join('')}</div></div>
+ <div class="pcol done" data-col="done"><h3>Abgeschlossen <small>${by.done.length}</small></h3><div class="pdrop" data-col="done">${dn.map(noteHTML).join('')}${by.done.length>dn.length?`<button class="btn pmore" data-pmore>${by.done.length-dn.length} ältere zeigen</button>`:''}</div></div>`;
+ const f=st.planOpen&&box.querySelector(`.note[data-id="${st.planOpen}"]`);if(f)f.classList.add('sel');
+}
+function planMove(t,col,row){
+ const snap=JSON.parse(JSON.stringify(t)),from=colOf(t);let msg='';
+ if(col==='done'){if(!isDone(t)){if(t.endless){toast('Daueraufgaben haben kein Ende. Hake stattdessen einzelne Unteraufgaben ab.');return}t.wait='';t.waitSince='';finish(t);renderPlan();return}return}
+ if(isDone(t)){const b=t.before;if(b){t.progress=b.progress;t.subs.forEach(x=>{if(b.subs&&x.id in b.subs)x.progress=b.subs[x.id]})}delete t.before;if(isDone(t)){if(t.subs.length)t.subs.forEach(s=>s.progress=0);else t.progress=0}}
+ if(col==='wait'){return askWait(t,snap)}
+ t.wait='';t.waitSince='';
+ if(col==='todo'){t.doing=false;t.endless=false;if(t.subs.length&&t.subs.some(s=>s.progress>0)){t.subs.forEach(s=>s.progress=0);msg=' Unteraufgaben auf 0 % gesetzt.'}t.progress=0}
+ if(col==='doing'){t.doing=true;
+  if(row==='inf')t.endless=true;
+  else{const v=+row;t.endless=false;if(t.subs.length){if(rowOf(t)!==v)msg=' Der Fortschritt ergibt sich aus den Unteraufgaben.'}else t.progress=v}}
+ persist(t,{quiet:true});rebody(t);render();
+ const lab={todo:'Anstehend',doing:'In Arbeit',wait:'Wartet auf',done:'Abgeschlossen'}[col];
+ toast(`„${t.title}“ → ${lab}${col==='doing'&&row!=='inf'&&!t.subs.length?` (${row} %)`:''}.${msg}`,()=>{const r=norm(snap);st.tasks.set(r.id,r);persist(r,{quiet:true});rebody(r);render()});
+}
+function askWait(t,snap){
+ openDlg(`<h2 id="dlgT">Worauf wartest du?</h2><p>„${esc(t.title)}“ kommt in die Spalte „Wartet auf“. Der Text steht dann direkt auf der Karte.</p>
+ <input id="wtx" class="win" maxlength="200" placeholder="z. B. Preisliste vom Einkauf, Freigabe von Marc" value="${esc(t.wait)}">
+ <div class="acts"><button class="btn" data-close>Abbrechen</button><button class="btn pri" id="wok">Übernehmen</button></div>`);
+ const go=()=>{const v=$('#wtx').value.trim()||'Rückmeldung';t.wait=v;t.waitSince=t.waitSince||today();t.doing=true;persist(t,{quiet:true});rebody(t);closeDlg();render();
+  toast(`„${t.title}“ wartet auf ${v}.`,()=>{const r=norm(snap);st.tasks.set(r.id,r);persist(r,{quiet:true});rebody(r);render()})};
+ $('#wok').onclick=go;$('#wtx').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();go()}});setTimeout(()=>$('#wtx').focus(),40);
+}
+function planOpen(id){
+ for(const c of cards.values())c.classList.remove('focus');
+ if(!id||st.planOpen===id&&cards.get(id)?.classList.contains('open')){if(st.planOpen)toggle(st.planOpen,false);st.planOpen=null;$('#list').classList.remove('drawer');renderPlan();return}
+ st.planOpen=id;const el=cards.get(id);if(!el)return;el.classList.add('focus');$('#list').classList.add('drawer');toggle(id,true);renderPlan();
+}
+{
+ const box=$('#plan');let drag=null;
+ box.addEventListener('dragstart',e=>{const n=e.target.closest('.note');if(!n)return;drag=n.dataset.id;e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/x-p3',drag);n.classList.add('drag');box.classList.add('dragging')});
+ box.addEventListener('dragend',()=>{drag=null;box.classList.remove('dragging');box.querySelectorAll('.drag,.over').forEach(x=>x.classList.remove('drag','over'))});
+ box.addEventListener('dragover',e=>{const z=e.target.closest('.pdrop');if(!z||!drag)return;e.preventDefault();box.querySelectorAll('.over').forEach(x=>x!==z&&x.classList.remove('over'));z.classList.add('over')});
+ box.addEventListener('drop',e=>{const z=e.target.closest('.pdrop');if(!z||!drag)return;e.preventDefault();const t=st.tasks.get(drag);drag=null;box.classList.remove('dragging');if(!t)return;
+  const col=z.dataset.col,row=z.dataset.row==='inf'?'inf':z.dataset.row;if(col===colOf(t)&&(col!=='doing'||String(row)===String(rowOf(t))))return renderPlan();planMove(t,col,row)});
+ box.addEventListener('click',e=>{
+  const g=e.target.closest('[data-pg]');if(g){st.view.group=st.view.group===g.dataset.pg?'':g.dataset.pg;saveView();render();return}
+  if(e.target.closest('[data-pmore]')){st.planAll=true;renderPlan();return}
+  const n=e.target.closest('.note');if(n)planOpen(n.dataset.id)});
+ box.addEventListener('keydown',e=>{const n=e.target.closest('.note');if(n&&(e.key==='Enter'||e.key===' ')){e.preventDefault();planOpen(n.dataset.id)}});
+}
 
 /* ---------- Übernehmen aus Screenshot / Text ---------- */
 const IMP={img:null,text:'',p:null,sel:null,busy:false,job:0};
