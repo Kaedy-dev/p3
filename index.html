@@ -144,7 +144,7 @@ body.planview .pleg{align-self:start;align-content:start}
  .ldet p{margin:0}.ld{color:var(--ink);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
  .lsub{list-style:none;margin:0;padding:0;display:grid;gap:3px}.lsub li{display:flex;align-items:center;gap:8px;min-width:0}
  .lsub li i{flex:none;width:28px;height:5px;border-radius:3px;background:linear-gradient(90deg,var(--g) var(--v),var(--gt) var(--v))}
- .lsub li span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink)}.lsub li em{font-style:normal;font-variant-numeric:tabular-nums;font-size:12px}.lsub .more{font-size:12px}
+ .lsub li span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink)}.lsub li em{font-style:normal;font-variant-numeric:tabular-nums;font-size:12px}.lsub .more{font-size:12px}.lsub small{color:var(--mut);font-size:12.5px}.lsub .lsw{color:var(--mid)}
  .ln{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ln b{font-weight:600;color:var(--ink);margin-right:4px}
  .lw{font-size:12.5px;color:#e5383b}.lnone{font-size:12.5px;opacity:.75}
 }
@@ -344,7 +344,13 @@ input[type=range]::-moz-range-track{height:8px;border-radius:4px;background:line
 input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:var(--card);border:2px solid var(--g);margin-top:-6px;box-shadow:0 1px 4px rgb(0 0 0/.2)}
 input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:var(--card);border:2px solid var(--g)}
 .subs{list-style:none;margin:0;padding:0;display:grid;gap:4px}
-.sub{display:grid;grid-template-columns:32px minmax(0,1fr) minmax(90px,150px) 44px 32px 32px;gap:8px;align-items:center;padding:4px 0}
+.x.si{font-size:18px;font-weight:600;line-height:1}.sub.hasinfo .x.si{color:var(--g)}
+.sinfo{grid-column:2/-1;display:grid;gap:6px;padding:2px 0 8px;border-left:2px solid var(--line);padding-left:10px;margin-left:2px}
+.sif{display:grid;grid-template-columns:78px minmax(0,1fr);align-items:center;gap:8px;font-size:12.5px;color:var(--mut)}.sif span{font-weight:600}
+.sif input{border:1px solid var(--line);background:var(--soft);border-radius:8px;padding:6px 9px;font-size:14px;color:var(--ink)}.sif input:focus{border-color:var(--g);outline:none}
+.sif-ist span{color:var(--ink)}.sif-wait span{color:var(--mid)}
+.sadd{display:flex;gap:6px;flex-wrap:wrap}.sadd:empty{display:none}.sadd .chip{font-size:12.5px;padding:3px 10px}
+.sub{display:grid;grid-template-columns:32px minmax(0,1fr) minmax(90px,150px) 44px 32px 32px 32px;gap:8px;align-items:center;padding:4px 0}
 .sub input[type=text]{border:1px solid transparent;background:none;border-radius:7px;padding:6px 8px;font-size:15px;width:100%}
 .sub input[type=text]:hover{border-color:var(--line)}
 .sub.ok input[type=text]{color:var(--mut);text-decoration:line-through}
@@ -450,7 +456,7 @@ kbd{font:12px ui-monospace,monospace;border:1px solid var(--line);border-bottom-
  .body{padding:6px 14px 16px}
  .row3{grid-template-columns:1fr 1fr}.row3>:first-child{grid-column:1/-1}
  .row4{grid-template-columns:1fr 1fr}.row4>:first-child,.row4>:nth-child(2){grid-column:1/-1}
- .sub{grid-template-columns:30px minmax(0,1fr) 40px 30px 30px}
+ .sub{grid-template-columns:30px minmax(0,1fr) 40px 30px 30px 30px}
  .sub input[type=range]{grid-column:2/5;grid-row:2}
  .qa .btn span{display:none}
  .dlg .grid{grid-template-columns:1fr}
@@ -569,7 +575,7 @@ function norm(t){
  return {id:String(t.id||uid()),title:String(t.title||'Ohne Titel').slice(0,300),desc:String(t.desc||''),
   prio:[1,2,3].includes(+t.prio)?+t.prio:2,progress:clamp(t.progress),start:parseD(t.start)?t.start:today(),due:parseD(t.due)?t.due:'',
   tags:arr(t.tags).map(s=>String(s).trim()).filter(Boolean).slice(0,12),
-  subs:arr(t.subs).map(s=>({id:String(s.id||uid()),title:String(s.title||''),progress:clamp(s.progress)})),
+  subs:arr(t.subs).map(s=>({id:String(s.id||uid()),title:String(s.title||''),progress:clamp(s.progress),ist:String(s.ist||''),wait:String(s.wait||''),note:String(s.note||'')})),
   notes:String(t.notes||''),endless:!!t.endless,doing:!!t.doing,activeSince:+t.activeSince||0,log:(Array.isArray(t.log)?t.log:[]).filter(e=>e&&+e.d&&typeof e.k==='string').slice(-300),...(()=>{const g=[...new Set((Array.isArray(t.groups)?t.groups:[t.group]).map(x=>String(x||'').trim().slice(0,40)).filter(Boolean))].slice(0,8);return {groups:g,group:g[0]||''}})(),...(t.before&&typeof t.before==='object'?{before:{progress:clamp(t.before.progress),subs:Object.fromEntries(Object.entries(t.before.subs||{}).map(([k,v])=>[k,clamp(v)]))}}:{}),ist:String(t.ist||''),wait:String(t.wait||'').slice(0,200),waitSince:parseD(t.waitSince)?t.waitSince:'',links:arr(t.links).map(l=>({id:String(l.id||uid()),label:String(l.label||''),url:String(l.url||'')})),
   created:+t.created||Date.now(),updated:+t.updated||Date.now(),doneAt:+t.doneAt||0};
 }
@@ -768,6 +774,8 @@ function headHTML(t){
   E?`<span class="pl inf"><span>∞ Daueraufgabe</span></span>`:'',
   w&&!isDone(t)?`<span class="pl w" title="Wartet auf ${esc(w)}">${clock}<span>Wartet auf ${esc(w)}${ws}</span></span>`:'',
   i?`<span class="pl ist" title="${esc(i)}"><span><em>IST</em> ${esc(i)}</span></span>`:'',
+  ...t.subs.filter(x=>x.progress<100&&(x.ist||'').trim()).map(x=>`<span class="pl ist psub" title="${esc(x.title)}: ${esc(x.ist)}"><span><em>IST</em> <b>${esc(x.title)}:</b> ${esc(x.ist)}</span></span>`),
+  ...(isDone(t)?[]:t.subs.filter(x=>x.progress<100&&(x.wait||'').trim()).map(x=>`<span class="pl w psub" title="${esc(x.title)} wartet auf ${esc(x.wait)}">${clock}<span><b>${esc(x.title)}</b> wartet auf ${esc(x.wait)}</span></span>`)),
   ns?`<span class="pl"><span>${E?`${ns-nd} offen · ${nd} erledigt`:`${nd}/${ns} Unteraufgaben`}</span></span>`:'',
   t.links.length?`<span class="pl"><span>${t.links.length} ${t.links.length===1?'Link':'Links'}</span></span>`:'',
   ...t.tags.map(g=>`<button class="pl" data-act="tag" data-v="${esc(g)}"><span>#${esc(g)}</span></button>`)].join('');
@@ -787,7 +795,7 @@ function ldetHTML(t){/* nur in der Listenansicht am PC sichtbar */
  const open=t.subs.filter(s=>s.progress<100),d=t.desc.trim(),nl=t.notes.trim().split(/\n+/).filter(Boolean).pop()||'';
  let wk=0;try{const m=new Date();m.setHours(0,0,0,0);m.setDate(m.getDate()-((m.getDay()+6)%7));wk=t.log.filter(x=>x.k==='work'&&x.d>=+m).reduce((a,x)=>a+x.dur,0)+(t.activeSince?Date.now()-Math.max(t.activeSince,+m):0)}catch(e){}
  const parts=[d?`<p class="ld">${esc(d)}</p>`:'',
-  open.length?`<ul class="lsub">${open.slice(0,3).map(x=>`<li><i style="--v:${x.progress}%"></i><span>${esc(x.title)}</span><em>${x.progress} %</em></li>`).join('')}${open.length>3?`<li class="more">+ ${open.length-3} weitere</li>`:''}</ul>`:'',
+  open.length?`<ul class="lsub">${open.slice(0,3).map(x=>`<li><i style="--v:${x.progress}%"></i><span>${esc(x.title)}${(x.ist||'').trim()?` <small>· ${esc(x.ist)}</small>`:''}${(x.wait||'').trim()?` <small class="lsw">· wartet auf ${esc(x.wait)}</small>`:''}</span><em>${x.progress} %</em></li>`).join('')}${open.length>3?`<li class="more">+ ${open.length-3} weitere</li>`:''}</ul>`:'',
   nl?`<p class="ln"><b>Notiz</b> ${esc(nl)}</p>`:'',
   wk>=6e4?`<p class="lw">${fmtDur(wk)} aktiv diese Woche</p>`:''].filter(Boolean);
  return `<div class="ldet">${parts.length?parts.join(''):'<p class="lnone">–</p>'}</div>`}
@@ -798,7 +806,11 @@ function infoHTML(t){
 function linkHTML(l){
  const u=l.url.trim(),lab=l.label.trim()||u;
  return `<li class="lk" data-lid="${esc(l.id)}">${isUrl(u)?IC.link:IC.doc}<div>${isUrl(u)?`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(lab)}</a>`:`<span>${esc(lab)}</span>`}${l.label.trim()&&u?`<small>${esc(u)}</small>`:''}</div><button class="cp" data-act="copy">Kopieren</button><button class="x" data-act="ldel" aria-label="Link entfernen">${IC.x}</button></li>`}
-function subHTML(s){return `<li class="sub${s.progress>=100?' ok':''}" data-sid="${esc(s.id)}"><button class="ck" data-act="subdone" title="${s.progress>=100?'Wieder öffnen':'Als erledigt markieren (100 %)'}" aria-label="${s.progress>=100?'Wieder öffnen':'Als erledigt markieren'}">${IC.ck}</button><input type="text" data-sf="title" value="${esc(s.title)}" aria-label="Unteraufgabe"><input type="range" min="0" max="100" step="5" data-sf="progress" value="${s.progress}" style="--v:${s.progress}%" aria-label="Fortschritt"><output>${s.progress}%</output><button class="x up" data-act="subout" title="Als eigene Aufgabe herauslösen" aria-label="Als eigene Aufgabe herauslösen">${IC.out}</button><button class="x" data-act="subdel" aria-label="Unteraufgabe löschen">${IC.x}</button></li>`}
+const SUBF=[['ist','IST-Stand','IST','z. B. Teile bestellt, warte auf Lieferung'],['wait','Wartet auf','Wartet auf','Person oder Sache'],['note','Notiz','Notiz','Bemerkung zur Unteraufgabe']];
+const subOpen=new Map();
+function subInfoHTML(s){const rv=subOpen.get(s.id)||new Set(),has=SUBF.filter(f=>(s[f[0]]||'').trim()||rv.has(f[0]));if(!has.length&&!rv.has('*'))return '';
+ return `<div class="sinfo">${has.map(f=>`<label class="sif sif-${f[0]}"><span>${f[2]}</span><input type="text" data-ssf="${f[0]}" value="${esc(s[f[0]]||'')}" placeholder="${f[3]}" maxlength="300"></label>`).join('')}<div class="sadd">${SUBF.filter(f=>!has.includes(f)).map(f=>`<button class="chip" data-act="subrev" data-k="${f[0]}">+ ${f[1]}</button>`).join('')}</div></div>`}
+function subHTML(s){return `<li class="sub${s.progress>=100?' ok':''}${SUBF.some(f=>(s[f[0]]||'').trim())?' hasinfo':''}" data-sid="${esc(s.id)}"><button class="ck" data-act="subdone" title="${s.progress>=100?'Wieder öffnen':'Als erledigt markieren (100 %)'}" aria-label="${s.progress>=100?'Wieder öffnen':'Als erledigt markieren'}">${IC.ck}</button><input type="text" data-sf="title" value="${esc(s.title)}" aria-label="Unteraufgabe"><input type="range" min="0" max="100" step="5" data-sf="progress" value="${s.progress}" style="--v:${s.progress}%" aria-label="Fortschritt"><output>${s.progress}%</output><button class="x si" data-act="subinfo" title="IST-Stand, Wartet auf oder Notiz zu dieser Unteraufgabe" aria-label="Infos zur Unteraufgabe">+</button><button class="x up" data-act="subout" title="Als eigene Aufgabe herauslösen" aria-label="Als eigene Aufgabe herauslösen">${IC.out}</button><button class="x" data-act="subdel" aria-label="Unteraufgabe löschen">${IC.x}</button>${subInfoHTML(s)}</li>`}
 const SECS=[['ist','IST-Stand','[data-f=ist]'],['wait','Wartet auf','[data-f=wait]'],['subs','Unteraufgaben','[data-form=subadd] input'],['desc','Beschreibung','[data-f=desc]'],['notes','Notizen','[data-f=notes]'],['links','Links & Dokumente','[data-n=label]'],['tags','Tags','[data-f=tags]']];
 function bodyHTML(t){
  const ns=t.subs.length,R=st.reveal.get(t.id)||new Set();
@@ -863,7 +875,7 @@ function merge(src,dst){
 }
 function extract(t,s){
  const bt=JSON.parse(JSON.stringify(t));
- const n=norm({title:s.title||'Neue Aufgabe',progress:s.progress,prio:t.prio,tags:t.tags,groups:t.groups,notes:`Herausgelöst aus „${t.title}“.`});
+ const n=norm({title:s.title||'Neue Aufgabe',progress:s.progress,prio:t.prio,tags:t.tags,groups:t.groups,notes:`Herausgelöst aus „${t.title}“.`+((s.note||'').trim()?'\n'+(s.note||'').trim():''),ist:s.ist||'',wait:s.wait||'',waitSince:(s.wait||'').trim()?today():''});
  t.subs=t.subs.filter(x=>x!==s);
  if(t.subs.length===1&&t.subs[0].title==='Bisheriger Stand'){t.progress=t.subs[0].progress;t.subs=[]}
  st.tasks.set(n.id,n);persist(n,{quiet:true});persist(t,{quiet:true});rebody(t);render();
@@ -984,6 +996,8 @@ list.addEventListener('click',e=>{
  if(act==='ldel'&&l){t.links=t.links.filter(x=>x!==l);persist(t);return rebody(t,'[data-form=linkadd] input')}
  if(act==='copy'&&l){navigator.clipboard?.writeText(l.url).then(()=>toast('Kopiert. Mit Strg+V einfügen, z. B. im Explorer.'),()=>toast('Kopieren nicht möglich.'));return}
  if(act==='subout'&&s)return extract(t,s);
+ if(act==='subinfo'&&s){const v=subOpen.get(s.id);if(v&&!SUBF.some(f=>(s[f[0]]||'').trim()))subOpen.delete(s.id);else{subOpen.set(s.id,new Set(['*']))}return rebody(t,`[data-sid="${s.id}"] .sadd .chip`)}
+ if(act==='subrev'&&s){const v=subOpen.get(s.id)||new Set();v.add(a.dataset.k);subOpen.set(s.id,v);return rebody(t,`[data-sid="${s.id}"] [data-ssf=${a.dataset.k}]`)}
  if(act==='dup'){const c=norm({...JSON.parse(JSON.stringify(t)),id:uid(),title:t.title+' (Kopie)',created:Date.now(),doneAt:0,start:today()});c.subs.forEach(x=>x.id=uid());c.links.forEach(x=>x.id=uid());st.tasks.set(c.id,c);persist(c,{quiet:true});render();toggle(c.id,true);return}
  if(act==='del'){const copy=JSON.parse(JSON.stringify(t));st.tasks.delete(t.id);saveLocal();queue(t.id);card.remove();cards.delete(t.id);render();
    toast(`„${t.title}“ gelöscht.`,()=>{const r=norm(copy);st.tasks.set(r.id,r);persist(r,{quiet:true});render()})}
@@ -997,6 +1011,7 @@ list.addEventListener('input',e=>{
  else if(f==='progress')t.progress=+el.value;else if(f==='start'){if(parseD(el.value))t.start=el.value;else return}
  else if(f==='due')t.due=parseD(el.value)?el.value:'';else if(f==='ist')t.ist=el.value;
  else if(f==='wait'){t.wait=el.value;if(t.wait.trim()&&!t.waitSince)t.waitSince=today();if(!t.wait.trim())t.waitSince=''}else if(f==='tags')return;
+ else if(el.dataset.ssf){const s=t.subs.find(x=>x.id===el.closest('[data-sid]').dataset.sid);if(!s)return;s[el.dataset.ssf]=el.value;el.closest('.sub').classList.toggle('hasinfo',SUBF.some(f=>(s[f[0]]||'').trim()))}
  else if(sf){const s=t.subs.find(x=>x.id===el.closest('[data-sid]').dataset.sid);if(!s)return;
    if(sf==='title')s.title=el.value;else{s.progress=+el.value;el.closest('.sub').classList.toggle('ok',s.progress>=100);const n=card.querySelector('.tot');if(n)n.textContent=total(t)+'%'}}
  else return;
@@ -1308,6 +1323,7 @@ function reportText(w){
    L.push(`• ${t.title}${g(t)}: ${pr}`);
    if(x.subs.length)L.push(`   erledigt: ${x.subs.join(', ')}`);
    if(x.ist||t.ist.trim())L.push(`   Stand: ${x.ist||t.ist.trim()}`);
+   for(const u of t.subs)if(u.progress<100&&((u.ist||'').trim()||(u.wait||'').trim()))L.push(`   ${u.title}: ${[(u.ist||'').trim(),(u.wait||'').trim()?'wartet auf '+(u.wait||'').trim():''].filter(Boolean).join(', ')}`);
    if(x.unwait.length)L.push(`   nicht mehr blockiert (${x.unwait.join(', ')})`)}
   L.push('')}
  if(w.nu.length){L.push(`Neu aufgenommen (${w.nu.length})`);for(const t of w.nu)L.push(`• ${t.title}${g(t)}`);L.push('')}
@@ -1327,7 +1343,7 @@ function openReport(off=0){
  ${w.totalT>=6e4?`<div class="rtot"><div>Erfasste aktive Zeit <b>${fmtDur(w.totalT)}</b> von ${WEEK_H} h <small>(${Math.round(w.totalT/(WEEK_H*36e3))} %)</small></div><div class="meter"><b style="width:${Math.min(100,w.totalT/(WEEK_H*36e3))}%"></b></div><small class="rpriv">Die Zeiten siehst nur du hier. Im kopierten oder gespeicherten Text tauchen sie nicht auf.</small></div>`:''}
  ${sec('Abgeschlossen',w.done.map(t=>`<li><b>${esc(t.title)}</b>${gl(t)}${w.doneT.get(t)>=6e4?` <span class="rt">${fmtDur(w.doneT.get(t))}</span>`:''}</li>`))}
  ${sec('In Arbeit',w.work.map(x=>{const t=x.t;const pr=t.endless?'∞ laufend':x.from!=null&&x.from!==x.to?`${x.from} % → <b>${x.to} %</b>`:`${total(t)} %`;
-   return `<li><b>${esc(t.title)}</b>${gl(t)} <span class="rp">${pr}</span>${x.tm>=6e4?` <span class="rt">${fmtDur(x.tm)} aktiv</span>`:''}${x.subs.length?`<div class="rs">✓ ${esc(x.subs.join(' · '))}</div>`:''}${x.ist||t.ist.trim()?`<div class="rs">IST ${esc(x.ist||t.ist.trim())}</div>`:''}</li>`}))}
+   return `<li><b>${esc(t.title)}</b>${gl(t)} <span class="rp">${pr}</span>${x.tm>=6e4?` <span class="rt">${fmtDur(x.tm)} aktiv</span>`:''}${x.subs.length?`<div class="rs">✓ ${esc(x.subs.join(' · '))}</div>`:''}${x.ist||t.ist.trim()?`<div class="rs">IST ${esc(x.ist||t.ist.trim())}</div>`:''}${t.subs.filter(u=>u.progress<100&&((u.ist||'').trim()||(u.wait||'').trim())).map(u=>`<div class="rs">${esc(u.title)}: ${esc([(u.ist||'').trim(),(u.wait||'').trim()?'wartet auf '+(u.wait||'').trim():''].filter(Boolean).join(', '))}</div>`).join('')}</li>`}))}
  ${sec('Neu aufgenommen',w.nu.map(t=>`<li>${esc(t.title)}${gl(t)}</li>`))}
  ${sec('Wartet auf',w.waiting.map(t=>`<li>${esc(t.title)}: <span class="rw">${esc(t.wait)}</span>${t.waitSince?` <small>seit ${fmtD(t.waitSince)}</small>`:''}</li>`))}
  ${sec('Fällig in den nächsten Tagen',w.next.map(t=>`<li><span class="${days(today(),t.due)<0?'rl':''}">${fmtD(t.due)}</span> ${esc(t.title)}</li>`))}
@@ -1356,7 +1372,7 @@ function noteHTML(t){
  return `<div class="note${t.activeSince?' active':''}" draggable="true" data-id="${t.id}" style="--nc:${t.group?gcol(t.group):'var(--lo)'};${isDone(t)?`opacity:${fadeOf(t)}`:''}" tabindex="0" role="button" aria-label="${esc(t.title)} öffnen">
   <div class="nt"><span class="sb p${t.prio}" title="Priorität ${PR[t.prio][0]}"><i></i><i></i><i></i></span>${t.groups.length?`<span class="ng">${esc(t.groups.join(' · '))}</span>`:''}</div>
   <b class="nh">${esc(t.title)}</b>${t.activeSince?`<div class="na"><i></i>LIVE <time>${fmtClock(Date.now()-t.activeSince)}</time></div>`:''}
-  ${c==='wait'?`<div class="nw">⏳ ${esc(t.wait)}</div>`:''}${t.ist.trim()&&c!=='done'?`<div class="ni"><b>IST</b> ${esc(t.ist)}</div>`:''}
+  ${c==='wait'?`<div class="nw">⏳ ${esc(t.wait)}</div>`:''}${t.ist.trim()&&c!=='done'?`<div class="ni"><b>IST</b> ${esc(t.ist)}</div>`:''}${c==='done'?'':t.subs.filter(x=>x.progress<100&&((x.ist||'').trim()||(x.wait||'').trim())).map(x=>`<div class="ni"><b>${(x.wait||'').trim()?'⏳':'IST'}</b> ${esc(x.title)}: ${esc((x.ist||'').trim()||'wartet auf '+x.wait)}</div>`).join('')}
   <div class="nm">${c==='done'?`erledigt ${t.doneAt?fmtD(ymd(new Date(t.doneAt))):''}`:`${t.endless?'∞':p+' %'}${t.subs.length?` · ${t.subs.filter(s=>s.progress>=100).length}/${t.subs.length}`:''}${due?' · '+due:''}`}</div>
   ${c==='done'?'':bar}</div>`;
 }
