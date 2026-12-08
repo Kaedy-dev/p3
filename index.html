@@ -97,6 +97,22 @@ header{border-bottom:1px solid var(--line)}
 .dclose button{border:1px solid var(--line);background:var(--soft);border-radius:8px;min-height:32px;padding:0 10px;display:inline-flex;align-items:center;gap:6px;font-size:13.5px;font-weight:500;color:var(--ink)}
 .planmode .card.focus{position:fixed;top:12px;right:12px;bottom:12px;width:min(560px,calc(100vw - 24px));overflow:auto;z-index:15;box-shadow:0 24px 70px rgb(0 0 0/.35);display:flex}
 @media(max-width:900px){.plan{grid-template-columns:repeat(4,minmax(240px,1fr))}.pleg{grid-column:1/-1;display:flex;flex-wrap:wrap;position:static}.phint{flex-basis:100%}}
+/* Planung: breite Fenster nutzen, Kopf kompakter */
+body.planview .wrap{max-width:min(1880px,100%)}
+body.planview .band{padding:14px 0 12px}
+body.planview .hint{display:none}
+body.planview .stats{margin-top:10px;gap:10px}
+body.planview .stat{display:flex;align-items:center;gap:12px;padding:8px 14px;flex-wrap:wrap}
+body.planview .stat .num{font-size:26px}
+body.planview .stat.main .meter{flex:1 1 80px;margin:0;min-width:60px}
+body.planview .plan{width:100%;max-width:none;left:auto;transform:none;align-items:stretch;grid-template-columns:clamp(150px,10vw,190px) minmax(200px,1fr) minmax(340px,2.2fr) minmax(200px,1fr) minmax(200px,1fr)}
+body.planview .pcol{display:flex;flex-direction:column}
+body.planview .pcol:not(.doing) .pdrop{flex:1}
+.prow:has(.pdrop:empty) .pdrop{min-height:34px}
+.prow:has(.pdrop:empty){padding:3px 0}.prow:has(.pdrop:empty) .plab{padding-top:7px}
+.note{max-width:300px;flex-basis:180px}
+body.planview .pleg{align-self:start;align-content:start}
+@media(max-width:900px){body.planview .plan{grid-template-columns:repeat(4,minmax(240px,1fr))}}
 /* Band */
 .band{background:var(--mist);padding:28px 0 26px}
 .qa{display:flex;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px;box-shadow:var(--sh)}
@@ -229,7 +245,6 @@ h4{font-size:15px;display:flex;align-items:center;gap:8px}
 h4 small{font:400 13px Inter,sans-serif;color:var(--mut)}
 .prog{display:grid;grid-template-columns:minmax(0,1fr) 52px;gap:12px;align-items:center}
 .prog output,.sub output{font:700 15px "Space Grotesk",sans-serif;text-align:right}
-.note{font-size:13.5px;color:var(--mut);background:var(--soft);border-radius:9px;padding:9px 12px}
 input[type=range]{-webkit-appearance:none;appearance:none;height:22px;background:none;width:100%;margin:0;--v:0%}
 input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:4px;background:linear-gradient(90deg,var(--g) var(--v),var(--gt) var(--v))}
 input[type=range]::-moz-range-track{height:8px;border-radius:4px;background:linear-gradient(90deg,var(--g) var(--v),var(--gt) var(--v))}
@@ -699,7 +714,7 @@ function stats(){
 function tagUI(){
  const v=st.view;$('#q').value=v.q;$('#pf').value=v.prio;$('#sort').value=v.sort;
  for(const b of $('#fseg').children)b.setAttribute('aria-pressed',b.dataset.f===v.f);
- for(const b of $('#lay').children)b.setAttribute('aria-pressed',b.dataset.l===v.layout);$('#list').classList.toggle('tiles',v.layout==='tiles');$('#list').classList.toggle('planmode',v.layout==='plan');$('#fseg').hidden=$('#sort').hidden=v.layout==='plan';if(v.layout!=='plan'){$('#list').classList.remove('drawer');for(const c of cards.values())c.classList.remove('focus');st.planOpen=null}
+ for(const b of $('#lay').children)b.setAttribute('aria-pressed',b.dataset.l===v.layout);$('#list').classList.toggle('tiles',v.layout==='tiles');$('#list').classList.toggle('planmode',v.layout==='plan');document.body.classList.toggle('planview',v.layout==='plan');$('#fseg').hidden=$('#sort').hidden=v.layout==='plan';if(v.layout!=='plan'){$('#list').classList.remove('drawer');for(const c of cards.values())c.classList.remove('focus');st.planOpen=null}
  const gs=groups();if(v.group&&v.group!=='__none'&&!gs.includes(v.group))v.group='';
  $('#gf').innerHTML=`<option value="">Alle Gruppen</option>${gs.map(g=>`<option value="${esc(g)}">${esc(g)}</option>`).join('')}<option value="__none">Ohne Gruppe</option>`;$('#gf').value=v.group;$('#gf').hidden=!gs.length&&!v.group;
  $('#tagf').innerHTML=v.tag?`<button class="tagf" id="tagx" aria-label="Tag-Filter entfernen">#${esc(v.tag)} ${IC.x}</button>`:'';
