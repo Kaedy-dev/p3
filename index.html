@@ -382,7 +382,7 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
 .sclose{margin-left:auto;border:0;background:none;color:var(--mut);font-size:12.5px;display:inline-flex;align-items:center;gap:4px;padding:3px 6px;border-radius:6px}.sclose:hover{color:var(--ink);background:var(--soft)}
 .ssum{grid-column:2/-1;display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;border:0;background:none;text-align:left;padding:0 0 6px 12px;margin-left:2px;border-left:2px solid var(--line);font-size:12.5px;color:var(--mut);cursor:pointer}.ssum:hover{color:var(--ink)}
 .ssum b{font-weight:600;color:var(--ink)}.ssum .ss-wait b{color:var(--mid)}.ssum svg{opacity:.6}.sadd .chip{font-size:12.5px;padding:3px 10px}
-.sub{display:grid;grid-template-columns:32px minmax(0,1fr) minmax(90px,150px) 44px 32px 32px 32px;gap:8px;align-items:center;padding:4px 0}
+.sub{display:grid;grid-template-columns:32px minmax(0,1fr) minmax(90px,150px) 44px 32px 32px 32px 32px;gap:8px;align-items:center;padding:4px 0}
 .sub input[type=text]{border:1px solid transparent;background:none;border-radius:7px;padding:6px 8px;font-size:15px;width:100%}
 .sub input[type=text]:hover{border-color:var(--line)}
 .sub.ok input[type=text]{color:var(--mut);text-decoration:line-through}
@@ -502,6 +502,22 @@ body.dsopen{overflow:hidden}
 .tple textarea:focus{border-color:var(--g);outline:none}
 .tplf{display:flex;align-items:center;justify-content:space-between;gap:10px}
 @media(max-width:600px){.tplw{grid-template-columns:1fr}.tpln{grid-auto-flow:column;grid-auto-columns:max-content;overflow:auto;max-height:none}}
+.pl.rm{color:var(--g2);border-color:color-mix(in srgb,var(--g) 40%,transparent)}.pl.rm svg{width:12px;height:12px}.pl.rm.late{color:var(--hi);border-color:color-mix(in srgb,var(--hi) 45%,transparent)}
+.sub .sbell svg{width:14px;height:14px}
+.rems{list-style:none;margin:0;padding:0;display:grid;gap:6px}.rems:empty{display:none}
+.rems li{display:flex;align-items:center;gap:8px;font-size:14px;border:1px solid var(--line);border-radius:10px;padding:6px 6px 6px 10px}
+.rems li>svg{color:var(--g2);flex:none}.rems li b{font-weight:600}.rems li span{flex:1;min-width:0;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rems li.late>svg,.rems li.late b{color:var(--hi)}.rems li.fired{opacity:.55}
+.sec.s-rem{grid-column:1/-1}.sec.s-rem>*{max-width:660px}.remadd input{min-width:220px}
+.remq{display:flex;flex-wrap:wrap;gap:6px}.remq .chip{font-size:13px}
+.remadd{display:flex;gap:8px;flex-wrap:wrap}.remadd input,.remadd select{border:1px solid var(--line);border-radius:9px;background:var(--bg);padding:8px 10px;font:inherit;font-size:15px;color:var(--ink)}.remadd select{flex:1;min-width:140px}
+.remb{position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:45;display:flex;align-items:center;gap:14px;background:var(--card);border:1px solid var(--line);border-left:4px solid var(--g);border-radius:14px;box-shadow:0 18px 50px rgb(0 0 0/.28);padding:12px 12px 12px 14px;width:min(640px,calc(100vw - 24px));animation:rbin .45s cubic-bezier(.22,1,.36,1)}
+.rbi{width:38px;height:38px;border-radius:50%;background:var(--gt);color:var(--g2);display:grid;place-items:center;flex:none;animation:ring 1.2s .3s ease-in-out 2}
+.rbt{flex:1;min-width:0;display:grid;gap:1px}.rbt small{color:var(--mut);font-size:12px}.rbt b{font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rbt span{font-size:13px;color:var(--mut)}
+.rba{display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+@keyframes rbin{from{opacity:0;transform:translate(-50%,-16px)}to{opacity:1;transform:translate(-50%,0)}}
+@keyframes ring{0%,100%{transform:rotate(0)}15%{transform:rotate(16deg)}30%{transform:rotate(-14deg)}45%{transform:rotate(10deg)}60%{transform:rotate(-6deg)}75%{transform:rotate(2deg)}}
+@media(max-width:600px){.remb{flex-wrap:wrap}.rba{width:100%}.rba .btn{flex:1}}
 /* Dialog, Toast */
 .ov{position:fixed;inset:0;background:rgb(5 10 8/.45);display:none;place-items:center;padding:16px;z-index:20}
 .ov.on{display:grid}
@@ -572,7 +588,7 @@ kbd{font:12px ui-monospace,monospace;border:1px solid var(--line);border-bottom-
  .body{padding:6px 14px 16px}
  .row3{grid-template-columns:1fr 1fr}.row3>:first-child{grid-column:1/-1}
  .row4{grid-template-columns:1fr 1fr}.row4>:first-child,.row4>:nth-child(2){grid-column:1/-1}
- .sub{grid-template-columns:30px minmax(0,1fr) 40px 30px 30px 30px}
+ .sub{grid-template-columns:30px minmax(0,1fr) 40px 30px 30px 30px 30px}
  .sub input[type=range]{grid-column:2/5;grid-row:2}
  .qa .btn span{display:none}
  .dlg .grid{grid-template-columns:1fr}
@@ -676,6 +692,7 @@ const isUrl=u=>/^https?:\/\//i.test(u);
 const IC={
  chev:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m6 9 6 6 6-6"/></svg>',
  ok:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>',
+ bell:'<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>',
  ck:'<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>',
  x:'<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>',
  out:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>',
@@ -693,7 +710,7 @@ function norm(t){
   prio:[1,2,3].includes(+t.prio)?+t.prio:2,progress:clamp(t.progress),start:parseD(t.start)?t.start:today(),due:parseD(t.due)?t.due:'',
   tags:arr(t.tags).map(s=>String(s).trim()).filter(Boolean).slice(0,12),
   subs:arr(t.subs).map(s=>({id:String(s.id||uid()),title:String(s.title||''),progress:clamp(s.progress),ist:String(s.ist||''),wait:String(s.wait||''),note:String(s.note||'')})),
-  notes:String(t.notes||''),endless:!!t.endless,doing:!!t.doing,activeSince:+t.activeSince||0,log:(Array.isArray(t.log)?t.log:[]).filter(e=>e&&+e.d&&typeof e.k==='string').slice(-300),...(()=>{const g=[...new Set((Array.isArray(t.groups)?t.groups:[t.group]).map(x=>String(x||'').trim().slice(0,40)).filter(Boolean))].slice(0,8);return {groups:g,group:g[0]||''}})(),...(t.before&&typeof t.before==='object'?{before:{progress:clamp(t.before.progress),subs:Object.fromEntries(Object.entries(t.before.subs||{}).map(([k,v])=>[k,clamp(v)]))}}:{}),ist:String(t.ist||''),wait:String(t.wait||'').slice(0,200),waitSince:parseD(t.waitSince)?t.waitSince:'',links:arr(t.links).map(l=>({id:String(l.id||uid()),label:String(l.label||''),url:String(l.url||'')})),
+  notes:String(t.notes||''),endless:!!t.endless,doing:!!t.doing,activeSince:+t.activeSince||0,log:(Array.isArray(t.log)?t.log:[]).filter(e=>e&&+e.d&&typeof e.k==='string').slice(-300),...(()=>{const g=[...new Set((Array.isArray(t.groups)?t.groups:[t.group]).map(x=>String(x||'').trim().slice(0,40)).filter(Boolean))].slice(0,8);return {groups:g,group:g[0]||''}})(),...(t.before&&typeof t.before==='object'?{before:{progress:clamp(t.before.progress),subs:Object.fromEntries(Object.entries(t.before.subs||{}).map(([k,v])=>[k,clamp(v)]))}}:{}),ist:String(t.ist||''),wait:String(t.wait||'').slice(0,200),waitSince:parseD(t.waitSince)?t.waitSince:'',rem:arr(t.rem).filter(r=>r&&+r.at).map(r=>({id:String(r.id||uid()),at:+r.at,sid:String(r.sid||''),fired:!!r.fired})).slice(-20),links:arr(t.links).map(l=>({id:String(l.id||uid()),label:String(l.label||''),url:String(l.url||'')})),
   created:+t.created||Date.now(),updated:+t.updated||Date.now(),doneAt:+t.doneAt||0};
 }
 const total=t=>t.endless?(()=>{const o=t.subs.filter(s=>s.progress<100);return o.length?Math.round(o.reduce((a,s)=>a+s.progress,0)/o.length):0})():t.subs.length?Math.round(t.subs.reduce((a,s)=>a+s.progress,0)/t.subs.length):t.progress;
@@ -888,7 +905,9 @@ function headHTML(t){
  const w=t.wait.trim(),i=t.ist.trim();
  let ws='';if(w&&t.waitSince){const n=days(t.waitSince,today());ws=n<=0?'':n===1?' · seit gestern':` · seit ${n} T.`}
  const clock='<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
+ const nr=(t.rem||[]).filter(r=>!r.fired).sort((a,b)=>a.at-b.at)[0];
  const pills=[
+  nr&&!isDone(t)?`<span class="pl rm${nr.at<Date.now()?' late':''}" title="Erinnerung${nr.sid?' für '+esc(t.subs.find(x=>x.id===nr.sid)?.title||''):''}">${IC.bell}<span>${esc(remWhen(nr.at))}</span></span>`:'',
   E?`<span class="pl inf"><span>∞ Daueraufgabe</span></span>`:'',
   w&&!isDone(t)?`<span class="pl w" title="Wartet auf ${esc(w)}">${clock}<span>Wartet auf ${esc(w)}${ws}</span></span>`:'',
   i?`<span class="pl ist" title="${esc(i)}"><span><em>IST</em> ${esc(i)}</span></span>`:'',
@@ -931,11 +950,11 @@ function subInfoHTML(s){const rv=subOpen.get(s.id),filled=SUBF.filter(f=>(s[f[0]
   return `<button class="ssum" data-act="subinfo" title="Aufklappen zum Bearbeiten">${filled.map(f=>`<span class="ss-${f[0]}"><b>${f[2]}</b> ${esc(s[f[0]])}</span>`).join('')}<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg></button>`}
  const has=SUBF.filter(f=>(s[f[0]]||'').trim()||rv.has(f[0]));
  return `<div class="sinfo">${has.map(f=>`<label class="sif sif-${f[0]}"><span>${f[2]}</span><input type="text" data-ssf="${f[0]}" value="${esc(s[f[0]]||'')}" placeholder="${f[3]}" maxlength="300"></label>`).join('')}<div class="sadd">${SUBF.filter(f=>!has.includes(f)).map(f=>`<button class="chip" data-act="subrev" data-k="${f[0]}">+ ${f[1]}</button>`).join('')}<button class="sclose" data-act="subinfo" title="Einklappen"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m18 15-6-6-6 6"/></svg>Einklappen</button></div></div>`}
-function subHTML(s){return `<li class="sub${s.progress>=100?' ok':''}${SUBF.some(f=>(s[f[0]]||'').trim())?' hasinfo':''}" data-sid="${esc(s.id)}"><button class="ck" data-act="subdone" title="${s.progress>=100?'Wieder öffnen':'Als erledigt markieren (100 %)'}" aria-label="${s.progress>=100?'Wieder öffnen':'Als erledigt markieren'}">${IC.ck}</button><input type="text" data-sf="title" value="${esc(s.title)}" aria-label="Unteraufgabe"><input type="range" min="0" max="100" step="5" data-sf="progress" value="${s.progress}" style="--v:${s.progress}%" aria-label="Fortschritt"><output>${s.progress}%</output><button class="x si" data-act="subinfo" title="IST-Stand, Wartet auf oder Notiz zu dieser Unteraufgabe" aria-label="Infos zur Unteraufgabe">+</button><button class="x up" data-act="subout" title="Als eigene Aufgabe herauslösen" aria-label="Als eigene Aufgabe herauslösen">${IC.out}</button><button class="x" data-act="subdel" aria-label="Unteraufgabe löschen">${IC.x}</button>${subInfoHTML(s)}</li>`}
-const SECS=[['ist','IST-Stand','[data-f=ist]'],['wait','Wartet auf','[data-f=wait]'],['subs','Unteraufgaben','[data-form=subadd] input'],['desc','Beschreibung','[data-f=desc]'],['notes','Notizen','[data-f=notes]'],['links','Links & Dokumente','[data-n=label]'],['tags','Tags','[data-f=tags]']];
+function subHTML(s){return `<li class="sub${s.progress>=100?' ok':''}${SUBF.some(f=>(s[f[0]]||'').trim())?' hasinfo':''}" data-sid="${esc(s.id)}"><button class="ck" data-act="subdone" title="${s.progress>=100?'Wieder öffnen':'Als erledigt markieren (100 %)'}" aria-label="${s.progress>=100?'Wieder öffnen':'Als erledigt markieren'}">${IC.ck}</button><input type="text" data-sf="title" value="${esc(s.title)}" aria-label="Unteraufgabe"><input type="range" min="0" max="100" step="5" data-sf="progress" value="${s.progress}" style="--v:${s.progress}%" aria-label="Fortschritt"><output>${s.progress}%</output><button class="x sbell" data-act="subrem" title="Erinnerung für diese Unteraufgabe stellen" aria-label="Erinnerung stellen">${IC.bell}</button><button class="x si" data-act="subinfo" title="IST-Stand, Wartet auf oder Notiz zu dieser Unteraufgabe" aria-label="Infos zur Unteraufgabe">+</button><button class="x up" data-act="subout" title="Als eigene Aufgabe herauslösen" aria-label="Als eigene Aufgabe herauslösen">${IC.out}</button><button class="x" data-act="subdel" aria-label="Unteraufgabe löschen">${IC.x}</button>${subInfoHTML(s)}</li>`}
+const SECS=[['ist','IST-Stand','[data-f=ist]'],['wait','Wartet auf','[data-f=wait]'],['subs','Unteraufgaben','[data-form=subadd] input'],['desc','Beschreibung','[data-f=desc]'],['notes','Notizen','[data-f=notes]'],['rem','Erinnerung','[data-n=remat]'],['links','Links & Dokumente','[data-n=label]'],['tags','Tags','[data-f=tags]']];
 function bodyHTML(t){
  const ns=t.subs.length,R=st.reveal.get(t.id)||new Set();
- const fill={ist:t.ist.trim(),wait:t.wait.trim(),desc:t.desc.trim(),tags:t.tags.length,subs:ns,notes:t.notes.trim(),links:t.links.length};
+ const fill={rem:(t.rem||[]).some(r=>!r.fired),ist:t.ist.trim(),wait:t.wait.trim(),desc:t.desc.trim(),tags:t.tags.length,subs:ns,notes:t.notes.trim(),links:t.links.length};
  const has=k=>R.has(k)||!!fill[k];
  const inner={
   ist:`<textarea data-f="ist" rows="2" aria-label="IST-Stand" placeholder="Wo stehe ich gerade? Erscheint in der Übersicht.">${esc(t.ist)}</textarea>`,
@@ -944,6 +963,7 @@ function bodyHTML(t){
   tags:`<input data-f="tags" value="${esc(t.tags.join(', '))}" aria-label="Tags" placeholder="Mit Komma trennen, z. B. Kunde, Intern">`,
   notes:`<textarea class="notes" data-f="notes" rows="4" aria-label="Notizen" placeholder="Infos, Ansprechpartner, Hintergründe…">${esc(t.notes)}</textarea>`,
   subs:`<ul class="subs">${t.subs.map(subHTML).join('')}</ul><div class="add" data-form="subadd"><input placeholder="Unteraufgabe hinzufügen…" aria-label="Neue Unteraufgabe" maxlength="200"><button type="button" class="btn" data-act="submit">Hinzufügen</button></div>`,
+  rem:remHTML(t),
   links:`<ul class="links">${t.links.map(linkHTML).join('')}</ul><div class="add two" data-form="linkadd"><input data-n="label" placeholder="Bezeichnung" aria-label="Bezeichnung" maxlength="120"><input data-n="url" placeholder="https://… oder Dateipfad" aria-label="Adresse oder Pfad"><button type="button" class="btn" data-act="submit">Hinzufügen</button></div>`};
  const extra={wait:t.wait.trim()&&t.waitSince?` <small>seit ${fmtD(t.waitSince)}</small>`:'',subs:(ns?' <small>Häkchen = erledigt, jede zählt gleich</small>':'')+t.groups.filter(g=>tplMissing(t,g).length).map(g=>` <button class="chip tplc" data-act="tplapply" data-g="${esc(g)}" title="Fehlende Punkte aus der Vorlage übernehmen">+ Vorlage ${esc(g)}</button>`).join(''),ist:' <small>steht auf der Karte</small>'};
  const chips=SECS.filter(([k])=>!has(k)).map(([k,l])=>`<button class="chip" data-act="reveal" data-k="${k}">+ ${l}</button>`).join('');
@@ -1156,6 +1176,10 @@ list.addEventListener('click',e=>{
  if(act==='ldel'&&l){t.links=t.links.filter(x=>x!==l);persist(t);return rebody(t,'[data-form=linkadd] input')}
  if(act==='copy'&&l){navigator.clipboard?.writeText(l.url).then(()=>toast('Kopiert. Mit Strg+V einfügen, z. B. im Explorer.'),()=>toast('Kopieren nicht möglich.'));return}
  if(act==='subout'&&s)return extract(t,s);
+ if(act==='subrem'&&s){(st.reveal.get(t.id)||st.reveal.set(t.id,new Set()).get(t.id)).add('rem');st.remSid=s.id;return rebody(t,'[data-n=remat]')}
+ if(act==='remq'){e.stopPropagation();return remAdd(t,remQuick(a.dataset.q),card)}
+ if(act==='remdel'){e.stopPropagation();t.rem=t.rem.filter(r=>r.id!==a.dataset.id);persist(t,{quiet:true});return rebody(t)}
+ if(act==='remics'){e.stopPropagation();const r=t.rem.find(r=>r.id===a.dataset.id);if(r)remIcs(t,r);return}
  if(act==='subinfo'&&s){if(subOpen.has(s.id)){subOpen.delete(s.id);return rebody(t)}subOpen.set(s.id,new Set(['*']));return rebody(t,`[data-sid="${s.id}"] [data-ssf], [data-sid="${s.id}"] .sadd .chip`)}
  if(act==='subrev'&&s){const v=subOpen.get(s.id)||new Set();v.add(a.dataset.k);subOpen.set(s.id,v);return rebody(t,`[data-sid="${s.id}"] [data-ssf=${a.dataset.k}]`)}
  if(act==='dup'){const c=norm({...JSON.parse(JSON.stringify(t)),id:uid(),title:t.title+' (Kopie)',created:Date.now(),doneAt:0,start:today()});c.subs.forEach(x=>x.id=uid());c.links.forEach(x=>x.id=uid());st.tasks.set(c.id,c);persist(c,{quiet:true});render();toggle(c.id,true);return}
@@ -1180,6 +1204,7 @@ list.addEventListener('input',e=>{
 list.addEventListener('change',e=>{const card=e.target.closest('.card');if(card&&e.target.dataset.act==='merge'){const src=st.tasks.get(card.dataset.id),dst=st.tasks.get(e.target.value);if(src&&dst)merge(src,dst);return}if(!card||e.target.dataset.f!=='tags')return;const t=st.tasks.get(card.dataset.id);
  t.tags=[...new Set(e.target.value.split(',').map(s=>s.trim().replace(/^#/,'')).filter(Boolean))].slice(0,12);persist(t);paint(t,false)});
 function submitForm(f){const card=f.closest('.card'),t=st.tasks.get(card?.dataset.id);if(!t)return;
+ if(f.dataset.form==='remadd'){const v=f.querySelector('[data-n=remat]').value;const d=v?new Date(v):null;if(!d||isNaN(d)){toast('Bitte Datum und Uhrzeit wählen.');return}return remAdd(t,+d,card)}
  if(f.dataset.form==='subadd'){const v=f.querySelector('input').value.trim();if(!v)return;
    if(!t.subs.length&&t.progress>0)t.subs.push({id:uid(),title:'Bisheriger Stand',progress:t.progress});
    t.subs.push({id:uid(),title:v,progress:0});persist(t);rebody(t,'[data-form=subadd] input')}
@@ -1351,6 +1376,7 @@ $('#helpBtn').onclick=()=>openDlg(`<h2 id="dlgT">So funktioniert P³</h2>
  <li><b>Tastatur:</b> <kbd>N</kbd> neue Aufgabe, <kbd>/</kbd> suchen, <kbd>Esc</kbd> Details schließen.</li>
  <li><b>Als App:</b> ${st.dk?.install?'über „Als App installieren“ oben oder im Menü des Artifacts in der Claude-Desktop-App.':'über den Knopf „Als App installieren“ oben oder das Installieren-Symbol rechts in der Chrome-Adressleiste. Updates kommen automatisch beim nächsten Start.'}</li>
  <li><b>Bearbeiten:</b> Feld in den Details anklicken. <kbd>Enter</kbd> speichert und beendet die Bearbeitung („✓ Gespeichert“), <kbd>Umschalt</kbd>+<kbd>Enter</kbd> macht eine neue Zeile, <kbd>Esc</kbd> verwirft die Änderung.</li>
+ <li><b>Wecker:</b> in den Details unter „+ Erinnerung“ oder mit der Glocke an einer Unteraufgabe. P³ meldet sich mit Benachrichtigung, solange es offen ist (auch im Hintergrund). Verpasste Erinnerungen zeigt es beim nächsten Öffnen. Für einen Wecker, der auch bei geschlossener App klingelt, das Kalender-Symbol nutzen.</li>
  <li><b>Geräte-Abgleich:</b> unter ⚙ Einstellungen mit einem privaten GitHub-Repo verbinden. Die Aufgaben werden mit deinem Passwort verschlüsselt und zwischen allen Geräten abgeglichen. Einstellungen wie Darstellung bleiben je Gerät.</li>
  <li><b>Sicherung:</b> unter „Daten“ als .json speichern; die Datei lädt sich in jedem P³ wieder, auch bei einem neuen Arbeitgeber.</li></ul>
  <div class="acts"><button class="btn pri" data-close>Alles klar</button></div>`);
@@ -1538,6 +1564,53 @@ function openReport(off=0){
  $('#rsave').onclick=()=>save(`Wochenbericht_KW${w.kw}_${ymd(w.m)}.txt`,txt,'text/plain');
 }
 $('#repBtn').onclick=()=>openReport(0);
+
+/* ---------- Wecker / Erinnerungen ---------- */
+const WDS=['So','Mo','Di','Mi','Do','Fr','Sa'];
+function remWhen(ms){const d=new Date(ms),n=new Date(),t0=new Date(n.getFullYear(),n.getMonth(),n.getDate()),dd=Math.round((new Date(d.getFullYear(),d.getMonth(),d.getDate())-t0)/864e5);
+ const hm=`${pad(d.getHours())}:${pad(d.getMinutes())}`;return dd===0?`heute ${hm}`:dd===1?`morgen ${hm}`:dd===-1?`gestern ${hm}`:dd>1&&dd<7?`${WDS[d.getDay()]} ${hm}`:`${fmtD(ymd(d))} ${hm}`}
+const localDT=ms=>{const d=new Date(ms);return `${ymd(d)}T${pad(d.getHours())}:${pad(d.getMinutes())}`};
+function remQuick(q){const n=new Date();const at=(d,h,m=0)=>{const x=new Date(n);x.setDate(x.getDate()+d);x.setHours(h,m,0,0);return +x};
+ if(q==='1h')return Date.now()+36e5;if(q==='15m')return Date.now()+9e5;if(q==='16')return at(n.getHours()>=16?1:0,16);if(q==='m8')return at(1,8);
+ if(q==='mo8'){const k=(8-n.getDay())%7||7;return at(k,8)}return Date.now()+36e5}
+function remHTML(t){const L=(t.rem||[]).slice().sort((a,b)=>a.at-b.at),open=t.subs.filter(s=>s.progress<100),sel=st.remSid;
+ const def=localDT(remQuick('m8'));
+ return `<ul class="rems">${L.map(r=>{const sb=r.sid?t.subs.find(x=>x.id===r.sid):null;return `<li class="${r.fired?'fired':r.at<Date.now()?'late':''}">${IC.bell}<b>${esc(remWhen(r.at))}</b><span>${sb?esc(sb.title):'ganze Aufgabe'}${r.fired?' · erinnert':''}</span><button class="x" data-act="remics" data-id="${r.id}" title="Zusätzlich in den Kalender eintragen (klingelt auch, wenn P³ zu ist)" aria-label="In Kalender eintragen"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="5" width="16" height="16" rx="2"/><path d="M4 10h16M9 3v4M15 3v4M12 13v5M9.5 15.5h5"/></svg></button><button class="x" data-act="remdel" data-id="${r.id}" aria-label="Erinnerung löschen">${IC.x}</button></li>`}).join('')}</ul>
+ <div class="remq"><button class="chip" data-act="remq" data-q="15m">in 15 Min</button><button class="chip" data-act="remq" data-q="1h">in 1 Std</button><button class="chip" data-act="remq" data-q="16">${new Date().getHours()>=16?'morgen':'heute'} 16:00</button><button class="chip" data-act="remq" data-q="m8">morgen 8:00</button><button class="chip" data-act="remq" data-q="mo8">Mo 8:00</button></div>
+ <div class="add remadd" data-form="remadd"><input type="datetime-local" data-n="remat" value="${def}" aria-label="Datum und Uhrzeit">${open.length?`<select data-n="remsid" aria-label="Wofür"><option value="">Ganze Aufgabe</option>${open.map(s=>`<option value="${esc(s.id)}"${s.id===sel?' selected':''}>${esc(s.title)}</option>`).join('')}</select>`:''}<button type="button" class="btn" data-act="submit">Wecker stellen</button></div>`}
+function remAdd(t,at,card){const sid=card?.querySelector('[data-n=remsid]')?.value||'';st.remSid=null;
+ t.rem=(t.rem||[]).concat({id:uid(),at,sid,fired:false});persist(t,{quiet:true});rebody(t);paint(t,false);
+ const sb=sid?t.subs.find(x=>x.id===sid):null;toast(`Wecker gestellt: ${remWhen(at)}${sb?' · '+sb.title:''}.`);
+ try{if('Notification' in window&&Notification.permission==='default')Notification.requestPermission()}catch(e){}}
+function remIcs(t,r){const sb=r.sid?t.subs.find(x=>x.id===r.sid):null,z=ms=>new Date(ms).toISOString().replace(/[-:]/g,'').replace(/\.\d+/,'');
+ const tx=s=>String(s).replace(/[\\,;]/g,m=>'\\'+m).replace(/\n/g,'\\n');const title=`P³: ${t.title}${sb?' – '+sb.title:''}`;
+ const ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//P3 Planner//DE','BEGIN:VEVENT',`UID:${r.id}@p3`,`DTSTAMP:${z(Date.now())}`,`DTSTART:${z(r.at)}`,`DTEND:${z(r.at+9e5)}`,`SUMMARY:${tx(title)}`,`DESCRIPTION:${tx((t.ist||'').trim()?'IST: '+t.ist.trim():'Erinnerung aus P³')}`,'BEGIN:VALARM','ACTION:DISPLAY',`DESCRIPTION:${tx(title)}`,'TRIGGER:PT0M','END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n');
+ save(`Erinnerung_${t.title.replace(/[^\wäöüÄÖÜß -]/g,'').slice(0,40)}.ics`,ics,'text/calendar');toast('Termin-Datei erstellt. Öffnen fügt den Wecker in deinen Kalender ein.')}
+const remQ=[];
+function remBanner(){let el=$('#remb');if(!remQ.length){el?.remove();return}
+ if(!el){el=document.createElement('div');el.id='remb';el.className='remb';el.setAttribute('role','alert');document.body.append(el)}
+ const {t,r}=remQ[0],sb=r.sid?t.subs.find(x=>x.id===r.sid):null,late=Date.now()-r.at>12e4;
+ el.innerHTML=`<div class="rbi">${IC.bell}</div><div class="rbt"><small>${late?'Verpasste Erinnerung · '+esc(remWhen(r.at)):'Erinnerung'}${remQ.length>1?` · noch ${remQ.length-1}`:''}</small><b>${esc(t.title)}</b>${sb?`<span>${esc(sb.title)}</span>`:''}</div><div class="rba"><button class="btn" data-rb="s15">+15 Min</button><button class="btn" data-rb="s60">+1 Std</button><button class="btn pri" data-rb="open">Öffnen</button><button class="x" data-rb="ok" aria-label="Schließen">${IC.x}</button></div>`;
+ el.onclick=e=>{const b=e.target.closest('[data-rb]');if(!b)return;const k=b.dataset.rb;remQ.shift();
+  if(k==='s15'||k==='s60'){t.rem=t.rem.filter(x=>x.id!==r.id).concat({id:uid(),at:Date.now()+(k==='s15'?9e5:36e5),sid:r.sid,fired:false});persist(t,{quiet:true});paint(t,false);toast(`Okay, ich erinnere dich ${k==='s15'?'in 15 Minuten':'in einer Stunde'} wieder.`)}
+  if(k==='open')remOpen(t.id);remBanner()}}
+function remOpen(id){const t=st.tasks.get(id);if(!t)return;window.focus?.();
+ if(st.view.layout==='plan')planOpen(id);else{if(!cards.get(id)){st.view.f='alle';saveView();render()}toggle(id,true)}cards.get(id)?.scrollIntoView({block:'center',behavior:'smooth'})}
+async function remNotify(t,r){const sb=r.sid?t.subs.find(x=>x.id===r.sid):null;
+ if(!('Notification' in window)||Notification.permission!=='granted')return;
+ const o={body:sb?sb.title:(t.ist.trim()?'IST: '+t.ist.trim():'Erinnerung aus P³'),tag:'p3-'+r.id,icon:'icon-192.png',badge:'icon-192.png',data:{id:t.id},requireInteraction:true,vibrate:[200,100,200]};
+ try{const reg=await navigator.serviceWorker?.getRegistration();if(reg){await reg.showNotification('⏰ '+t.title,o);return}}catch(e){}
+ try{const n=new Notification('⏰ '+t.title,o);n.onclick=()=>{window.focus();remOpen(t.id);n.close()}}catch(e){}}
+function remTick(){const now=Date.now();let ch=false;
+ for(const t of st.tasks.values())for(const r of t.rem||[]){if(r.fired||r.at>now)continue;r.fired=true;ch=true;
+  const sb=r.sid?t.subs.find(x=>x.id===r.sid):null;if(isDone(t)||(sb&&sb.progress>=100)){persist(t,{quiet:true});continue}
+  remQ.push({t,r});if(now-r.at<36e5*12)remNotify(t,r);persist(t,{quiet:true});paint(t,false)}
+ if(ch)remBanner()}
+setInterval(remTick,15e3);setTimeout(remTick,1500);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')remTick()});
+navigator.serviceWorker?.addEventListener('message',e=>{if(e.data?.open)remOpen(e.data.open)});
+{const q=new URLSearchParams(location.search).get('open');if(q){history.replaceState(null,'',location.pathname);setTimeout(()=>remOpen(q),800)}}
+
 
 /* ---------- Vorlagen: feste Unteraufgaben je Gruppe ---------- */
 const LS_TPL='p3.tpl.v1';

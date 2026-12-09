@@ -1,5 +1,5 @@
 // P³ Service Worker: immer zuerst die neueste Version aus dem Netz, offline aus dem Cache.
-const C='p3-cache';
+const C='p3-cache'; // v2 Erinnerungen
 const CORE=['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png'];
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(CORE)).catch(()=>{}))});
 self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));
@@ -17,3 +17,8 @@ self.addEventListener('fetch',e=>{
     return res;
   }).catch(()=>caches.match(r,{ignoreSearch:true}).then(m=>m||(r.mode==='navigate'?caches.match('./index.html'):undefined))));
 });
+/* Erinnerungen: Klick auf die Benachrichtigung öffnet P³ bei der Aufgabe */
+self.addEventListener('notificationclick',e=>{e.notification.close();const id=e.notification.data?.id||'';
+  e.waitUntil((async()=>{const cs=await self.clients.matchAll({type:'window',includeUncontrolled:true});
+    for(const c of cs){if(new URL(c.url).origin===location.origin){await c.focus();c.postMessage({open:id});return}}
+    await self.clients.openWindow('./?open='+encodeURIComponent(id))})())});
