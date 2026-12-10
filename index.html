@@ -526,6 +526,7 @@ body.dsopen{overflow:hidden}
 .rems li{display:flex;align-items:center;gap:8px;font-size:14px;border:1px solid var(--line);border-radius:10px;padding:6px 6px 6px 10px}
 .rems li>svg{color:var(--g2);flex:none}.rems li b{font-weight:600}.rems li span{flex:1;min-width:0;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .rems li.late>svg,.rems li.late b{color:var(--hi)}.rems li.fired{opacity:.55}
+@media(max-width:600px){[data-act=remics]{display:none}}
 .sec.s-rem{grid-column:1/-1}.sec.s-rem>*{max-width:660px}.remadd input{min-width:220px}
 .remq{display:flex;flex-wrap:wrap;gap:6px}.remq .chip{font-size:13px}
 .remadd{display:flex;gap:8px;flex-wrap:wrap}.remadd input,.remadd select{border:1px solid var(--line);border-radius:9px;background:var(--bg);padding:8px 10px;font:inherit;font-size:15px;color:var(--ink)}.remadd select{flex:1;min-width:140px}
@@ -1616,8 +1617,8 @@ function remHTML(t){const L=(t.rem||[]).slice().sort((a,b)=>a.at-b.at),open=t.su
  <div class="add remadd" data-form="remadd"><input type="datetime-local" data-n="remat" value="${def}" aria-label="Datum und Uhrzeit">${open.length?`<select data-n="remsid" aria-label="Wofür"><option value="">Ganze Aufgabe</option>${open.map(s=>`<option value="${esc(s.id)}"${s.id===sel?' selected':''}>${esc(s.title)}</option>`).join('')}</select>`:''}<button type="button" class="btn" data-act="submit">Wecker stellen</button></div>`}
 function remAdd(t,at,card){const sid=card?.querySelector('[data-n=remsid]')?.value||'';st.remSid=null;
  t.rem=(t.rem||[]).concat({id:uid(),at,sid,fired:false});persist(t,{quiet:true});rebody(t);paint(t,false);
- const sb=sid?t.subs.find(x=>x.id===sid):null;toast(`Wecker gestellt: ${remWhen(at)}${sb?' · '+sb.title:''}.`);
- try{if('Notification' in window&&Notification.permission==='default')Notification.requestPermission()}catch(e){}}
+ const sb=sid?t.subs.find(x=>x.id===sid):null;toast(`Wecker gestellt: ${remWhen(at)}${sb?' · '+sb.title:''}.${PHONE.matches?' Er meldet sich am PC.':''}`);
+ try{if(!PHONE.matches&&'Notification' in window&&Notification.permission==='default')Notification.requestPermission()}catch(e){}}
 function remIcs(t,r){const sb=r.sid?t.subs.find(x=>x.id===r.sid):null,z=ms=>new Date(ms).toISOString().replace(/[-:]/g,'').replace(/\.\d+/,'');
  const tx=s=>String(s).replace(/[\\,;]/g,m=>'\\'+m).replace(/\n/g,'\\n');const title=`P³: ${t.title}${sb?' – '+sb.title:''}`;
  const ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//P3 Planner//DE','BEGIN:VEVENT',`UID:${r.id}@p3`,`DTSTAMP:${z(Date.now())}`,`DTSTART:${z(r.at)}`,`DTEND:${z(r.at+9e5)}`,`SUMMARY:${tx(title)}`,`DESCRIPTION:${tx((t.ist||'').trim()?'IST: '+t.ist.trim():'Erinnerung aus P³')}`,'BEGIN:VALARM','ACTION:DISPLAY',`DESCRIPTION:${tx(title)}`,'TRIGGER:PT0M','END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n');
@@ -1637,7 +1638,7 @@ async function remNotify(t,r){const sb=r.sid?t.subs.find(x=>x.id===r.sid):null;
  const o={body:sb?sb.title:(t.ist.trim()?'IST: '+t.ist.trim():'Erinnerung aus P³'),tag:'p3-'+r.id,icon:'icon-192.png',badge:'icon-192.png',data:{id:t.id},requireInteraction:true,vibrate:[200,100,200]};
  try{const reg=await navigator.serviceWorker?.getRegistration();if(reg){await reg.showNotification('⏰ '+t.title,o);return}}catch(e){}
  try{const n=new Notification('⏰ '+t.title,o);n.onclick=()=>{window.focus();remOpen(t.id);n.close()}}catch(e){}}
-function remTick(){const now=Date.now();let ch=false;
+function remTick(){if(PHONE.matches)return;/* Philip: am Handy keine Wecker, die klingeln am PC */const now=Date.now();let ch=false;
  for(const t of st.tasks.values())for(const r of t.rem||[]){if(r.fired||r.at>now)continue;r.fired=true;ch=true;
   const sb=r.sid?t.subs.find(x=>x.id===r.sid):null;if(isDone(t)||(sb&&sb.progress>=100)){persist(t,{quiet:true});continue}
   remQ.push({t,r});if(now-r.at<36e5*12)remNotify(t,r);persist(t,{quiet:true});paint(t,false)}
