@@ -352,11 +352,11 @@ button.pl:hover{color:var(--ink)}
 .fl{display:grid;gap:5px;font-size:13px;color:var(--mut);font-weight:500}
 .fl input,.fl textarea,textarea.notes,.add input{width:100%;border:1px solid var(--line);border-radius:9px;background:var(--bg);padding:9px 11px;font-size:16px;color:var(--ink);font-weight:400}
 textarea{resize:vertical;line-height:1.45}
-.fl input:focus,.fl textarea:focus,textarea.notes:focus,.add input:focus,.sub input[type=text]:focus{border-color:var(--g);outline:none}
+.fl input:focus,.fl textarea:focus,textarea.notes:focus,.add input:focus,.sub .stt:focus{border-color:var(--g);outline:none}
 /* Ansicht vs. Bearbeiten */
 .bw :is(.fl input:not([type=date]),.fl textarea,textarea.notes,[data-f=ist],[data-f=wait],[data-f=desc],[data-f=tags]):not(:focus),.bw .sif input:not(:focus){border-color:transparent;background:transparent;resize:none;cursor:text;transition:background .15s,border-color .15s,box-shadow .2s}
-.bw :is(.fl input:not([type=date]),.fl textarea,textarea.notes,[data-f=ist],[data-f=wait],[data-f=desc],[data-f=tags]):not(:focus):hover,.bw .sif input:not(:focus):hover,.bw .sub input[type=text]:not(:focus):hover{background:var(--soft);border-color:var(--line)}
-.bw :is(.fl input,.fl textarea,textarea.notes,[data-f],.sif input,.sub input[type=text]):focus{background:var(--card);border-color:var(--g);box-shadow:0 0 0 3px color-mix(in srgb,var(--g) 18%,transparent)}
+.bw :is(.fl input:not([type=date]),.fl textarea,textarea.notes,[data-f=ist],[data-f=wait],[data-f=desc],[data-f=tags]):not(:focus):hover,.bw .sif input:not(:focus):hover,.bw .sub .stt:not(:focus):hover{background:var(--soft);border-color:var(--line)}
+.bw :is(.fl input,.fl textarea,textarea.notes,[data-f],.sif input,.sub .stt):focus{background:var(--card);border-color:var(--g);box-shadow:0 0 0 3px color-mix(in srgb,var(--g) 18%,transparent)}
 .bw .justsaved{box-shadow:0 0 0 3px color-mix(in srgb,var(--g) 35%,transparent)!important}
 @media(hover:none){.ekeys{display:none}}.ekeys kbd{font-size:11px}
 #savedTip{position:fixed;z-index:40;display:flex;align-items:center;gap:5px;background:var(--g);color:#fff;font-size:12.5px;font-weight:600;padding:3px 10px 3px 8px;border-radius:99px;pointer-events:none;opacity:0;transform:translateY(4px)}
@@ -385,8 +385,8 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
 .ssum{grid-column:2/-1;display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;border:0;background:none;text-align:left;padding:0 0 6px 12px;margin-left:2px;border-left:2px solid var(--line);font-size:12.5px;color:var(--mut);cursor:pointer}.ssum:hover{color:var(--ink)}
 .ssum b{font-weight:600;color:var(--ink)}.ssum .ss-wait b{color:var(--mid)}.ssum svg{opacity:.6}.sadd .chip{font-size:12.5px;padding:3px 10px}
 .sub{display:grid;grid-template-columns:32px minmax(0,1fr) minmax(90px,150px) 44px 32px 32px 32px 32px;gap:8px;align-items:center;padding:4px 0}
-.sub input[type=text]{border:1px solid transparent;background:none;border-radius:7px;padding:6px 8px;font-size:15px;width:100%}
-.sub input[type=text]:hover{border-color:var(--line)}
+.sub .stt{border:1px solid transparent;background:none;border-radius:7px;padding:6px 8px;font:inherit;font-size:15px;line-height:1.35;width:100%;resize:none;overflow:hidden;field-sizing:content;min-height:0;color:var(--ink)}
+.sub .stt:hover{border-color:var(--line)}
 .sub.ok input[type=text]{color:var(--mut);text-decoration:line-through}
 .sub output{font-size:13.5px}
 .ck{width:28px;height:28px;border-radius:8px;border:2px solid light-dark(#b9c2ca,#3d5a4b);background:var(--bg);display:grid;place-items:center;color:light-dark(#c9d1d8,#35503f);padding:0;transition:.15s}
@@ -644,6 +644,19 @@ kbd{font:12px ui-monospace,monospace;border:1px solid var(--line);border-bottom-
  #toast{bottom:calc(100px + env(safe-area-inset-bottom))}
 }
 
+
+/* Unteraufgaben in schmalen Bereichen (Seitenleiste, Handy): Titel bekommt die ganze Zeile */
+.subs{container:subs/inline-size}
+@container subs (max-width:720px){
+ .sub{grid-template-columns:32px minmax(0,1fr) 44px 30px 30px 30px 30px;row-gap:0;padding:4px 0 6px;border-bottom:1px solid color-mix(in srgb,var(--line) 60%,transparent)}
+ .sub:last-child{border-bottom:0}
+ .sub>.ck{grid-column:1;grid-row:1}
+ .sub>.stt{grid-column:2/-1;grid-row:1;font-weight:500}
+ .sub>input[type=range]{grid-column:2;grid-row:2;margin-left:8px}
+ .sub>output{grid-column:3;grid-row:2}
+ .sub>.sbell{grid-column:4;grid-row:2}.sub>.si{grid-column:5;grid-row:2}.sub>.up{grid-column:6;grid-row:2}.sub>.sdel{grid-column:7;grid-row:2}
+ .sub>.sinfo,.sub>.ssum{grid-row:3}
+}
 </style>
 </head>
 <body>
@@ -973,7 +986,7 @@ function subInfoHTML(s){const rv=subOpen.get(s.id),filled=SUBF.filter(f=>(s[f[0]
   return `<button class="ssum" data-act="subinfo" title="Aufklappen zum Bearbeiten">${filled.map(f=>`<span class="ss-${f[0]}"><b>${f[2]}</b> ${esc(s[f[0]])}</span>`).join('')}<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg></button>`}
  const has=SUBF.filter(f=>(s[f[0]]||'').trim()||rv.has(f[0]));
  return `<div class="sinfo">${has.map(f=>`<label class="sif sif-${f[0]}"><span>${f[2]}</span><input type="text" data-ssf="${f[0]}" value="${esc(s[f[0]]||'')}" placeholder="${f[3]}" maxlength="300"></label>`).join('')}<div class="sadd">${SUBF.filter(f=>!has.includes(f)).map(f=>`<button class="chip" data-act="subrev" data-k="${f[0]}">+ ${f[1]}</button>`).join('')}<button class="sclose" data-act="subinfo" title="Einklappen"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m18 15-6-6-6 6"/></svg>Einklappen</button></div></div>`}
-function subHTML(s){return `<li class="sub${s.progress>=100?' ok':''}${SUBF.some(f=>(s[f[0]]||'').trim())?' hasinfo':''}" data-sid="${esc(s.id)}"><button class="ck" data-act="subdone" title="${s.progress>=100?'Wieder öffnen':'Als erledigt markieren (100 %)'}" aria-label="${s.progress>=100?'Wieder öffnen':'Als erledigt markieren'}">${IC.ck}</button><input type="text" data-sf="title" value="${esc(s.title)}" aria-label="Unteraufgabe"><input type="range" min="0" max="100" step="5" data-sf="progress" value="${s.progress}" style="--v:${s.progress}%" aria-label="Fortschritt"><output>${s.progress}%</output><button class="x sbell" data-act="subrem" title="Erinnerung für diese Unteraufgabe stellen" aria-label="Erinnerung stellen">${IC.bell}</button><button class="x si" data-act="subinfo" title="IST-Stand, Wartet auf oder Notiz zu dieser Unteraufgabe" aria-label="Infos zur Unteraufgabe">+</button><button class="x up" data-act="subout" title="Als eigene Aufgabe herauslösen" aria-label="Als eigene Aufgabe herauslösen">${IC.out}</button><button class="x" data-act="subdel" aria-label="Unteraufgabe löschen">${IC.x}</button>${subInfoHTML(s)}</li>`}
+function subHTML(s){return `<li class="sub${s.progress>=100?' ok':''}${SUBF.some(f=>(s[f[0]]||'').trim())?' hasinfo':''}" data-sid="${esc(s.id)}"><button class="ck" data-act="subdone" title="${s.progress>=100?'Wieder öffnen':'Als erledigt markieren (100 %)'}" aria-label="${s.progress>=100?'Wieder öffnen':'Als erledigt markieren'}">${IC.ck}</button><textarea class="stt" data-sf="title" rows="1" aria-label="Unteraufgabe">${esc(s.title)}</textarea><input type="range" min="0" max="100" step="5" data-sf="progress" value="${s.progress}" style="--v:${s.progress}%" aria-label="Fortschritt"><output>${s.progress}%</output><button class="x sbell" data-act="subrem" title="Erinnerung für diese Unteraufgabe stellen" aria-label="Erinnerung stellen">${IC.bell}</button><button class="x si" data-act="subinfo" title="IST-Stand, Wartet auf oder Notiz zu dieser Unteraufgabe" aria-label="Infos zur Unteraufgabe">+</button><button class="x up" data-act="subout" title="Als eigene Aufgabe herauslösen" aria-label="Als eigene Aufgabe herauslösen">${IC.out}</button><button class="x sdel" data-act="subdel" aria-label="Unteraufgabe löschen">${IC.x}</button>${subInfoHTML(s)}</li>`}
 const SECS=[['ist','IST-Stand','[data-f=ist]'],['wait','Wartet auf','[data-f=wait]'],['subs','Unteraufgaben','[data-form=subadd] input'],['desc','Beschreibung','[data-f=desc]'],['notes','Notizen','[data-f=notes]'],['rem','Erinnerung','[data-n=remat]'],['links','Links & Dokumente','[data-n=label]'],['tags','Tags','[data-f=tags]']];
 function bodyHTML(t){
  const ns=t.subs.length,R=st.reveal.get(t.id)||new Set();
@@ -1237,7 +1250,7 @@ list.addEventListener('input',e=>{
  else if(f==='wait'){t.wait=el.value;if(t.wait.trim()&&!t.waitSince)t.waitSince=today();if(!t.wait.trim())t.waitSince=''}else if(f==='tags')return;
  else if(el.dataset.ssf){const s=t.subs.find(x=>x.id===el.closest('[data-sid]').dataset.sid);if(!s)return;s[el.dataset.ssf]=el.value;el.closest('.sub').classList.toggle('hasinfo',SUBF.some(f=>(s[f[0]]||'').trim()))}
  else if(sf){const s=t.subs.find(x=>x.id===el.closest('[data-sid]').dataset.sid);if(!s)return;
-   if(sf==='title')s.title=el.value;else{s.progress=+el.value;el.closest('.sub').classList.toggle('ok',s.progress>=100);const n=card.querySelector('.tot');if(n)n.textContent=total(t)+'%'}}
+   if(sf==='title')s.title=el.value.replace(/\s*\n\s*/g,' ');else{s.progress=+el.value;el.closest('.sub').classList.toggle('ok',s.progress>=100);const n=card.querySelector('.tot');if(n)n.textContent=total(t)+'%'}}
  else return;
  persist(t);paint(t,false);
 });
@@ -1256,7 +1269,7 @@ const EDIT_SEL='.bw [data-f]:is(input:not([type=date]),textarea),.bw [data-sf=ti
 list.addEventListener('focusin',e=>{const el=e.target;if(el.matches?.(EDIT_SEL))el._orig=el.value});
 list.addEventListener('focusout',e=>{const el=e.target;if(!el.matches?.(EDIT_SEL)||el._orig===undefined)return;if(el.value!==el._orig)savedTip(el);el._orig=undefined});
 list.addEventListener('keydown',e=>{const el=e.target;if(!el.matches?.(EDIT_SEL)||e.isComposing)return;
- if(e.key==='Enter'&&!(e.shiftKey&&el.tagName==='TEXTAREA')){e.preventDefault();el.blur()}
+ if(e.key==='Enter'&&!(e.shiftKey&&el.tagName==='TEXTAREA'&&!el.dataset.sf)){e.preventDefault();el.blur()}
  else if(e.key==='Escape'&&el._orig!==undefined&&el.value!==el._orig){e.preventDefault();e.stopPropagation();el.value=el._orig;el.dispatchEvent(new Event('input',{bubbles:true}));if(el.dataset.f==='tags')el.dispatchEvent(new Event('change',{bubbles:true}));el._orig=undefined;el.blur();toast('Änderung verworfen.')}});
 function savedTip(el){const r=el.getBoundingClientRect();if(!r.width)return;let tip=$('#savedTip');if(!tip){tip=document.createElement('div');tip.id='savedTip';tip.innerHTML='<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Gespeichert';document.body.append(tip)}
  tip.style.top=Math.max(4,r.top+Math.min(r.height,40)/2-12)+'px';tip.style.left=Math.max(4,r.right-112)+'px';tip.classList.remove('on');void tip.offsetWidth;tip.classList.add('on');
