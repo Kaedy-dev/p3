@@ -540,6 +540,12 @@ body.dsopen{overflow:hidden}
 @keyframes rbin{from{opacity:0;transform:translate(-50%,-16px)}to{opacity:1;transform:translate(-50%,0)}}
 @keyframes ring{0%,100%{transform:rotate(0)}15%{transform:rotate(16deg)}30%{transform:rotate(-14deg)}45%{transform:rotate(10deg)}60%{transform:rotate(-6deg)}75%{transform:rotate(2deg)}}
 @media(max-width:600px){.remb{flex-wrap:wrap}.rba{width:100%}.rba .btn{flex:1}}
+.cust:empty{display:none}.cust{display:grid;gap:12px;padding:4px 0 14px;border-bottom:1px solid var(--line)}
+.cpre{display:flex;flex-wrap:wrap;gap:6px}.cpre button{display:flex;align-items:center;gap:7px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:4px 10px 4px 5px;font:inherit;font-size:13px;cursor:pointer}
+.cpre i{width:20px;height:20px;border-radius:50%;background:conic-gradient(var(--c) 0 25%,var(--d) 0 40%,var(--b) 0 70%,var(--a) 0);box-shadow:inset 0 0 0 1px rgb(127 127 127/.35)}
+.cpick{display:flex;flex-wrap:wrap;gap:8px 14px}.cpick label{display:flex;align-items:center;gap:7px;font-size:13.5px;cursor:pointer}
+.cpick input{width:30px;height:30px;border:1px solid var(--line);border-radius:8px;padding:2px;background:var(--card);cursor:pointer}
+.cnote{color:var(--mut);font-size:12.5px}
 /* Dialog, Toast */
 .ov{position:fixed;inset:0;background:rgb(5 10 8/.45);display:none;place-items:center;padding:16px;z-index:20}
 .ov.on{display:grid}
@@ -720,8 +726,14 @@ const PR={1:['Hoch','p1'],2:['Mittel','p2'],3:['Niedrig','p3']};
 const LSP='p3.prefs.v1',PREF_DEF={timer:false,bar:false,theme:'auto',bubble:true,bubPos:null,daystart:true};let prefs={...PREF_DEF};try{prefs={...PREF_DEF,...JSON.parse(localStorage.getItem(LSP)||'{}')}}catch(e){}
 if(!prefs.v2){prefs.bar=false;prefs.v2=1;try{localStorage.setItem(LSP,JSON.stringify(prefs))}catch(e){}}/* LIVE-Leiste ab jetzt standardmäßig aus */
 function savePrefs(){try{localStorage.setItem(LSP,JSON.stringify(prefs))}catch(e){}}
-function applyPrefs(){try{bubUI()}catch(e){}const th=prefs.theme==='auto'?'':prefs.theme;if(th)document.documentElement.dataset.theme=th;else delete document.documentElement.dataset.theme;
- const dk=th?th==='dark':matchMedia('(prefers-color-scheme: dark)').matches;document.querySelector('meta[name=theme-color]')?.setAttribute('content',dk?'#07130d':'#ffffff');document.body.classList.toggle('notimer',!prefs.timer);document.body.classList.toggle('nobar',!prefs.bar)}
+const THEMES={'Nacht-Grün':{bg:'#07130d',card:'#0b1a13',ink:'#e6f1ea',acc:'#00a862',band:'#0c2418'},'Graphit':{bg:'#15171a',card:'#1d2024',ink:'#eceff3',acc:'#4dabf7',band:'#1a2230'},'Ozean':{bg:'#0b1622',card:'#10202f',ink:'#e3eef8',acc:'#22b8cf',band:'#0f2a3a'},'Violett':{bg:'#141020',card:'#1c1730',ink:'#ece8f7',acc:'#9775fa',band:'#221a3a'},'Sand':{bg:'#f7f3ec',card:'#fffdf8',ink:'#2b2620',acc:'#c2742f',band:'#f1e6d4'},'Nordisch':{bg:'#eef1f5',card:'#ffffff',ink:'#1f2933',acc:'#5e81ac',band:'#e1e8f0'},'Signal':{bg:'#ffffff',card:'#ffffff',ink:'#111318',acc:'#e8590c',band:'#fff1e6'}};
+const CVARS=['--bg','--card','--ink','--g','--g2','--gt','--mist','--mut','--line','--soft','--tk','--lob'];
+function customVars(c){const dk=lum(c.bg)<.35,mx=(a,p,b)=>`color-mix(in srgb,${a} ${p}%,${b})`;
+ return {'--bg':c.bg,'--card':c.card,'--ink':c.ink,'--g':c.acc,'--g2':dk?mx(c.acc,75,'#fff'):mx(c.acc,82,'#000'),'--gt':mx(c.acc,dk?24:18,c.card),'--mist':c.band,'--mut':mx(c.ink,58,c.bg),'--line':mx(c.ink,dk?13:11,c.bg),'--soft':mx(c.ink,dk?6:4,c.card),'--tk':mx(c.ink,dk?18:12,c.bg),'--lob':mx(c.ink,8,c.bg)}}
+function applyPrefs(){try{bubUI()}catch(e){}const cu=prefs.theme==='custom'&&prefs.custom;const rs=document.documentElement.style;for(const v of CVARS)rs.removeProperty(v);
+ if(cu){const v=customVars(prefs.custom);for(const k in v)rs.setProperty(k,v[k])}
+ const th=cu?(lum(prefs.custom.bg)<.35?'dark':'light'):prefs.theme==='auto'?'':prefs.theme;if(th)document.documentElement.dataset.theme=th;else delete document.documentElement.dataset.theme;
+ const dk=th?th==='dark':matchMedia('(prefers-color-scheme: dark)').matches;document.querySelector('meta[name=theme-color]')?.setAttribute('content',cu?prefs.custom.bg:dk?'#07130d':'#ffffff');document.body.classList.toggle('notimer',!prefs.timer);document.body.classList.toggle('nobar',!prefs.bar)}
 const LS='p3.tasks.v1',LSV='p3.view.v1',LSS='p3.lastsync.v1';
 const isUrl=u=>/^https?:\/\//i.test(u);
 const IC={
@@ -1402,13 +1414,21 @@ function ghPanel(){const el=$('#ghs');if(!el)return;
 $('#setBtn').onclick=()=>{const row=(k,h,d)=>`<label class="setr"><div><b>${h}</b><small>${d}</small></div><input type="checkbox" class="sw" data-p="${k}"${prefs[k]?' checked':''}></label>`;
  const tb=(v,l)=>`<button data-th="${v}" aria-pressed="${prefs.theme===v}">${l}</button>`;
  openDlg(`<h2 id="dlgT">Einstellungen</h2><div class="setl">
- <div class="setr"><div><b>Darstellung</b><small>Hell, dunkel oder wie im System eingestellt.</small></div><div class="seg">${tb('light','Hell')}${tb('dark','Dunkel')}${tb('auto','System')}</div></div>
+ <div class="setr"><div><b>Darstellung</b><small>Hell, dunkel oder wie im System eingestellt.</small></div><div class="seg">${tb('light','Hell')}${tb('dark','Dunkel')}${tb('auto','System')}${tb('custom','Eigene')}</div></div><div class="cust" id="cust"></div><div hidden></div>
  ${row('bar','LIVE-Leiste in der Kopfzeile','Zeigt oben, welche Aufgabe gerade aktiv ist, mit Pause-Knopf.')}
  ${row('bubble','Schwebende Aufgaben-Blase','Kleines Fenster mit der aktiven Aufgabe, frei verschiebbar, mit Reiter zum schnellen Wechseln. Lässt sich auch als eigenes Fenster immer im Vordergrund halten.')}
  ${row('daystart','Tagesstart','Beim ersten Öffnen an einem Werktag (Mo–Fr) zeigt P³ deine empfohlenen Aufgaben für heute. Nur am PC.')}<div class="setr"><div><small>Soll P³ mit Windows starten? In Edge unter <code>edge://apps</code> bei P³ „⋯“ → „Beim Anmelden automatisch starten“, in Chrome unter <code>chrome://apps</code> Rechtsklick → „App beim Anmelden starten“.</small></div><button class="btn" id="dsNow">Jetzt zeigen</button></div>
  ${row('timer','Laufzeit anzeigen','Zeigt neben „LIVE“ an, wie lange die Aufgabe schon läuft. Mitgeschrieben wird die Zeit immer.')}
  </div><div class="ghs" id="ghs"></div><div class="acts"><button class="btn pri" data-close>Fertig</button></div>`);ghPanel();$('#dsNow').onclick=()=>{closeDlg();dayStart(true)};
- for(const b of $('#dlg').querySelectorAll('[data-th]'))b.onclick=()=>{prefs.theme=b.dataset.th;try{localStorage.setItem(LSP,JSON.stringify(prefs))}catch(e){}applyPrefs();for(const x of $('#dlg').querySelectorAll('[data-th]'))x.setAttribute('aria-pressed',x===b)};
+ const custUI=()=>{const box=$('#cust');if(prefs.theme!=='custom'){box.innerHTML='';return}const c=prefs.custom;
+  const F=[['bg','Hintergrund'],['card','Karten'],['ink','Schrift'],['acc','Akzent'],['band','Band oben']];
+  box.innerHTML=`<div class="cpre">${Object.entries(THEMES).map(([n,t])=>`<button data-tp="${n}" title="${n}" style="--a:${t.bg};--b:${t.card};--c:${t.acc};--d:${t.ink}"><i></i><span>${n}</span></button>`).join('')}</div>
+  <div class="cpick">${F.map(([k,l])=>`<label><input type="color" data-ck="${k}" value="${c[k]}"><span>${l}</span></label>`).join('')}</div><small class="cnote">Gilt nur für dieses Gerät. Grau- und Linientöne leitet P³ selbst aus Hintergrund und Schrift ab.</small>`;
+  box.querySelectorAll('[data-tp]').forEach(b=>b.onclick=()=>{prefs.custom={...THEMES[b.dataset.tp]};savePrefs();custUI()});
+  box.querySelectorAll('[data-ck]').forEach(i=>i.oninput=()=>{prefs.custom={...prefs.custom,[i.dataset.ck]:i.value};savePrefs(true)})};
+ const savePrefs=(quiet)=>{try{localStorage.setItem(LSP,JSON.stringify(prefs))}catch(e){}applyPrefs()};
+ for(const b of $('#dlg').querySelectorAll('[data-th]'))b.onclick=()=>{prefs.theme=b.dataset.th;if(b.dataset.th==='custom'&&!prefs.custom){const dk=document.documentElement.dataset.theme==='dark'||(!document.documentElement.dataset.theme&&matchMedia('(prefers-color-scheme: dark)').matches);prefs.custom={...THEMES[dk?'Nacht-Grün':'Nordisch']}}savePrefs();custUI();for(const x of $('#dlg').querySelectorAll('[data-th]'))x.setAttribute('aria-pressed',x===b)};
+ custUI();
  for(const c of $('#dlg').querySelectorAll('[data-p]'))c.onchange=()=>{prefs[c.dataset.p]=c.checked;try{localStorage.setItem(LSP,JSON.stringify(prefs))}catch(e){}applyPrefs()}};
 $('#helpBtn').onclick=()=>openDlg(`<h2 id="dlgT">So funktioniert P³</h2>
  <ul><li><b>Schnell erfassen:</b> oben eintippen, Enter. <code>!hoch</code>, <code>#tag</code> und <code>@15.12.</code> werden erkannt.</li>
@@ -1517,7 +1537,7 @@ function bubUI(){
  if(bub.pip){const w=bub.pip;if(!roomy||bub.open)w.requestAnimationFrame(()=>{if(roomy&&!bub.open)return;/* Fenster darf nicht verschoben werden (Browser-Regel), also nur nach unten wachsen, soweit Platz ist */
    const ul=el.querySelector('.blist ul');el.style.height='auto';ul.style.maxHeight='260px';const want=el.offsetHeight;el.style.height='';ul.style.maxHeight='';
    let dh=want-w.innerHeight;if(dh>0){const sc=w.screen,room=(sc.availTop||0)+sc.availHeight-(w.screenY+w.outerHeight);dh=Math.min(dh,Math.max(0,room))}
-   if(Math.abs(dh)>2)try{w.resizeBy(0,dh);bub.grew=dh>0?true:false}catch(e){}else if(!bub.open)bub.grew=false});bub.pip.document.body.className=document.body.className+' pipbody';const th=document.documentElement.dataset.theme;if(th)bub.pip.document.documentElement.dataset.theme=th;else delete bub.pip.document.documentElement.dataset.theme}
+   if(Math.abs(dh)>2)try{w.resizeBy(0,dh);bub.grew=dh>0?true:false}catch(e){}else if(!bub.open)bub.grew=false});bub.pip.document.body.className=document.body.className+' pipbody';bub.pip.document.documentElement.style.cssText=document.documentElement.style.cssText;const th=document.documentElement.dataset.theme;if(th)bub.pip.document.documentElement.dataset.theme=th;else delete bub.pip.document.documentElement.dataset.theme}
  else if(prefs.bubPos)requestAnimationFrame(()=>bubPlace(prefs.bubPos.x,prefs.bubPos.y));else el.classList.add('up');
 }
 async function bubPip(){
