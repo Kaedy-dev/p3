@@ -505,7 +505,7 @@ body.dsopen{overflow:hidden}
 .gic{display:grid;grid-template-columns:repeat(auto-fill,minmax(34px,1fr));gap:4px;max-height:150px;overflow:auto;padding:2px}
 .gic button{height:34px;border:1px solid transparent;border-radius:8px;background:none;color:var(--ink);cursor:pointer;display:grid;place-items:center}
 .gic button:hover{background:var(--soft)}.gic button[aria-pressed=true]{background:var(--gt);border-color:var(--g);color:var(--g2)}.gic button[hidden]{display:none}
-.tplt b{font-size:14px}
+.tplt b{font-size:14px}.tplt{flex-wrap:wrap}.tplt .gdel{margin-left:auto;font-size:13px;padding:4px 10px;color:var(--hi)}
 .dlg.wide:has(.gsed){max-width:860px}
 .tplh{color:var(--mut);margin:0 0 14px;font-size:14px}
 .tplw{display:grid;grid-template-columns:200px 1fr;gap:18px;min-height:280px}
@@ -1096,7 +1096,7 @@ function gsty(g){const c=gcol(g),o=gsOf(g),l=(lum(c)+(o?.c2?lum(o.c2):lum(c)))/2
 const FLAGI='<path d="M5 2a1 1 0 0 1 1 1v1h11.4a1 1 0 0 1 .8 1.6L16 9l2.2 3.4a1 1 0 0 1-.8 1.6H6v7a1 1 0 1 1-2 0V3a1 1 0 0 1 1-1z" fill="currentColor" stroke="none"/>';
 function gico(g,sz=12){const o=gsOf(g),ic=o?.i&&GICO[o.i];return `<svg class="gi" width="${sz}" height="${sz}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ic?ic[0]:FLAGI}</svg>`}
 const gsw=(g,sz=11)=>`<i class="gsw" style="${gsty(g)}">${gsOf(g)?.i?gico(g,sz):''}</i>`;
-function groups(){return [...new Set([...st.tasks.values()].flatMap(t=>t.groups))].sort((a,b)=>a.localeCompare(b,'de'))}
+function groups(){const m=new Map();const add=g=>{const k=String(g).toLowerCase();if(g&&!m.has(k))m.set(k,g)};for(const t of st.tasks.values())t.groups.forEach(add);try{Object.keys(tpl.items).forEach(add);Object.keys(gsty_.items).forEach(add)}catch(e){}return [...m.values()].sort((a,b)=>a.localeCompare(b,'de'))}
 function setGroup(t,g,card){g=(g||'').trim().slice(0,40);
  if(!g)t.groups=[];else{const ex=groups().find(x=>x.toLowerCase()===g.toLowerCase())||g;t.groups=t.groups.includes(ex)?t.groups.filter(x=>x!==ex):[...t.groups,ex].slice(0,8)}
  t.group=t.groups[0]||'';const added=g&&t.groups.some(x=>x.toLowerCase()===g.toLowerCase());persist(t,{quiet:true});
@@ -1671,10 +1671,12 @@ function openTpl(sel){
   $('#tplNew').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();e.stopPropagation();const v=e.target.value.trim().slice(0,40);if(!v)return;if(!names.some(n=>n.toLowerCase()===v.toLowerCase()))names.push(v);cur=names.find(n=>n.toLowerCase()===v.toLowerCase());nav();ed();setTimeout(()=>$('#tplTa')?.focus(),30)}}};
  const ed=()=>{const box=$('#tple');if(!cur){box.innerHTML='<p class="tplh">Leg links eine Gruppe an, z. B. „Konstruktion“.</p>';return}
   const l=tplOf(cur)||[];
-  box.innerHTML=`${gsEditor(cur)}<div class="tplt"><b>Vorlage</b><small>Ein Punkt pro Zeile</small></div><textarea id="tplTa" rows="9" placeholder="z. B.\n3D-Modell erstellen\nZeichnungen erstellen\nDXFs ablegen\nLaserteile bestellen">${esc(l.join('\n'))}</textarea>
+  const used=[...st.tasks.values()].some(t=>t.groups.some(x=>x.toLowerCase()===cur.toLowerCase()));
+  box.innerHTML=`${gsEditor(cur)}<div class="tplt"><b>Vorlage</b><small>Ein Punkt pro Zeile</small>${used?'':'<button class="btn gdel" id="gDel" title="Gruppe wird von keiner Aufgabe genutzt">Gruppe entfernen</button>'}</div><textarea id="tplTa" rows="9" placeholder="z. B.\n3D-Modell erstellen\nZeichnungen erstellen\nDXFs ablegen\nLaserteile bestellen">${esc(l.join('\n'))}</textarea>
   <div class="tplf"><small id="tplS">${l.length?`${l.length} Punkte`:'Noch leer'}</small><span id="tplB"></span></div>`;
   const ft=()=>{const n=[...st.tasks.values()].filter(t=>!isDone(t)&&t.groups.some(x=>x.toLowerCase()===cur.toLowerCase())&&tplMissing(t,cur).length).length;$('#tplB').innerHTML=n?`<button class="btn" id="tplAll">In ${n} offene Aufgabe${n>1?'n':''} übernehmen</button>`:'';
    $('#tplAll')&&($('#tplAll').onclick=()=>{let k=0;for(const t of st.tasks.values())if(!isDone(t)&&t.groups.some(x=>x.toLowerCase()===cur.toLowerCase())){const m=tplMissing(t,cur);if(m.length){const base=t.subs.length?0:t.progress;for(const x of m)t.subs.push({id:uid(),title:x,progress:base});persist(t,{quiet:true});k++}}render();toast(`Vorlage in ${k} Aufgabe${k>1?'n':''} übernommen.`);ft()})};
+  $('#gDel')&&($('#gDel').onclick=()=>{const k=cur.toLowerCase();for(const o of [tpl.items,gsty_.items])for(const x of Object.keys(o))if(x.toLowerCase()===k)delete o[x];tplSave();gsSave();const i=names.findIndex(n=>n.toLowerCase()===k);if(i>=0)names.splice(i,1);cur=names[0]||'';nav();ed();render()});
   gsBind(cur,()=>{nav();const pv=$('#gsPrev');if(pv)pv.outerHTML=gsPrev(cur);render();try{bubUI()}catch(e){}});
   const ta=$('#tplTa');ta.addEventListener('input',()=>{const v=ta.value.split('\n').map(x=>x.trim()).filter(Boolean);const k=Object.keys(tpl.items).find(x=>x.toLowerCase()===cur.toLowerCase())||cur;if(v.length)tpl.items[k]=v.slice(0,40);else delete tpl.items[k];tplSave();$('#tplS').textContent=v.length?`${v.length} Punkte · gespeichert`:'Noch leer';const c=$('#tpln').querySelector(`[aria-pressed=true] small`);if(c)c.textContent=v.length||'';ft()});
   ta.addEventListener('keydown',e=>{if(e.key==='Enter')e.stopPropagation()},true);
