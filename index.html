@@ -505,6 +505,9 @@ body.dsopen{overflow:hidden}
 .gic{display:grid;grid-template-columns:repeat(auto-fill,minmax(34px,1fr));gap:4px;max-height:150px;overflow:auto;padding:2px}
 .gic button{height:34px;border:1px solid transparent;border-radius:8px;background:none;color:var(--ink);cursor:pointer;display:grid;place-items:center}
 .gic button:hover{background:var(--soft)}.gic button[aria-pressed=true]{background:var(--gt);border-color:var(--g);color:var(--g2)}.gic button[hidden]{display:none}
+.gname{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.gname label{display:flex;align-items:center;gap:10px;flex:1;min-width:220px}.gname label span{font-size:13px;color:var(--mut);width:52px}
+.gname input{flex:1;border:1px solid var(--line);border-radius:9px;background:none;padding:6px 10px;font:600 17px "Space Grotesk",Inter,sans-serif;color:var(--ink)}.gname input:hover{border-color:var(--line)}.gname input:focus{border-color:var(--g);outline:none;background:var(--bg)}
+.gname small{color:var(--mut);font-size:12.5px}.gname .gdel{font-size:13px;padding:5px 12px;color:var(--hi)}.gname .gdel.sure{background:var(--hi);color:#fff;border-color:var(--hi)}
 .tplt b{font-size:14px}.tplt{flex-wrap:wrap}.tplt .gdel{margin-left:auto;font-size:13px;padding:4px 10px;color:var(--hi)}
 .dlg.wide:has(.gsed){max-width:860px}
 .tplh{color:var(--mut);margin:0 0 14px;font-size:14px}
@@ -1672,12 +1675,15 @@ function openTpl(sel){
   $('#tplNew').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();e.stopPropagation();const v=e.target.value.trim().slice(0,40);if(!v)return;if(!names.some(n=>n.toLowerCase()===v.toLowerCase()))names.push(v);cur=names.find(n=>n.toLowerCase()===v.toLowerCase());nav();ed();setTimeout(()=>$('#tplTa')?.focus(),30)}}};
  const ed=()=>{const box=$('#tple');if(!cur){box.innerHTML='<p class="tplh">Leg links eine Gruppe an, z. B. „Konstruktion“.</p>';return}
   const l=tplOf(cur)||[];
-  const used=[...st.tasks.values()].some(t=>t.groups.some(x=>x.toLowerCase()===cur.toLowerCase()));
-  box.innerHTML=`${gsEditor(cur)}<div class="tplt"><b>Vorlage</b><small>Ein Punkt pro Zeile</small>${used?'':'<button class="btn gdel" id="gDel" title="Gruppe wird von keiner Aufgabe genutzt">Gruppe entfernen</button>'}</div><textarea id="tplTa" rows="9" placeholder="z. B.\n3D-Modell erstellen\nZeichnungen erstellen\nDXFs ablegen\nLaserteile bestellen">${esc(l.join('\n'))}</textarea>
+  const nUse=[...st.tasks.values()].filter(t=>t.groups.some(x=>x.toLowerCase()===cur.toLowerCase())).length;
+  box.innerHTML=`<div class="gname"><label><span>Name</span><input id="gName" value="${esc(cur)}" maxlength="40" aria-label="Gruppenname"></label><small>${nUse?`an ${nUse} Aufgabe${nUse>1?'n':''}`:'an keiner Aufgabe'}</small><button class="btn gdel" id="gDel">Löschen</button></div>${gsEditor(cur)}<div class="tplt"><b>Vorlage</b><small>Ein Punkt pro Zeile</small></div><textarea id="tplTa" rows="9" placeholder="z. B.\n3D-Modell erstellen\nZeichnungen erstellen\nDXFs ablegen\nLaserteile bestellen">${esc(l.join('\n'))}</textarea>
   <div class="tplf"><small id="tplS">${l.length?`${l.length} Punkte`:'Noch leer'}</small><span id="tplB"></span></div>`;
   const ft=()=>{const n=[...st.tasks.values()].filter(t=>!isDone(t)&&t.groups.some(x=>x.toLowerCase()===cur.toLowerCase())&&tplMissing(t,cur).length).length;$('#tplB').innerHTML=n?`<button class="btn" id="tplAll">In ${n} offene Aufgabe${n>1?'n':''} übernehmen</button>`:'';
    $('#tplAll')&&($('#tplAll').onclick=()=>{let k=0;for(const t of st.tasks.values())if(!isDone(t)&&t.groups.some(x=>x.toLowerCase()===cur.toLowerCase())){const m=tplMissing(t,cur);if(m.length){const base=t.subs.length?0:t.progress;for(const x of m)t.subs.push({id:uid(),title:x,progress:base});persist(t,{quiet:true});k++}}render();toast(`Vorlage in ${k} Aufgabe${k>1?'n':''} übernommen.`);ft()})};
-  $('#gDel')&&($('#gDel').onclick=()=>{const k=cur.toLowerCase();for(const o of [tpl.items,gsty_.items])for(const x of Object.keys(o))if(x.toLowerCase()===k)delete o[x];tplSave();gsSave();const i=names.findIndex(n=>n.toLowerCase()===k);if(i>=0)names.splice(i,1);cur=names[0]||'';nav();ed();render()});
+  const gn=$('#gName');const doRen=()=>{const nv=gn.value.trim().slice(0,40);if(!nv||nv===cur)return void(gn.value=cur);const r=gRename(cur,nv);const i=names.findIndex(n=>n.toLowerCase()===cur.toLowerCase());if(i>=0)names.splice(i,1);if(!names.some(n=>n.toLowerCase()===r.toLowerCase()))names.push(r);names.sort((a,b)=>a.localeCompare(b,'de'));cur=r;nav();ed();savedTip($('#gName'))};
+  gn.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();e.stopPropagation();gn.blur()}if(e.key==='Escape'){e.stopPropagation();gn.value=cur;gn.blur()}};gn.onblur=doRen;
+  $('#gDel').onclick=e=>{const b=e.currentTarget;if(!b.classList.contains('sure')){b.classList.add('sure');b.textContent=nUse?`Wirklich? Wird von ${nUse} Aufgabe${nUse>1?'n':''} entfernt`:'Wirklich löschen?';setTimeout(()=>{if(b.isConnected){b.classList.remove('sure');b.textContent='Löschen'}},4000);return}
+   gDelete(cur);const k=cur.toLowerCase();const i=names.findIndex(n=>n.toLowerCase()===k);if(i>=0)names.splice(i,1);cur=names[0]||'';nav();ed()};
   gsBind(cur,()=>{nav();const pv=$('#gsPrev');if(pv)pv.outerHTML=gsPrev(cur);render();try{bubUI()}catch(e){}});
   const ta=$('#tplTa');ta.addEventListener('input',()=>{const v=ta.value.split('\n').map(x=>x.trim()).filter(Boolean);const k=Object.keys(tpl.items).find(x=>x.toLowerCase()===cur.toLowerCase())||cur;if(v.length)tpl.items[k]=v.slice(0,40);else delete tpl.items[k];tplSave();$('#tplS').textContent=v.length?`${v.length} Punkte · gespeichert`:'Noch leer';const c=$('#tpln').querySelector(`[aria-pressed=true] small`);if(c)c.textContent=v.length||'';ft()});
   ta.addEventListener('keydown',e=>{if(e.key==='Enter')e.stopPropagation()},true);
@@ -1686,6 +1692,18 @@ function openTpl(sel){
 }
 $('#tplBtn').onclick=()=>openTpl();
 
+
+function gRename(from,to){const fk=from.toLowerCase();const ex=groups().find(x=>x.toLowerCase()===to.toLowerCase()&&x.toLowerCase()!==fk);const target=ex||to;
+ for(const t of st.tasks.values())if(t.groups.some(x=>x.toLowerCase()===fk)){t.groups=[...new Set(t.groups.map(x=>x.toLowerCase()===fk?target:x))];t.group=t.groups[0]||'';persist(t,{quiet:true})}
+ for(const [o,save] of [[tpl.items,tplSave],[gsty_.items,gsSave]]){const k=Object.keys(o).find(x=>x.toLowerCase()===fk);if(k){if(!Object.keys(o).some(x=>x.toLowerCase()===target.toLowerCase()&&x!==k))o[target]=o[k];if(k!==target)delete o[k];save()}}
+ if(st.view.group&&st.view.group.toLowerCase()===fk){st.view.group=target;saveView()}
+ render();toast(ex?`„${from}“ mit „${ex}“ zusammengelegt.`:`Gruppe umbenannt in „${target}“.`);return target}
+function gDelete(g){const fk=g.toLowerCase();const snap=[...st.tasks.values()].filter(t=>t.groups.some(x=>x.toLowerCase()===fk)).map(t=>JSON.parse(JSON.stringify(t)));
+ const so={tpl:JSON.parse(JSON.stringify(tpl.items)),gs:JSON.parse(JSON.stringify(gsty_.items))};
+ for(const t of st.tasks.values())if(t.groups.some(x=>x.toLowerCase()===fk)){t.groups=t.groups.filter(x=>x.toLowerCase()!==fk);t.group=t.groups[0]||'';persist(t,{quiet:true})}
+ for(const [o,save] of [[tpl.items,tplSave],[gsty_.items,gsSave]]){for(const x of Object.keys(o))if(x.toLowerCase()===fk)delete o[x];save()}
+ if(st.view.group&&st.view.group.toLowerCase()===fk){st.view.group='';saveView()}
+ render();toast(`Gruppe „${g}“ gelöscht.${snap.length?` Die ${snap.length} Aufgabe${snap.length>1?'n bleiben':' bleibt'} erhalten.`:''}`,()=>{for(const x of snap){const r=norm(x);st.tasks.set(r.id,r);persist(r,{quiet:true})}tpl.items=so.tpl;gsty_.items=so.gs;tplSave();gsSave();render();if($('#tpln'))openTpl(g)})}
 const GPAL=['#2f6fed','#1c7ed6','#0b7285','#0f8f9a','#00a862','#2b8a3e','#82c91e','#f2b33d','#f08c00','#e8590c','#e5383b','#c2255c','#d6336c','#b1449e','#7c4ddb','#5f3dc4','#a6761d','#5f6b7a','#343a40'];
 const GKOMBI=[['#2f6fed','#00a862'],['#7c4ddb','#d6336c'],['#e8590c','#f2b33d'],['#0f8f9a','#82c91e'],['#1c7ed6','#7c4ddb'],['#e5383b','#e8590c'],['#00a862','#0b7285'],['#343a40','#5f6b7a'],['#c2255c','#f08c00'],['#5f3dc4','#1c7ed6']];
 const gsPrev=g=>`<div class="gprev" id="gsPrev"><span class="nflag" style="${gsty(g)}">${gico(g,13)}${esc(g)}</span><span class="flag" style="${gsty(g)}">${gico(g,12)}<span>${esc(g)}</span></span>${gsw(g,12)}</div>`;
