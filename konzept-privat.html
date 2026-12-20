@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>P³ Konzept – Privatbereich</title>
+<meta name="claude:search" content="Interaktives Konzept-Mockup für einen Privatbereich eines Aufgabenplaners. Drei Ansichten: ein Hauptmenü im Stil eines Spielmenüs zur Wahl zwischen Arbeit und Privat, eine Wandtafel-Ansicht für ein Tablet mit Haushaltsaufgaben und Einkaufsliste sowie zwei Handy-Ansichten. Dunkles Design mit grünen und warmen orangen Akzenten.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#07130d;--ink:#e6f1ea;--mut:#8fa699;--line:#1b2e24;--card:#0b1a13;--soft:#0f2219;
+  --g:#00a862;--g2:#2fd38c;
+  --w:#ff9a5c;--w2:#ffc58f;--wd:#2a160b;   /* Privat: warmes Orange */
+  --f:#c99bff;                              /* Partnerin */
+  --p:#2fd38c;                              /* Philip */
+}
+*{box-sizing:border-box;margin:0}
+body{font-family:Inter,system-ui,sans-serif;background:#030805;color:var(--ink);min-height:100vh}
+h1,h2,h3,.disp{font-family:"Space Grotesk",Inter,system-ui,sans-serif}
+button{font:inherit;color:inherit;cursor:pointer}
+
+/* --- Konzept-Navigation --- */
+.nav{position:sticky;top:0;z-index:50;display:flex;gap:6px;align-items:center;padding:10px 16px;background:rgb(3 8 5/.85);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.nav b{margin-right:12px;font-family:"Space Grotesk";letter-spacing:.02em}
+.nav b small{color:var(--mut);font-weight:400;margin-left:6px}
+.nav button{background:none;border:1px solid var(--line);border-radius:999px;padding:6px 14px;color:var(--mut)}
+.nav button[aria-pressed=true]{background:var(--ink);color:#07130d;border-color:var(--ink)}
+.view{display:none;padding:24px 16px 60px}
+.view.on{display:block}
+.cap{max-width:1280px;margin:0 auto 14px;color:var(--mut);font-size:14px;line-height:1.5}
+.cap strong{color:var(--ink)}
+
+/* ================= 1. Bereichsauswahl ================= */
+.menu{position:relative;max-width:1280px;aspect-ratio:16/9;margin:0 auto;border-radius:18px;overflow:hidden;
+  background:radial-gradient(120% 90% at 20% 30%,#0b2a1b 0,transparent 55%),radial-gradient(110% 90% at 85% 70%,#2c1609 0,transparent 55%),#040a07;
+  display:grid;grid-template-rows:auto 1fr auto;padding:4% 6% 3%;isolation:isolate;perspective:1400px}
+.menu canvas{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+.mhead{display:flex;align-items:center;justify-content:space-between}
+.logo{display:flex;align-items:center;gap:14px}
+.logo i{width:52px;height:52px;border-radius:15px;background:var(--ink);color:#07130d;display:grid;place-items:center;font:700 26px "Space Grotesk";font-style:normal;position:relative}
+.logo i sup{font-size:14px;position:absolute;top:8px;right:9px}
+.logo span{font:600 13px "Space Grotesk";letter-spacing:.32em;color:var(--mut)}
+.who{display:flex;gap:-6px}
+.av{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font:700 13px "Space Grotesk";color:#07130d;border:2px solid #040a07}
+.av.p{background:var(--p)}.av.f{background:var(--f);margin-left:-8px}
+.mtitle{align-self:end;text-align:center;margin-bottom:3%}
+.mtitle h1{font-size:clamp(20px,3vw,40px);font-weight:600;letter-spacing:.01em}
+.mtitle p{color:var(--mut);margin-top:6px;font-size:clamp(12px,1.2vw,15px)}
+.tiles{display:flex;justify-content:center;gap:4%;align-items:stretch;height:100%;max-height:430px}
+.tile{position:relative;width:34%;border-radius:26px;padding:3% 3% 2.6%;border:1px solid rgb(255 255 255/.08);
+  background:linear-gradient(160deg,rgb(255 255 255/.06),rgb(255 255 255/.01));
+  transform-style:preserve-3d;transition:transform .35s cubic-bezier(.2,.8,.2,1),box-shadow .35s,opacity .35s,filter .35s;
+  display:flex;flex-direction:column;text-align:left;opacity:.55;filter:saturate(.6)}
+.tile .ico{width:72px;height:72px;border-radius:22px;display:grid;place-items:center;margin-bottom:auto;transform:translateZ(40px)}
+.tile .ico svg{width:38px;height:38px}
+.tile h2{font-size:clamp(24px,3.2vw,46px);font-weight:700;transform:translateZ(30px);margin-top:18px}
+.tile .sub{color:var(--mut);font-size:clamp(12px,1.1vw,14px);margin-top:4px;transform:translateZ(20px)}
+.tile .stats{display:flex;gap:18px;margin-top:18px;transform:translateZ(20px)}
+.tile .stats div{font-size:12px;color:var(--mut)}
+.tile .stats b{display:block;font:700 22px "Space Grotesk";color:var(--ink)}
+.tile .ring{position:absolute;top:8%;right:8%;width:64px;height:64px;transform:translateZ(35px)}
+.tile .ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.tile .ring em{position:absolute;inset:0;display:grid;place-items:center;font:600 13px "Space Grotesk";font-style:normal}
+.tile.work .ico{background:linear-gradient(140deg,var(--g2),var(--g));color:#04140b}
+.tile.home .ico{background:linear-gradient(140deg,var(--w2),var(--w));color:#2a1206}
+.tile.sel{opacity:1;filter:none}
+.tile.work.sel{box-shadow:0 0 0 2px var(--g2),0 30px 80px -20px rgb(47 211 140/.55)}
+.tile.home.sel{box-shadow:0 0 0 2px var(--w),0 30px 80px -20px rgb(255 154 92/.55)}
+.tile.sel::after{content:"";position:absolute;inset:-1px;border-radius:inherit;pointer-events:none;
+  background:linear-gradient(115deg,transparent 30%,rgb(255 255 255/.16) 50%,transparent 70%) 0 0/250% 100%;animation:shine 2.8s infinite}
+@keyframes shine{from{background-position:120% 0}to{background-position:-120% 0}}
+.tile .press{position:absolute;left:3%;right:3%;bottom:-46px;text-align:center;font:600 13px "Space Grotesk";letter-spacing:.2em;color:var(--mut);opacity:0;transition:opacity .3s}
+.tile.sel .press{opacity:1;animation:blink 1.6s infinite}
+@keyframes blink{50%{opacity:.35}}
+.tile .badge{position:absolute;top:-12px;left:24px;background:var(--w);color:#2a1206;font:700 11px "Space Grotesk";letter-spacing:.08em;padding:5px 10px;border-radius:999px;transform:translateZ(50px)}
+.mfoot{display:flex;justify-content:center;gap:26px;color:var(--mut);font-size:12px;margin-top:56px}
+.mfoot kbd{font:600 11px "Space Grotesk";border:1px solid var(--line);border-bottom-width:2px;border-radius:6px;padding:2px 7px;margin-right:6px;color:var(--ink)}
+.add{position:absolute;right:3%;bottom:4%;border:1px dashed rgb(255 255 255/.15);background:none;color:var(--mut);border-radius:14px;padding:10px 14px;font-size:12px}
+.flash{position:absolute;inset:0;pointer-events:none;opacity:0;z-index:5}
+.flash.go{animation:flash .9s forwards}
+@keyframes flash{0%{opacity:0;transform:scale(.4);border-radius:50%}40%{opacity:1}100%{opacity:0;transform:scale(1.8)}}
+.toast{position:absolute;left:50%;bottom:6%;transform:translateX(-50%);background:var(--ink);color:#07130d;padding:10px 18px;border-radius:999px;font-weight:600;font-size:14px;opacity:0;transition:opacity .3s;z-index:6}
+.toast.on{opacity:1}
+
+/* ================= 2. Tablet-Wand ================= */
+.tabwrap{max-width:1280px;margin:0 auto}
+.tablet{position:relative;aspect-ratio:1280/800;border-radius:34px;padding:22px;background:#111;box-shadow:0 0 0 2px #222,0 40px 90px -30px #000}
+.screen{height:100%;border-radius:16px;overflow:hidden;background:#140d08;color:#fbeee4;display:grid;grid-template-columns:300px 1fr 300px;grid-template-rows:auto 1fr;font-size:15px;position:relative;
+  --line:#33231a;--mut:#b49a88;--card:#1d140e;--soft:#261a12}
+.screen.night{filter:brightness(.45) saturate(.6)}
+.top{grid-column:1/-1;display:flex;align-items:center;gap:18px;padding:16px 22px;border-bottom:1px solid var(--line)}
+.clock{font:600 34px "Space Grotesk";letter-spacing:-.01em}
+.date{color:var(--mut);line-height:1.25;font-size:14px}
+.date b{color:#fbeee4;display:block;font-size:16px}
+.chips{margin-left:auto;display:flex;gap:8px}
+.chip{display:flex;align-items:center;gap:8px;padding:8px 14px 8px 8px;border-radius:999px;background:var(--soft);border:1px solid var(--line);font-weight:600}
+.chip .av{width:28px;height:28px;font-size:12px;border:0;margin:0}
+.chip[aria-pressed=true]{background:#fbeee4;color:#140d08}
+.chip.all{padding-left:14px}
+.areaBtn{width:44px;height:44px;border-radius:14px;background:var(--soft);border:1px solid var(--line);display:grid;place-items:center}
+.col{padding:18px 20px;overflow:auto;border-right:1px solid var(--line)}
+.col:last-child{border-right:0}
+.col h3{font-size:13px;letter-spacing:.16em;text-transform:uppercase;color:var(--mut);margin-bottom:12px;display:flex;justify-content:space-between}
+.col h3 span{color:var(--w)}
+.task{display:flex;align-items:center;gap:14px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:10px;min-height:64px;transition:opacity .3s,transform .3s}
+.task .ck{flex:none;width:34px;height:34px;border-radius:50%;border:2.5px solid var(--mut);background:none;display:grid;place-items:center}
+.task.done{opacity:.4}
+.task.done .ck{background:var(--w);border-color:var(--w)}
+.task.done .ck::after{content:"";width:12px;height:7px;border:3px solid #2a1206;border-top:0;border-right:0;transform:rotate(-45deg) translate(1px,-2px)}
+.task.done .tt{text-decoration:line-through}
+.task .tt{flex:1;font-weight:600;line-height:1.25}
+.task .tt small{display:block;color:var(--mut);font-weight:400;font-size:12.5px;margin-top:3px}
+.task .av{width:28px;height:28px;font-size:11px;border-color:var(--card)}
+.task .av + .av{margin-left:-10px}
+.rep{display:inline-flex;align-items:center;gap:4px;color:var(--w2)}
+.mid{display:grid;grid-template-rows:auto 1fr;padding:0}
+.mid .heute{padding:18px 22px 6px}
+.hero{display:flex;align-items:center;gap:20px;background:linear-gradient(120deg,#3a1f0f,#24150c);border:1px solid #4a2c18;border-radius:20px;padding:18px 20px;margin-bottom:16px}
+.hero .ring{width:78px;height:78px;position:relative;flex:none}
+.hero .ring svg{transform:rotate(-90deg)}
+.hero .ring em{position:absolute;inset:0;display:grid;place-items:center;font:700 18px "Space Grotesk";font-style:normal}
+.hero p{color:var(--mut);font-size:14px;margin-top:3px}
+.hero h2{font-size:22px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.shop .task{min-height:52px;padding:10px 12px}
+.shop .task .ck{width:28px;height:28px;border-radius:9px}
+.fab{position:absolute;right:26px;bottom:24px;height:68px;padding:0 28px 0 22px;border-radius:999px;border:0;background:var(--w);color:#2a1206;font:700 18px "Space Grotesk";display:flex;align-items:center;gap:10px;box-shadow:0 14px 40px -10px rgb(255 154 92/.7)}
+.fab svg{width:26px;height:26px}
+.mic{position:absolute;right:250px;bottom:30px;width:56px;height:56px;border-radius:50%;border:1px solid var(--line);background:var(--soft);display:grid;place-items:center}
+.sheet{position:absolute;inset:0;background:rgb(0 0 0/.55);display:none;align-items:flex-end;justify-content:center;z-index:5}
+.sheet.on{display:flex}
+.sheet form{width:min(720px,92%);background:#21160f;border:1px solid var(--line);border-radius:26px 26px 0 0;padding:24px 26px 28px;animation:up .3s}
+@keyframes up{from{transform:translateY(40px);opacity:0}}
+.sheet input{width:100%;font:600 24px Inter;background:var(--soft);border:1px solid var(--line);color:#fbeee4;border-radius:16px;padding:16px 18px;outline:none}
+.sheet input:focus{border-color:var(--w)}
+.sheet label{display:block;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--mut);margin:18px 0 8px}
+.seg{display:flex;gap:8px;flex-wrap:wrap}
+.seg button{border:1px solid var(--line);background:var(--soft);border-radius:14px;padding:12px 18px;font-weight:600;min-width:90px}
+.seg button[aria-pressed=true]{background:#fbeee4;color:#140d08}
+.sheet .row{display:flex;justify-content:flex-end;gap:10px;margin-top:22px}
+.sheet .row button{border-radius:14px;padding:14px 24px;font-weight:700;border:1px solid var(--line);background:none}
+.sheet .row .ok{background:var(--w);color:#2a1206;border:0}
+.night-hint{position:absolute;left:22px;bottom:22px;color:var(--mut);font-size:12px}
+.night-hint button{background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:6px 10px;margin-left:6px;font-size:12px}
+
+/* ================= 3. Handy ================= */
+.phones{display:flex;gap:40px;justify-content:center;flex-wrap:wrap}
+.phone{width:340px;height:720px;border-radius:44px;background:#111;padding:12px;box-shadow:0 0 0 2px #222,0 40px 80px -30px #000}
+.ps{height:100%;border-radius:34px;overflow:hidden;position:relative;display:flex;flex-direction:column}
+.ps.home{background:#140d08;color:#fbeee4;--line:#33231a;--mut:#b49a88;--card:#1d140e;--soft:#261a12}
+.ps.work{background:#07130d}
+.ps .sb{display:flex;justify-content:space-between;padding:14px 24px 6px;font-size:12px;font-weight:600}
+.ps .ph{padding:8px 20px 12px;display:flex;align-items:center;gap:10px}
+.ps .ph h2{font-size:22px;flex:1}
+.ps .list{padding:0 14px;flex:1;overflow:hidden}
+.ps .task{min-height:54px;padding:10px 12px;border-radius:14px}
+.ps .task .ck{width:26px;height:26px}
+.ps.work .task{background:var(--card);border-color:#1b2e24}
+.bar{display:flex;margin:10px 14px 14px;background:rgb(255 255 255/.06);border-radius:18px;padding:5px;position:relative}
+.bar button{flex:1;border:0;background:none;padding:11px;border-radius:14px;font-weight:700;font-family:"Space Grotesk";display:flex;gap:7px;justify-content:center;align-items:center;color:var(--mut)}
+.bar button.on{background:#fbeee4;color:#140d08}
+.ps.work .bar button.on{background:var(--ink);color:#07130d}
+.bar button svg{width:17px;height:17px}
+.pfab{position:absolute;right:18px;bottom:86px;width:56px;height:56px;border-radius:18px;border:0;background:var(--w);color:#2a1206;font-size:28px;font-weight:600}
+.ps.work .pfab{background:var(--g2);color:#04140b}
+.pnote{text-align:center;color:var(--mut);font-size:13px;margin-top:12px;max-width:340px}
+.sect{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--mut);margin:12px 6px 8px}
+
+/* ================= 4. Finanzen ================= */
+.fin{position:absolute;inset:0;z-index:4;background:#140d08;display:grid;place-items:center}
+.pin{text-align:center}
+.pin h2{font-size:22px;margin:10px 0 4px}
+.pin p{color:var(--mut);font-size:14px}
+.dots{display:flex;gap:14px;justify-content:center;margin:22px 0}
+.dots i{width:16px;height:16px;border-radius:50%;border:2px solid var(--mut)}
+.dots i.on{background:var(--w);border-color:var(--w)}
+.dots.err{animation:shake .4s}
+@keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.pad{display:grid;grid-template-columns:repeat(3,76px);gap:12px;justify-content:center}
+.pad button{height:76px;border-radius:50%;border:1px solid var(--line);background:var(--soft);font:600 26px "Space Grotesk"}
+.pad button:empty{visibility:hidden}
+.lock{width:52px;height:52px;border-radius:16px;background:var(--soft);border:1px solid var(--line);display:inline-grid;place-items:center}
+.dash{position:absolute;inset:0;z-index:3;padding:22px 26px;display:grid;grid-template-columns:1.1fr 1fr;gap:20px;grid-template-rows:auto auto;align-content:start}
+.dash header{grid-column:1/-1;display:flex;align-items:center;gap:14px}
+.dash header h2{font-size:24px;flex:1}
+.dash header small{color:var(--mut);font-size:13px}
+.dash header button{border:1px solid var(--line);background:var(--soft);border-radius:12px;padding:10px 14px;font-weight:600}
+.box{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px}
+.big{display:flex;gap:26px;margin-bottom:18px}
+.big div{font-size:13px;color:var(--mut)}
+.big b{display:block;font:700 30px "Space Grotesk";color:#fbeee4}
+.big .left b{color:var(--w)}
+.bud{display:grid;grid-template-columns:120px 1fr 92px;gap:10px;align-items:center;margin:18px 0;font-size:15px}
+.bud .tr{height:12px;border-radius:99px;background:var(--soft);overflow:hidden}
+.bud .tr i{display:block;height:100%;border-radius:99px;background:var(--w2)}
+.bud .tr i.over{background:#ff6b6f}
+.bud em{font-style:normal;text-align:right;color:var(--mut);font-size:13px}
+.bars{display:flex;align-items:flex-end;gap:12px;height:250px;margin-top:14px}
+.bars div{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12px;color:var(--mut);height:100%;justify-content:flex-end}
+.bars i{width:100%;border-radius:8px 8px 3px 3px;background:#4a2c18}
+.bars div:last-child i{background:var(--w)}
+.note{color:var(--mut);font-size:12px;margin-top:14px}
+
+/* Tablet-Vollbild (?tablet) */
+body.k .nav,body.k .cap,body.k .night-hint{display:none}
+body.k .view{padding:0}
+body.k .tabwrap{max-width:none}
+body.k .tablet{aspect-ratio:auto;height:100vh;padding:0;border-radius:0;box-shadow:none;background:none}
+body.k .screen{border-radius:0}
+.kbar{display:none;position:fixed;left:50%;bottom:10px;transform:translateX(-50%);z-index:60;gap:6px;background:rgb(0 0 0/.55);padding:5px;border-radius:999px}
+body.k .kbar{display:flex}
+.kbar button{border:0;background:none;color:#b49a88;padding:8px 14px;border-radius:999px;font-size:13px;font-weight:600}
+.kbar button[aria-pressed=true]{background:#fbeee4;color:#140d08}
+</style>
+</head>
+<body>
+
+<div class="nav">
+  <b>P³ · Privatbereich<small>Konzept-Mockup, nicht die echte App</small></b>
+  <button data-v="v1" aria-pressed="true">1 · Bereichsauswahl</button>
+  <button data-v="v2" aria-pressed="false">2 · Tablet an der Wand</button>
+  <button data-v="v3" aria-pressed="false">3 · Handy</button>
+  <button data-v="v4" aria-pressed="false">4 · Finanzen (PIN)</button>
+</div>
+
+<!-- ============ 1 ============ -->
+<section class="view on" id="v1">
+  <p class="cap"><strong>Bereichsauswahl wie ein Spiele-Hauptmenü.</strong> Erscheint beim Start (oder über das P³-Logo). Mit <kbd>←</kbd> <kbd>→</kbd> bzw. Wischen wechseln, <kbd>Enter</kbd> oder Tippen startet. Die Maus kippt die Karten leicht in 3D. Nur dieser Screen ist verspielt, die Bereiche selbst bleiben ruhig.</p>
+  <div class="menu" id="menu">
+    <canvas id="stars"></canvas>
+    <div class="mhead">
+      <div class="logo"><i>P<sup>3</sup></i><span>PHILIPS PROJEKT PLANNER</span></div>
+      <div class="who" title="Wer ist angemeldet"><div class="av p">P</div><div class="av f">F</div></div>
+    </div>
+    <div class="mtitle"><h1>Guten Abend, Philip</h1><p>Wähle deinen Bereich</p></div>
+    <div>
+      <div class="tiles">
+        <button class="tile work" data-i="0">
+          <div class="ring"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="16" fill="none" stroke="rgb(255 255 255/.1)" stroke-width="4"/><circle cx="20" cy="20" r="16" fill="none" stroke="#2fd38c" stroke-width="4" stroke-linecap="round" stroke-dasharray="100.5" stroke-dashoffset="36"/></svg><em>64%</em></div>
+          <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg></div>
+          <h2>Arbeit</h2>
+          <div class="sub">Nur du · Wochenbericht, LIVE-Zeit</div>
+          <div class="stats"><div><b>12</b>offen</div><div><b>3</b>in Arbeit</div><div><b>2</b>wartet</div></div>
+          <div class="press">▶ START</div>
+        </button>
+        <button class="tile home sel" data-i="1">
+          <span class="badge">3 NEU VON F</span>
+          <div class="ring"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="16" fill="none" stroke="rgb(255 255 255/.1)" stroke-width="4"/><circle cx="20" cy="20" r="16" fill="none" stroke="#ff9a5c" stroke-width="4" stroke-linecap="round" stroke-dasharray="100.5" stroke-dashoffset="55"/></svg><em>45%</em></div>
+          <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9.5 21v-6h5v6"/></svg></div>
+          <h2>Privat</h2>
+          <div class="sub">Mit F geteilt · Haushalt, Einkauf, Projekte</div>
+          <div class="stats"><div><b>5</b>heute</div><div><b>8</b>diese Woche</div><div><b>11</b>Einkauf</div></div>
+          <div class="press">▶ START</div>
+        </button>
+      </div>
+    </div>
+    <div class="mfoot"><span><kbd>← →</kbd>Bereich wechseln</span><span><kbd>Enter</kbd>Starten</span><span><kbd>Esc</kbd>Zuletzt genutzten öffnen</span></div>
+    <button class="add">+ Bereich (z. B. Verein)</button>
+    <div class="flash" id="flash"></div>
+    <div class="toast" id="toast"></div>
+  </div>
+</section>
+
+<!-- ============ 2 ============ -->
+<section class="view" id="v2">
+  <p class="cap"><strong>Altes Tablet als Haushalts-Zentrale (quer, an der Wand).</strong> Große Touchflächen, Uhrzeit oben, Filter nach Person. Links Wiederkehrendes, Mitte Heute, rechts Einkauf. Abhaken per Tipp, neue Aufgabe mit dem großen Knopf (probier ihn aus). Nachts dunkelt der Bildschirm ab.</p>
+  <div class="tabwrap"><div class="tablet"><div class="screen" id="scr">
+    <div class="top">
+      <button class="areaBtn" title="Zur Bereichsauswahl"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg></button>
+      <div class="clock" id="clk">21:24</div>
+      <div class="date"><b id="dday">Samstag</b><span id="ddate">12. Dezember</span></div>
+      <div class="chips" id="who">
+        <button class="chip all" data-w="all" aria-pressed="true">Alle</button>
+        <button class="chip" data-w="P" aria-pressed="false"><span class="av p">P</span>Philip</button>
+        <button class="chip" data-w="F" aria-pressed="false"><span class="av f">F</span>Partnerin</button>
+      </div>
+    </div>
+    <div class="col">
+      <h3>Wiederkehrend <span>Woche</span></h3>
+      <div id="rec"></div>
+    </div>
+    <div class="col mid">
+      <div class="heute">
+        <div class="hero">
+          <div class="ring"><svg width="78" height="78" viewBox="0 0 40 40"><circle cx="20" cy="20" r="16" fill="none" stroke="rgb(255 255 255/.1)" stroke-width="4"/><circle id="hring" cx="20" cy="20" r="16" fill="none" stroke="#ff9a5c" stroke-width="4" stroke-linecap="round" stroke-dasharray="100.5" stroke-dashoffset="60" style="transition:stroke-dashoffset .5s"/></svg><em id="hpct">2/5</em></div>
+          <div><h2>Heute</h2><p id="hmsg">Noch 3 Sachen, dann ist Feierabend.</p></div>
+        </div>
+      </div>
+      <div style="padding:0 22px 100px;overflow:auto"><div class="grid2" id="today"></div>
+        <h3 style="font-size:13px;letter-spacing:.16em;text-transform:uppercase;color:var(--mut);margin:18px 0 12px">Diese Woche</h3>
+        <div class="grid2" id="week"></div></div>
+    </div>
+    <div class="col shop">
+      <h3>Einkauf <span id="shopn">6</span></h3>
+      <div id="shop"></div>
+    </div>
+    <button class="mic" title="Per Sprache hinzufügen"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v4"/></svg></button>
+    <button class="fab" id="fab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Aufgabe</button>
+    <div class="night-hint">Nachtmodus 22–6 Uhr <button id="night">Vorschau</button></div>
+    <div class="sheet" id="sheet"><form id="addf">
+      <input id="addt" placeholder="Was steht an?" autocomplete="off">
+      <label>Für wen?</label>
+      <div class="seg" data-k="who"><button type="button" data-v="P">Philip</button><button type="button" data-v="F">Partnerin</button><button type="button" data-v="PF" aria-pressed="true">Beide</button><button type="button" data-v="">Egal, wer Zeit hat</button></div>
+      <label>Wann?</label>
+      <div class="seg" data-k="when"><button type="button" data-v="today" aria-pressed="true">Heute</button><button type="button" data-v="week">Diese Woche</button><button type="button" data-v="shop">Einkaufsliste</button></div>
+      <label>Wiederholen?</label>
+      <div class="seg" data-k="rep"><button type="button" data-v="" aria-pressed="true">Nein</button><button type="button" data-v="w">Wöchentlich</button><button type="button" data-v="2w">Alle 2 Wochen</button><button type="button" data-v="m">Monatlich</button></div>
+      <div class="row"><button type="button" id="cancel">Abbrechen</button><button class="ok">Hinzufügen</button></div>
+    </form></div>
+  </div></div></div>
+</section>
+
+<!-- ============ 3 ============ -->
+<section class="view" id="v3">
+  <p class="cap"><strong>Handy: Umschalter unten statt Menü.</strong> Unten wechselt eine Leiste zwischen Arbeit und Privat, Farbe und Inhalt wechseln mit. Langes Drücken auf die Leiste öffnet das große Hauptmenü. Auf dem Handy deiner Frau gibt es nur den Bereich Privat.</p>
+  <div class="phones">
+    <div>
+      <div class="phone"><div class="ps home">
+        <div class="sb"><span>21:24</span><span>●●● 82%</span></div>
+        <div class="ph"><h2>Privat</h2><span class="av p" style="width:30px;height:30px;font-size:12px">P</span><span class="av f" style="width:30px;height:30px;font-size:12px">F</span></div>
+        <div class="list">
+          <div class="sect">Heute</div>
+          <div class="task"><button class="ck"></button><div class="tt">Müll rausstellen<small><span class="rep">↻ jeden Mo</span></small></div><span class="av p">P</span></div>
+          <div class="task"><button class="ck"></button><div class="tt">Geschenk Mama bestellen<small>bis Di</small></div><span class="av f">F</span></div>
+          <div class="task done"><button class="ck"></button><div class="tt">Bad putzen</div><span class="av p">P</span><span class="av f">F</span></div>
+          <div class="sect">Einkauf · 6</div>
+          <div class="task"><button class="ck" style="border-radius:8px"></button><div class="tt">Milch, Eier, Brot</div></div>
+          <div class="task"><button class="ck" style="border-radius:8px"></button><div class="tt">Spülmaschinentabs</div></div>
+        </div>
+        <button class="pfab">+</button>
+        <div class="bar"><button><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>Arbeit</button><button class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg>Privat</button></div>
+      </div></div>
+      <p class="pnote">Philips Handy im Bereich Privat</p>
+    </div>
+    <div>
+      <div class="phone"><div class="ps home">
+        <div class="sb"><span>21:24</span><span>●●● 64%</span></div>
+        <div class="ph"><h2>Unser Zuhause</h2><span class="av f" style="width:30px;height:30px;font-size:12px;margin:0">F</span></div>
+        <div class="list">
+          <div class="sect">Für mich</div>
+          <div class="task"><button class="ck"></button><div class="tt">Geschenk Mama bestellen<small>bis Di</small></div><span class="av f">F</span></div>
+          <div class="sect">Gemeinsam</div>
+          <div class="task done"><button class="ck"></button><div class="tt">Bad putzen<small>Philip hat abgehakt · 18:02</small></div><span class="av p">P</span><span class="av f">F</span></div>
+          <div class="task"><button class="ck"></button><div class="tt">Urlaub Sommer planen<small>3 von 5 Unteraufgaben</small></div><span class="av p">P</span><span class="av f">F</span></div>
+          <div class="sect">Einkauf · 6</div>
+          <div class="task"><button class="ck" style="border-radius:8px"></button><div class="tt">Milch, Eier, Brot</div></div>
+        </div>
+        <button class="pfab" style="bottom:22px">+</button>
+      </div></div>
+      <p class="pnote">Handy der Partnerin: nur Privat, kein Umschalter, kein Arbeitsbereich</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 4 ============ -->
+<section class="view" id="v4">
+  <p class="cap"><strong>Finanzen auf dem Tablet, nur zum Ablesen.</strong> Ein Knopf in der Wand-Ansicht öffnet die PIN-Abfrage (Beispiel-PIN: <strong>1234</strong>). Danach Monatsübersicht und Budgets, nach 60 Sekunden sperrt es sich wieder. Keine Kontonummern, keine einzelnen Buchungen, nichts änderbar. Alle Zahlen sind Beispiele.</p>
+  <div class="tabwrap"><div class="tablet"><div class="screen" id="fscr" style="display:block">
+    <div class="dash">
+      <header><span class="lock"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="10" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span><h2>Finanzen · Dezember</h2><small id="fcount">sperrt in 60 s</small><button id="flock">Sperren</button></header>
+      <div class="box">
+        <div class="big"><div>Einnahmen<b>4.820 €</b></div><div>Ausgegeben<b>3.110 €</b></div><div class="left">Übrig<b>1.710 €</b></div></div>
+        <div id="buds"></div>
+      </div>
+      <div class="box">
+        <div style="font-weight:600">Übrig pro Monat</div>
+        <div class="bars" id="bars"></div>
+        <p class="note">Stand: 13.12., 08:00 · aus der Finanz-App, nur lesend</p>
+      </div>
+    </div>
+    <div class="fin" id="fpin"><div class="pin">
+      <span class="lock"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="10" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span>
+      <h2>Finanzen</h2><p>PIN eingeben</p>
+      <div class="dots" id="dots"><i></i><i></i><i></i><i></i></div>
+      <div class="pad" id="pad"></div>
+    </div></div>
+  </div></div></div>
+</section>
+
+<div class="kbar"><button data-k="v1">Menü</button><button data-k="v2">Wand</button><button data-k="v4">Finanzen</button></div>
+<script>
+// Navigation
+document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('.nav button').forEach(x=>x.setAttribute('aria-pressed',x===b));
+  document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id===b.dataset.v));
+});
+if(location.hash)document.querySelector(`.nav button[data-v="${location.hash.slice(1)}"]`)?.click();
+
+// ---- Menü ----
+const tiles=[...document.querySelectorAll('.tile')],menu=document.getElementById('menu');let sel=1;
+function pick(i){sel=i;tiles.forEach((t,k)=>{t.classList.toggle('sel',k===i);if(k!==i)t.style.transform=''})}
+function start(){const t=tiles[sel],f=document.getElementById('flash'),to=document.getElementById('toast');
+  f.style.background=`radial-gradient(circle,${sel?'#ff9a5c':'#2fd38c'} 0,transparent 60%)`;f.classList.remove('go');void f.offsetWidth;f.classList.add('go');
+  t.style.transform='scale(1.08) translateZ(60px)';setTimeout(()=>t.style.transform='',500);
+  to.textContent=`Würde jetzt „${sel?'Privat':'Arbeit'}“ öffnen`;to.classList.add('on');setTimeout(()=>to.classList.remove('on'),1600)}
+tiles.forEach((t,i)=>{
+  t.onmouseenter=()=>pick(i);
+  t.onmousemove=e=>{if(!t.classList.contains('sel'))return;const r=t.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;t.style.transform=`rotateY(${x*14}deg) rotateX(${-y*12}deg) translateZ(20px)`};
+  t.onmouseleave=()=>t.style.transform='';
+  t.onclick=()=>{pick(i);start()};
+});
+addEventListener('keydown',e=>{if(!document.getElementById('v1').classList.contains('on'))return;
+  if(e.key==='ArrowLeft')pick(0);if(e.key==='ArrowRight')pick(1);if(e.key==='Enter'){e.preventDefault();start()}});
+// Sterne/Partikel: links grünliches Raster, rechts warme Glühwürmchen
+const cv=document.getElementById('stars'),cx=cv.getContext('2d');let P=[];
+function size(){cv.width=menu.clientWidth*devicePixelRatio;cv.height=menu.clientHeight*devicePixelRatio}
+size();addEventListener('resize',size);
+for(let i=0;i<90;i++)P.push({x:Math.random(),y:Math.random(),r:Math.random()*1.6+.4,s:Math.random()*.0004+.0001,p:Math.random()*6.28});
+(function loop(t){const W=cv.width,H=cv.height;cx.clearRect(0,0,W,H);
+  cx.strokeStyle='rgba(47,211,140,.05)';cx.lineWidth=1;const g=48*devicePixelRatio,off=(t*.01)%g;
+  for(let x=-g;x<W*.5;x+=g){cx.beginPath();cx.moveTo(x+off,0);cx.lineTo(x+off,H);cx.stroke()}
+  for(let y=0;y<H;y+=g){cx.beginPath();cx.moveTo(0,y+off);cx.lineTo(W*.5,y+off);cx.stroke()}
+  for(const s of P){s.y-=s.s;if(s.y<0)s.y=1;const a=.35+.35*Math.sin(t*.002+s.p);
+    cx.fillStyle=s.x<.5?`rgba(150,240,200,${a*.7})`:`rgba(255,180,120,${a})`;cx.beginPath();cx.arc(s.x*W,s.y*H,s.r*devicePixelRatio,0,7);cx.fill()}
+  requestAnimationFrame(loop)})(0);
+
+// ---- Tablet ----
+const av=w=>[...w].map(c=>`<span class="av ${c.toLowerCase()}">${c}</span>`).join('');
+let data={
+ rec:[{t:'Müll rausstellen',s:'↻ jeden Montag',w:'P'},{t:'Pflanzen gießen',s:'↻ Mi + Sa',w:'F',d:1},{t:'Bettwäsche wechseln',s:'↻ alle 2 Wochen',w:'PF'},{t:'Staubsaugen',s:'↻ jeden Samstag',w:'P'},{t:'Katzenklo',s:'↻ täglich',w:'F',d:1}],
+ today:[{t:'Bad putzen',w:'PF',d:1},{t:'Geschenk Mama bestellen',s:'bis Dienstag',w:'F'},{t:'Paket zur Post',w:'P',d:1},{t:'Rechnung Handwerker zahlen',w:'P'},{t:'Wäsche aufhängen',w:''}],
+ week:[{t:'Urlaub Sommer planen',s:'3 von 5 Unteraufgaben',w:'PF'},{t:'Termin Zahnarzt',s:'Do 15:30',w:'P'},{t:'Winterreifen',s:'Werkstatt anrufen',w:'P'},{t:'Fotobuch fertig machen',w:'F'}],
+ shop:[{t:'Milch'},{t:'Eier'},{t:'Brot'},{t:'Spülmaschinentabs'},{t:'Kaffee',d:1},{t:'Katzenfutter'},{t:'Backpapier'}]
+};let who='all';
+function T(x,k,i){const sub=x.s?`<small>${x.s.startsWith('↻')?`<span class="rep">${x.s}</span>`:x.s}</small>`:'';
+  return `<div class="task${x.d?' done':''}" data-k="${k}" data-i="${i}"><button class="ck" aria-label="abhaken"></button><div class="tt">${x.t}${sub}</div>${x.w!==undefined?av(x.w):''}</div>`}
+function draw(){const f=x=>who==='all'||!x.w||x.w.includes(who);
+  for(const k of['rec','today','week','shop'])document.getElementById(k).innerHTML=data[k].map((x,i)=>f(x)||k==='shop'?T(x,k,i):'').join('');
+  const td=data.today.filter(f),dn=td.filter(x=>x.d).length;
+  document.getElementById('hpct').textContent=`${dn}/${td.length}`;
+  document.getElementById('hring').style.strokeDashoffset=100.5*(1-(td.length?dn/td.length:0));
+  const left=td.length-dn;document.getElementById('hmsg').textContent=left?`Noch ${left} ${left===1?'Sache':'Sachen'}, dann ist Feierabend.`:'Alles erledigt. Schönen Abend!';
+  document.getElementById('shopn').textContent=data.shop.filter(x=>!x.d).length}
+draw();
+document.getElementById('scr').addEventListener('click',e=>{const c=e.target.closest('.ck');if(!c)return;const el=c.closest('.task');const x=data[el.dataset.k][el.dataset.i];x.d=!x.d;draw()});
+document.querySelectorAll('#who .chip').forEach(c=>c.onclick=()=>{who=c.dataset.w;document.querySelectorAll('#who .chip').forEach(x=>x.setAttribute('aria-pressed',x===c));draw()});
+const sh=document.getElementById('sheet'),form={who:'PF',when:'today',rep:''};
+document.getElementById('fab').onclick=()=>{sh.classList.add('on');setTimeout(()=>document.getElementById('addt').focus(),50)};
+document.getElementById('cancel').onclick=()=>sh.classList.remove('on');
+sh.onclick=e=>{if(e.target===sh)sh.classList.remove('on')};
+document.querySelectorAll('.seg').forEach(s=>s.onclick=e=>{const b=e.target.closest('button');if(!b)return;form[s.dataset.k]=b.dataset.v;s.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b))});
+document.getElementById('addf').onsubmit=e=>{e.preventDefault();const t=document.getElementById('addt').value.trim();if(!t)return;
+  const rl={w:'↻ wöchentlich','2w':'↻ alle 2 Wochen',m:'↻ monatlich'}[form.rep];
+  const it=form.when==='shop'?{t}:{t,w:form.who,s:rl};(form.rep&&form.when!=='shop'?data.rec:data[form.when]).unshift(it);
+  document.getElementById('addt').value='';sh.classList.remove('on');draw()};
+document.getElementById('night').onclick=()=>document.getElementById('scr').classList.toggle('night');
+function tick(){const d=new Date();document.getElementById('clk').textContent=d.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});
+  document.getElementById('dday').textContent=d.toLocaleDateString('de-DE',{weekday:'long'});document.getElementById('ddate').textContent=d.toLocaleDateString('de-DE',{day:'numeric',month:'long'})}
+tick();setInterval(tick,10000);
+
+{const B=[['Lebensmittel',600,512],['Haushalt',150,96],['Auto & Sprit',250,231],['Freizeit',200,238],['Kleidung',100,40],['Sparen',500,500]];
+document.getElementById('buds').innerHTML=B.map(([n,l,v])=>`<div class="bud"><span>${n}</span><div class="tr"><i class="${v>l?'over':''}" style="width:${Math.min(100,v/l*100)}%"></i></div><em>${v} / ${l} €</em></div>`).join('');
+const M=[['Jul',980],['Aug',640],['Sep',1220],['Okt',870],['Nov',1350],['Dez',1710]];
+document.getElementById('bars').innerHTML=M.map(([m,v])=>`<div><i style="height:${v/1800*100}%"></i>${m}</div>`).join('');
+const pad=document.getElementById('pad'),dots=document.getElementById('dots'),fp=document.getElementById('fpin');let pin='',t=0,iv;
+pad.innerHTML=[1,2,3,4,5,6,7,8,9,'',0,'⌫'].map(k=>`<button>${k}</button>`).join('');
+const show=()=>dots.querySelectorAll('i').forEach((d,i)=>d.classList.toggle('on',i<pin.length));
+function lock(){fp.style.display='grid';pin='';show();clearInterval(iv)}
+pad.onclick=e=>{const k=e.target.closest('button')?.textContent;if(k===undefined||k==='')return;
+  if(k==='⌫')pin=pin.slice(0,-1);else if(pin.length<4)pin+=k;show();
+  if(pin.length===4)setTimeout(()=>{if(pin==='1234'){fp.style.display='none';t=60;clearInterval(iv);iv=setInterval(()=>{t--;document.getElementById('fcount').textContent=`sperrt in ${t} s`;if(t<=0)lock()},1000)}else{dots.classList.remove('err');void dots.offsetWidth;dots.classList.add('err');pin='';show()}},150)};
+document.getElementById('flock').onclick=lock;}
+
+{const q=new URLSearchParams(location.search);if(q.has('tablet')){document.body.classList.add('k');
+ const go=v=>{document.querySelector(`.nav button[data-v="${v}"]`).click();document.querySelectorAll('.kbar button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===v))};
+ document.querySelectorAll('.kbar button').forEach(b=>b.onclick=()=>go(b.dataset.k));go(q.get('tablet')==='finanzen'?'v4':'v2');
+ if('wakeLock'in navigator)navigator.wakeLock.request('screen').catch(()=>{});}}
+</script>
+</body>
+</html>
