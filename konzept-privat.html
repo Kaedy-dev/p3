@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>P³ Konzept – Privatbereich</title>
 <meta name="claude:search" content="Interaktives Konzept-Mockup für einen Privatbereich eines Aufgabenplaners. Drei Ansichten: ein Hauptmenü im Stil eines Spielmenüs zur Wahl zwischen Arbeit und Privat, eine Wandtafel-Ansicht für ein Tablet mit Haushaltsaufgaben und Einkaufsliste sowie zwei Handy-Ansichten. Dunkles Design mit grünen und warmen orangen Akzenten.">
+<link rel="manifest" href="konzept-privat.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{
@@ -201,15 +202,18 @@ button{font:inherit;color:inherit;cursor:pointer}
 .bars div:last-child i{background:var(--w)}
 .note{color:var(--mut);font-size:12px;margin-top:14px}
 
-/* Tablet-Vollbild (?tablet) */
-body.k .nav,body.k .cap,body.k .night-hint{display:none}
+/* Tablet-Vollbild (?tablet): Entwurf 1280x800 wird per zoom auf den Bildschirm eingepasst */
+body.k{overflow:hidden;background:#140d08}
+body.k .nav,body.k .cap,body.k .night-hint,body.k .mfoot{display:none}
 body.k .view{padding:0}
 body.k .tabwrap{max-width:none}
-body.k .tablet{aspect-ratio:auto;height:100vh;padding:0;border-radius:0;box-shadow:none;background:none}
+body.k .tablet{aspect-ratio:auto;width:var(--kw);height:var(--kh);padding:0;border-radius:0;box-shadow:none;background:none}
 body.k .screen{border-radius:0}
-.kbar{display:none;position:fixed;left:50%;bottom:10px;transform:translateX(-50%);z-index:60;gap:6px;background:rgb(0 0 0/.55);padding:5px;border-radius:999px}
+body.k .menu{max-width:none;aspect-ratio:auto;width:var(--kw);height:var(--kh);border-radius:0}
+body.k .fab{bottom:64px}body.k .mic{bottom:70px}
+.kbar{display:none;position:fixed;left:50%;bottom:10px;transform:translateX(-50%);z-index:60;gap:6px;background:rgb(0 0 0/.7);padding:5px;border-radius:999px}
 body.k .kbar{display:flex}
-.kbar button{border:0;background:none;color:#b49a88;padding:8px 14px;border-radius:999px;font-size:13px;font-weight:600}
+.kbar button{border:0;background:none;color:#b49a88;padding:8px 16px;border-radius:999px;font-size:14px;font-weight:600}
 .kbar button[aria-pressed=true]{background:#fbeee4;color:#140d08}
 </style>
 </head>
@@ -377,7 +381,7 @@ body.k .kbar{display:flex}
   </div></div></div>
 </section>
 
-<div class="kbar"><button data-k="v1">Menü</button><button data-k="v2">Wand</button><button data-k="v4">Finanzen</button></div>
+<div class="kbar"><button data-k="v1">Menü</button><button data-k="v2">Wand</button><button data-k="v4">Finanzen</button><button id="kfs">Vollbild</button></div>
 <script>
 // Navigation
 document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>{
@@ -462,8 +466,15 @@ pad.onclick=e=>{const k=e.target.closest('button')?.textContent;if(k===undefined
 document.getElementById('flock').onclick=lock;}
 
 {const q=new URLSearchParams(location.search);if(q.has('tablet')){document.body.classList.add('k');
- const go=v=>{document.querySelector(`.nav button[data-v="${v}"]`).click();document.querySelectorAll('.kbar button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===v))};
- document.querySelectorAll('.kbar button').forEach(b=>b.onclick=()=>go(b.dataset.k));go(q.get('tablet')==='finanzen'?'v4':'v2');
+ const go=v=>{document.querySelector(`.nav button[data-v="${v}"]`).click();document.querySelectorAll('.kbar button[data-k]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===v));fit()};
+ function fit(){const W=innerWidth,H=innerHeight,z=Math.min(W/1280,H/800);document.body.style.zoom=z;
+   document.body.style.setProperty('--kw',(W/z)+'px');document.body.style.setProperty('--kh',(H/z)+'px');if(typeof size==='function')size()}
+ addEventListener('resize',fit);
+ document.querySelectorAll('.kbar button[data-k]').forEach(b=>b.onclick=()=>go(b.dataset.k));
+ const fs=()=>{const d=document.documentElement;if(!document.fullscreenElement&&d.requestFullscreen)d.requestFullscreen({navigationUI:'hide'}).catch(()=>{})};
+ document.getElementById('kfs').onclick=fs;
+ addEventListener('pointerdown',fs,{once:true});
+ go(q.get('tablet')==='finanzen'?'v4':'v2');
  if('wakeLock'in navigator)navigator.wakeLock.request('screen').catch(()=>{});}}
 </script>
 </body>

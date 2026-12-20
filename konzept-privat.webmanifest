@@ -1,0 +1,15 @@
+{
+  "id": "konzept-privat",
+  "name": "P³ Zuhause (Konzept)",
+  "short_name": "P³ Zuhause",
+  "start_url": "konzept-privat.html?tablet",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#140d08",
+  "theme_color": "#140d08",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png"}
+  ]
+}
