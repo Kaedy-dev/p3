@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>P³ Konzept – Privatbereich</title>
-<meta name="claude:search" content="Interaktives Konzept-Mockup für einen Privatbereich eines Aufgabenplaners. Drei Ansichten: ein Hauptmenü im Stil eines Spielmenüs zur Wahl zwischen Arbeit und Privat, eine Wandtafel-Ansicht für ein Tablet mit Haushaltsaufgaben und Einkaufsliste sowie zwei Handy-Ansichten. Dunkles Design mit grünen und warmen orangen Akzenten.">
+<meta name="claude:search" content="Interaktives Konzept-Mockup für einen Privatbereich eines Aufgabenplaners. Drei Ansichten: ein Hauptmenü im Stil eines Spielmenüs zur Wahl zwischen Arbeit und Privat, eine Wandtafel-Ansicht für ein Tablet mit Haushaltsaufgaben, eine Finanzübersicht mit PIN sowie zwei Handy-Ansichten. Dunkles Design mit grünen und warmen orangen Akzenten.">
 <link rel="manifest" href="konzept-privat.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -86,7 +86,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 /* ================= 2. Tablet-Wand ================= */
 .tabwrap{max-width:1280px;margin:0 auto}
 .tablet{position:relative;aspect-ratio:1280/800;border-radius:34px;padding:22px;background:#111;box-shadow:0 0 0 2px #222,0 40px 90px -30px #000}
-.screen{height:100%;border-radius:16px;overflow:hidden;background:#140d08;color:#fbeee4;display:grid;grid-template-columns:300px 1fr 300px;grid-template-rows:auto 1fr;font-size:15px;position:relative;
+.screen{height:100%;border-radius:16px;overflow:hidden;background:#140d08;color:#fbeee4;display:grid;grid-template-columns:340px 1fr;grid-template-rows:auto 1fr;font-size:15px;position:relative;
   --line:#33231a;--mut:#b49a88;--card:#1d140e;--soft:#261a12}
 .screen.night{filter:brightness(.45) saturate(.6)}
 .top{grid-column:1/-1;display:flex;align-items:center;gap:18px;padding:16px 22px;border-bottom:1px solid var(--line)}
@@ -210,7 +210,25 @@ body.k .tabwrap{max-width:none}
 body.k .tablet{aspect-ratio:auto;width:var(--kw);height:var(--kh);padding:0;border-radius:0;box-shadow:none;background:none}
 body.k .screen{border-radius:0}
 body.k .menu{max-width:none;aspect-ratio:auto;width:var(--kw);height:var(--kh);border-radius:0}
-body.k .fab{bottom:64px}body.k .mic{bottom:70px}
+body.k .fab{bottom:20px}body.k .mic{display:none}
+/* Tablet: mehr Kontrast, kein 3D, Menü zentriert */
+body.k .screen{--card:#261a11;--soft:#2f2016;--line:#4a3322}
+body.k .task{border-color:#4a3322}
+body.k ::-webkit-scrollbar{display:none}
+body.k .col,body.k .mid>div{scrollbar-width:none}
+body.k .menu{display:flex;flex-direction:column;justify-content:center;padding:0 6%}
+body.k .mhead{position:absolute;top:5%;left:6%;right:6%}
+body.k .mtitle{align-self:auto;margin-bottom:34px}
+body.k .tiles{height:330px}
+body.k .tile,body.k .tile *{transform:none!important;transform-style:flat}
+body.k .tile{background:#15201a;border:1px solid #2c3d33;opacity:.7}
+body.k .tile.home{background:#24170e;border-color:#4a3322}
+body.k .tile.sel{opacity:1}
+body.k .tile .ring{position:absolute}
+body.k .tile .badge{position:absolute}
+body.k .tile .press{bottom:-40px}
+body.k .kbar{left:14px;bottom:14px;transform:none}
+body.k .add{bottom:14px}
 .kbar{display:none;position:fixed;left:50%;bottom:10px;transform:translateX(-50%);z-index:60;gap:6px;background:rgb(0 0 0/.7);padding:5px;border-radius:999px}
 body.k .kbar{display:flex}
 .kbar button{border:0;background:none;color:#b49a88;padding:8px 16px;border-radius:999px;font-size:14px;font-weight:600}
@@ -252,8 +270,8 @@ body.k .kbar{display:flex}
           <div class="ring"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="16" fill="none" stroke="rgb(255 255 255/.1)" stroke-width="4"/><circle cx="20" cy="20" r="16" fill="none" stroke="#ff9a5c" stroke-width="4" stroke-linecap="round" stroke-dasharray="100.5" stroke-dashoffset="55"/></svg><em>45%</em></div>
           <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9.5 21v-6h5v6"/></svg></div>
           <h2>Privat</h2>
-          <div class="sub">Mit F geteilt · Haushalt, Einkauf, Projekte</div>
-          <div class="stats"><div><b>5</b>heute</div><div><b>8</b>diese Woche</div><div><b>11</b>Einkauf</div></div>
+          <div class="sub">Mit F geteilt · Haushalt und Projekte</div>
+          <div class="stats"><div><b>5</b>heute</div><div><b>8</b>diese Woche</div><div><b>4</b>wiederkehrend</div></div>
           <div class="press">▶ START</div>
         </button>
       </div>
@@ -267,7 +285,7 @@ body.k .kbar{display:flex}
 
 <!-- ============ 2 ============ -->
 <section class="view" id="v2">
-  <p class="cap"><strong>Altes Tablet als Haushalts-Zentrale (quer, an der Wand).</strong> Große Touchflächen, Uhrzeit oben, Filter nach Person. Links Wiederkehrendes, Mitte Heute, rechts Einkauf. Abhaken per Tipp, neue Aufgabe mit dem großen Knopf (probier ihn aus). Nachts dunkelt der Bildschirm ab.</p>
+  <p class="cap"><strong>Altes Tablet als Haushalts-Zentrale (quer, an der Wand).</strong> Große Touchflächen, Uhrzeit oben, Filter nach Person. Links Wiederkehrendes, rechts Heute und Diese Woche. Abhaken per Tipp, neue Aufgabe mit dem großen Knopf (probier ihn aus). Nachts dunkelt der Bildschirm ab.</p>
   <div class="tabwrap"><div class="tablet"><div class="screen" id="scr">
     <div class="top">
       <button class="areaBtn" title="Zur Bereichsauswahl"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg></button>
@@ -294,9 +312,6 @@ body.k .kbar{display:flex}
         <h3 style="font-size:13px;letter-spacing:.16em;text-transform:uppercase;color:var(--mut);margin:18px 0 12px">Diese Woche</h3>
         <div class="grid2" id="week"></div></div>
     </div>
-    <div class="col shop">
-      <h3>Einkauf <span id="shopn">6</span></h3>
-      <div id="shop"></div>
     </div>
     <button class="mic" title="Per Sprache hinzufügen"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v4"/></svg></button>
     <button class="fab" id="fab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Aufgabe</button>
@@ -306,7 +321,7 @@ body.k .kbar{display:flex}
       <label>Für wen?</label>
       <div class="seg" data-k="who"><button type="button" data-v="P">Philip</button><button type="button" data-v="F">Partnerin</button><button type="button" data-v="PF" aria-pressed="true">Beide</button><button type="button" data-v="">Egal, wer Zeit hat</button></div>
       <label>Wann?</label>
-      <div class="seg" data-k="when"><button type="button" data-v="today" aria-pressed="true">Heute</button><button type="button" data-v="week">Diese Woche</button><button type="button" data-v="shop">Einkaufsliste</button></div>
+      <div class="seg" data-k="when"><button type="button" data-v="today" aria-pressed="true">Heute</button><button type="button" data-v="week">Diese Woche</button><button type="button" data-v="later">Irgendwann</button></div>
       <label>Wiederholen?</label>
       <div class="seg" data-k="rep"><button type="button" data-v="" aria-pressed="true">Nein</button><button type="button" data-v="w">Wöchentlich</button><button type="button" data-v="2w">Alle 2 Wochen</button><button type="button" data-v="m">Monatlich</button></div>
       <div class="row"><button type="button" id="cancel">Abbrechen</button><button class="ok">Hinzufügen</button></div>
@@ -327,9 +342,6 @@ body.k .kbar{display:flex}
           <div class="task"><button class="ck"></button><div class="tt">Müll rausstellen<small><span class="rep">↻ jeden Mo</span></small></div><span class="av p">P</span></div>
           <div class="task"><button class="ck"></button><div class="tt">Geschenk Mama bestellen<small>bis Di</small></div><span class="av f">F</span></div>
           <div class="task done"><button class="ck"></button><div class="tt">Bad putzen</div><span class="av p">P</span><span class="av f">F</span></div>
-          <div class="sect">Einkauf · 6</div>
-          <div class="task"><button class="ck" style="border-radius:8px"></button><div class="tt">Milch, Eier, Brot</div></div>
-          <div class="task"><button class="ck" style="border-radius:8px"></button><div class="tt">Spülmaschinentabs</div></div>
         </div>
         <button class="pfab">+</button>
         <div class="bar"><button><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>Arbeit</button><button class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg>Privat</button></div>
@@ -346,8 +358,6 @@ body.k .kbar{display:flex}
           <div class="sect">Gemeinsam</div>
           <div class="task done"><button class="ck"></button><div class="tt">Bad putzen<small>Philip hat abgehakt · 18:02</small></div><span class="av p">P</span><span class="av f">F</span></div>
           <div class="task"><button class="ck"></button><div class="tt">Urlaub Sommer planen<small>3 von 5 Unteraufgaben</small></div><span class="av p">P</span><span class="av f">F</span></div>
-          <div class="sect">Einkauf · 6</div>
-          <div class="task"><button class="ck" style="border-radius:8px"></button><div class="tt">Milch, Eier, Brot</div></div>
         </div>
         <button class="pfab" style="bottom:22px">+</button>
       </div></div>
@@ -423,18 +433,16 @@ const av=w=>[...w].map(c=>`<span class="av ${c.toLowerCase()}">${c}</span>`).joi
 let data={
  rec:[{t:'Müll rausstellen',s:'↻ jeden Montag',w:'P'},{t:'Pflanzen gießen',s:'↻ Mi + Sa',w:'F',d:1},{t:'Bettwäsche wechseln',s:'↻ alle 2 Wochen',w:'PF'},{t:'Staubsaugen',s:'↻ jeden Samstag',w:'P'},{t:'Katzenklo',s:'↻ täglich',w:'F',d:1}],
  today:[{t:'Bad putzen',w:'PF',d:1},{t:'Geschenk Mama bestellen',s:'bis Dienstag',w:'F'},{t:'Paket zur Post',w:'P',d:1},{t:'Rechnung Handwerker zahlen',w:'P'},{t:'Wäsche aufhängen',w:''}],
- week:[{t:'Urlaub Sommer planen',s:'3 von 5 Unteraufgaben',w:'PF'},{t:'Termin Zahnarzt',s:'Do 15:30',w:'P'},{t:'Winterreifen',s:'Werkstatt anrufen',w:'P'},{t:'Fotobuch fertig machen',w:'F'}],
- shop:[{t:'Milch'},{t:'Eier'},{t:'Brot'},{t:'Spülmaschinentabs'},{t:'Kaffee',d:1},{t:'Katzenfutter'},{t:'Backpapier'}]
+ week:[{t:'Urlaub Sommer planen',s:'3 von 5 Unteraufgaben',w:'PF'},{t:'Termin Zahnarzt',s:'Do 15:30',w:'P'},{t:'Winterreifen',s:'Werkstatt anrufen',w:'P'},{t:'Fotobuch fertig machen',w:'F'}]
 };let who='all';
 function T(x,k,i){const sub=x.s?`<small>${x.s.startsWith('↻')?`<span class="rep">${x.s}</span>`:x.s}</small>`:'';
   return `<div class="task${x.d?' done':''}" data-k="${k}" data-i="${i}"><button class="ck" aria-label="abhaken"></button><div class="tt">${x.t}${sub}</div>${x.w!==undefined?av(x.w):''}</div>`}
 function draw(){const f=x=>who==='all'||!x.w||x.w.includes(who);
-  for(const k of['rec','today','week','shop'])document.getElementById(k).innerHTML=data[k].map((x,i)=>f(x)||k==='shop'?T(x,k,i):'').join('');
+  for(const k of['rec','today','week'])document.getElementById(k).innerHTML=data[k].map((x,i)=>f(x)?T(x,k,i):'').join('');
   const td=data.today.filter(f),dn=td.filter(x=>x.d).length;
   document.getElementById('hpct').textContent=`${dn}/${td.length}`;
   document.getElementById('hring').style.strokeDashoffset=100.5*(1-(td.length?dn/td.length:0));
-  const left=td.length-dn;document.getElementById('hmsg').textContent=left?`Noch ${left} ${left===1?'Sache':'Sachen'}, dann ist Feierabend.`:'Alles erledigt. Schönen Abend!';
-  document.getElementById('shopn').textContent=data.shop.filter(x=>!x.d).length}
+  const left=td.length-dn;document.getElementById('hmsg').textContent=left?`Noch ${left} ${left===1?'Sache':'Sachen'}, dann ist Feierabend.`:'Alles erledigt. Schönen Abend!';}
 draw();
 document.getElementById('scr').addEventListener('click',e=>{const c=e.target.closest('.ck');if(!c)return;const el=c.closest('.task');const x=data[el.dataset.k][el.dataset.i];x.d=!x.d;draw()});
 document.querySelectorAll('#who .chip').forEach(c=>c.onclick=()=>{who=c.dataset.w;document.querySelectorAll('#who .chip').forEach(x=>x.setAttribute('aria-pressed',x===c));draw()});
@@ -445,7 +453,7 @@ sh.onclick=e=>{if(e.target===sh)sh.classList.remove('on')};
 document.querySelectorAll('.seg').forEach(s=>s.onclick=e=>{const b=e.target.closest('button');if(!b)return;form[s.dataset.k]=b.dataset.v;s.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b))});
 document.getElementById('addf').onsubmit=e=>{e.preventDefault();const t=document.getElementById('addt').value.trim();if(!t)return;
   const rl={w:'↻ wöchentlich','2w':'↻ alle 2 Wochen',m:'↻ monatlich'}[form.rep];
-  const it=form.when==='shop'?{t}:{t,w:form.who,s:rl};(form.rep&&form.when!=='shop'?data.rec:data[form.when]).unshift(it);
+  const it={t,w:form.who,s:rl};(form.rep?data.rec:data[form.when==='later'?'week':form.when]).unshift(it);
   document.getElementById('addt').value='';sh.classList.remove('on');draw()};
 document.getElementById('night').onclick=()=>document.getElementById('scr').classList.toggle('night');
 function tick(){const d=new Date();document.getElementById('clk').textContent=d.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});
