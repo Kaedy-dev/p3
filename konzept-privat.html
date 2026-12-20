@@ -228,6 +228,10 @@ body.k .tile .ring{position:absolute}
 body.k .tile .badge{position:absolute}
 body.k .tile .press{bottom:-40px}
 body.k .kbar{left:14px;bottom:14px;transform:none}
+body.k .sheet{align-items:flex-start}
+body.k .sheet form{display:flex;flex-direction:column;border-color:#4a3322}body.k .sheet .row{order:-1;margin:0 0 14px}
+.sheet input,.seg button{background:#2f2016!important;border-color:#4a3322!important}.seg button[aria-pressed=true]{background:#fbeee4!important}
+body.k .sheet form{border-radius:0 0 26px 26px;animation:none}
 body.k .add{bottom:14px}
 .kbar{display:none;position:fixed;left:50%;bottom:10px;transform:translateX(-50%);z-index:60;gap:6px;background:rgb(0 0 0/.7);padding:5px;border-radius:999px}
 body.k .kbar{display:flex}
@@ -475,7 +479,9 @@ document.getElementById('flock').onclick=lock;}
 
 {const q=new URLSearchParams(location.search);if(q.has('tablet')){document.body.classList.add('k');
  const go=v=>{document.querySelector(`.nav button[data-v="${v}"]`).click();document.querySelectorAll('.kbar button[data-k]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===v));fit()};
- function fit(){const W=innerWidth,H=innerHeight,z=Math.min(W/1280,H/800);document.body.style.zoom=z;
+ let lw=0,lh=0;function fit(){const W=innerWidth,H=innerHeight;
+   if(W===lw&&H<lh*0.85)return;/* Tastatur offen: nicht neu einpassen */
+   lw=W;lh=H;const z=Math.min(W/1280,H/800);document.body.style.zoom=z;
    document.body.style.setProperty('--kw',(W/z)+'px');document.body.style.setProperty('--kh',(H/z)+'px');if(typeof size==='function')size()}
  addEventListener('resize',fit);
  document.querySelectorAll('.kbar button[data-k]').forEach(b=>b.onclick=()=>go(b.dataset.k));
